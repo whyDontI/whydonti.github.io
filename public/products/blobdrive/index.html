@@ -323,7 +323,7 @@
 </style>
 </head>
 <body>
-<noscript><h1>BlobDrive</h1><p>BlobDrive is a free, soothing multiplayer offroad driving game that runs in your browser, with an auto drive mode. Drive a jeep through endless low-poly hills, mud and water at night, and share the room with friends. It needs JavaScript to run, so please turn it on and reload.</p></noscript>
+<noscript><h1>BlobDrive</h1><p>BlobDrive is a free, soothing multiplayer offroad driving game that runs in your browser, with an auto drive mode. Drive a jeep through endless low-poly hills, snow and water at night, and share the room with friends. It needs JavaScript to run, so please turn it on and reload.</p></noscript>
 <div id="app">
   <div class="hud" id="hud">
     <div class="readout">
@@ -342,6 +342,18 @@
       </button>
       <button class="icon-btn active" id="cozyBtn" aria-label="Cozy mode" aria-pressed="true" title="Cozy mode (K)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c.6 3.2 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3.2 2.2-4.2.1 1.8.9 2.7 1.9 2.9C11.2 9.6 11 6.4 12 3z"/></svg>
+      </button>
+      <button class="icon-btn" id="greetBtn" aria-label="Say hi to animals" title="Say hi to animals (E)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>
+      </button>
+      <button class="icon-btn" id="photoBtn" aria-label="Take a photo" title="Photo (P)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+      </button>
+      <button class="icon-btn" id="bookBtn" aria-label="Animal book" title="Animal book (B)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg>
+      </button>
+      <button class="icon-btn" id="nameBtn" aria-label="Name an animal" title="Name an animal (N)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg>
       </button>
       <button class="icon-btn" id="mixBtn" aria-label="Volume mixer" aria-expanded="false" title="Volume">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7"/><path d="M4 10V3"/><path d="M12 21v-9"/><path d="M12 8V3"/><path d="M20 21v-5"/><path d="M20 12V3"/><path d="M1 14h6"/><path d="M9 8h6"/><path d="M17 16h6"/></svg>
@@ -389,7 +401,7 @@
   <canvas class="radar" id="radar" aria-hidden="true"></canvas>
   <div class="toast" id="toast" role="status"></div>
 
-  <div class="hint" id="hint">W A S D or arrows to drive. Shift: low range. F: RWD or 4WD. C: camera. H: hide display. Space: drift.</div>
+  <div class="hint" id="hint">W A S D or arrows to drive. Shift: low range. F: RWD or 4WD. C: camera. H: hide display. Space: drift. E: say hi. P: photo. B: animal book. N: name an animal.</div>
 
   <div class="gauges" id="gauges">
     <div class="chip" id="chip"><span id="chipTilt">Level</span><span class="chip-sep">&middot;</span><span id="chipMode">4WD HIGH</span></div>
@@ -438,7 +450,7 @@
   <div class="intro" id="intro">
     <div class="panel">
       <h1>BlobDrive</h1>
-      <p>A cozy, soothing, endless offroad drive through soft, rolling hills. No missions, no timer, no finish line. Crawl over rocks, splash through mud and water, and watch the sky change slowly.</p>
+      <p>A cozy, soothing, endless offroad drive through soft, rolling hills. No missions, no timer, no finish line. Crawl over rocks, glide through snow, splash through water, and watch the sky change slowly.</p>
       <button class="ctl-toggle" id="ctlToggle" type="button" aria-expanded="false" aria-controls="keysList">Controls</button>
       <dl class="keys" id="keysList" hidden>
         <dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Drive and steer (arrow keys work too)</dd>
@@ -446,6 +458,10 @@
         <dt><kbd>F</kbd></dt><dd>Switch between RWD and 4WD</dd>
         <dt><kbd>C</kbd></dt><dd>Change camera. Drag to look around and scroll to zoom. Press C again to reset</dd>
         <dt><kbd>H</kbd></dt><dd>Hide or show the on-screen display</dd>
+        <dt><kbd>E</kbd></dt><dd>Say hi to animals. Stop the car near them and they walk over to meet you. With a carrot, feed the nearest one and it follows you</dd>
+        <dt><kbd>P</kbd></dt><dd>Take a photo. Animals in frame go into your animal book</dd>
+        <dt><kbd>B</kbd></dt><dd>Animal book</dd>
+        <dt><kbd>N</kbd></dt><dd>Name the nearest animal. Everyone in the room sees the name</dd>
         <dt><kbd>K</kbd></dt><dd>Cozy mode (warm dusk, fireflies, fireside sound)</dd>
         <dt><kbd>[</kbd><kbd>]</kbd></dt><dd>Lower or raise the engine pitch</dd>
         <dt><kbd>G</kbd></dt><dd>Auto drive: the car wanders on its own and steers around trees. Press any driving key to take over</dd>
@@ -584,10 +600,10 @@
     if (d < 60) return 0;
     return sstep(0.60, 0.72, vnoise(x * 0.022 + 300, z * 0.022 - 300)) * sstep(60, 140, d);
   }
-  function mudMask(x, z) {
+  function snowMask(x, z) {
     var d = Math.sqrt(x * x + z * z);
     if (d < 60) return 0;
-    var m = sstep(0.62, 0.71, vnoise(x * 0.017 - 120, z * 0.017 + 80));
+    var m = sstep(0.57, 0.67, vnoise(x * 0.017 - 120, z * 0.017 + 80));
     if (m === 0) return 0;
     return m * sstep(60, 120, d) * (1 - rockMask(x, z));
   }
@@ -623,8 +639,6 @@
       h += rk * (n1 * n1 * 1.0 + n2 * 0.35 - 0.5);
     }
     h += boulderH(x, z);
-    var md = mudMask(x, z);
-    if (md > 0.001) h -= md * 0.3 * vnoise(x * 0.35 + 4, z * 0.35);
     if (h < FLOOR) h = FLOOR;
     return h;
   }
@@ -785,7 +799,7 @@
     g.scale(1, 0.72, 1);
     return mergeGeos([{ geo: g, color: [1, 1, 1] }]);
   })();
-  var leafTints = ['#6a9a62', '#58896b', '#8fae5e', '#d9a951', '#cf7f5c', '#7a9f6d'].map(function (c) { return new THREE.Color(c); });
+  var leafTints = ['#6a9a62', '#58896b', '#8fae5e', '#d9a951', '#cf7f5c', '#7a9f6d', '#e6eff3'].map(function (c) { return new THREE.Color(c); });
   var rockTints = ['#9a93a0', '#8c8596', '#a89fa6', '#7f7a86'].map(function (c) { return new THREE.Color(c); });
   var treeMat = new THREE.MeshLambertMaterial({ vertexColors: true });
   var terrainMat = new THREE.MeshLambertMaterial({ vertexColors: true });
@@ -800,7 +814,7 @@
   function ckey(cx, cz) { return cx + ',' + cz; }
 
   var C_DRY = [0.82, 0.71, 0.42], C_MEAD = [0.58, 0.70, 0.42], C_DEEP = [0.36, 0.57, 0.45], C_ROCK = [0.63, 0.58, 0.64], C_PEAK = [0.80, 0.76, 0.88];
-  var C_BLD = [0.67, 0.63, 0.67], C_RF = [0.60, 0.56, 0.58], C_MUD = [0.37, 0.28, 0.21], C_SAND = [0.80, 0.72, 0.54], C_BED = [0.40, 0.50, 0.46];
+  var C_BLD = [0.67, 0.63, 0.67], C_RF = [0.60, 0.56, 0.58], C_SNOW = [0.80, 0.86, 0.95], C_SAND = [0.80, 0.72, 0.54], C_BED = [0.40, 0.50, 0.46];
   var tmpC = [0, 0, 0];
   function terrainColor(x, z, h, slope, jit, out) {
     var m = vnoise(x * 0.011 + 50, z * 0.011 + 50);
@@ -808,7 +822,7 @@
     var deep = (1 - sstep(-28, 4, h)) * 0.7;
     var rock = Math.max(sstep(0.55, 1.0, slope), sstep(36, 56, h));
     var peak = sstep(55, 75, h);
-    var rk = rockMask(x, z), md = mudMask(x, z), bd = Math.min(1, boulderH(x, z) * 2.5);
+    var rk = rockMask(x, z), md = snowMask(x, z), bd = Math.min(1, boulderH(x, z) * 2.5);
     var sand = 1 - sstep(WL + 0.3, WL + 3.2, h);
     var bed = h < WL - 0.3 ? 0.5 : 0;
     for (var k = 0; k < 3; k++) {
@@ -818,7 +832,7 @@
       v = mix(v, C_PEAK[k], peak);
       v = mix(v, C_RF[k], rk * 0.85);
       v = mix(v, C_BLD[k], bd * 0.9);
-      v = mix(v, C_MUD[k], md * 0.92);
+      v = mix(v, C_SNOW[k], md * 0.95);
       v = mix(v, C_SAND[k], sand * 0.85);
       v = mix(v, C_BED[k], bed);
       out[k] = v * jit;
@@ -880,16 +894,16 @@
 
     var trees = [];
     for (var a = 0; a < 46; a++) {
-      var tx = x0 + rnd() * CH, tz = z0 + rnd() * CH, roll = rnd(), sc = 0.8 + rnd() * 0.9, ry = rnd() * 6.28, tint = Math.floor(rnd() * leafTints.length);
+      var tx = x0 + rnd() * CH, tz = z0 + rnd() * CH, roll = rnd(), sc = 0.8 + rnd() * 0.9, ry = rnd() * 6.28, tint = Math.floor(rnd() * (leafTints.length - 1));
       if (Math.sqrt(tx * tx + tz * tz) < 24) continue;
       var f = vnoise(tx * 0.015 + 200, tz * 0.015 - 200);
       if (roll > sstep(0.38, 0.66, f) * 0.62) continue;
       var th = H(tx, tz);
       if (th < WL + 1.5 || th > 38) continue;
-      if (rockMask(tx, tz) > 0.15 || mudMask(tx, tz) > 0.15 || boulderH(tx, tz) > 0.05) continue;
+      if (rockMask(tx, tz) > 0.15 || boulderH(tx, tz) > 0.05) continue;
       var sl = Math.abs(H(tx + 1.5, tz) - H(tx - 1.5, tz)) / 3 + Math.abs(H(tx, tz + 1.5) - H(tx, tz - 1.5)) / 3;
       if (sl > 0.5) continue;
-      trees.push({ x: tx, y: th, z: tz, s: sc, r: ry, c: tint });
+      trees.push({ x: tx, y: th, z: tz, s: sc, r: ry, c: snowMask(tx, tz) > 0.3 ? leafTints.length - 1 : tint });
     }
     if (trees.length) {
       var im = new THREE.InstancedMesh(treeGeo, treeMat, trees.length);
@@ -1139,14 +1153,14 @@
     dust.push({ s: sp, life: 0, max: 1, vx: 0, vy: 0, vz: 0, size: 1, grav: 0, base: 0.3 });
   }
   var dustIdx = 0;
-  var TINT_DIRT = new THREE.Color(0xd8c39a), TINT_MUD = new THREE.Color('#5b4433'), TINT_WATER = new THREE.Color('#e4f4f8'), TINT_ROCK = new THREE.Color('#b3adb5');
+  var TINT_DIRT = new THREE.Color(0xd8c39a), TINT_SNOW = new THREE.Color('#f2f7ff'), TINT_WATER = new THREE.Color('#e4f4f8'), TINT_ROCK = new THREE.Color('#b3adb5');
   function spawnDust(x, y, z, vx, vy, vz, size, strong, tint, grav, life) {
     var d = dust[dustIdx++ % dust.length];
     d.life = d.max = (life || 1.3) + Math.random() * 0.6;
     d.vx = vx; d.vy = vy; d.vz = vz; d.size = size; d.grav = grav || 0;
     d.s.position.set(x, y, z);
     d.s.visible = true;
-    d.s.material.color.copy(tint || TINT_DIRT).lerp(pal.fog, tint === TINT_MUD ? 0.1 : 0.4);
+    d.s.material.color.copy(tint || TINT_DIRT).lerp(pal.fog, tint === TINT_SNOW ? 0.1 : 0.4);
     d.base = strong ? 0.55 : 0.32;
     d.s.material.opacity = d.base;
   }
@@ -1178,7 +1192,7 @@
   scene.add(tracks);
   var UP = new THREE.Vector3(0, 1, 0), qSlope = new THREE.Quaternion(), qYaw = new THREE.Quaternion(), nrm = new THREE.Vector3();
   var trDummy = new THREE.Object3D();
-  var TRK_DIRT = new THREE.Color('#3b3128'), TRK_MUD = new THREE.Color('#1c130d');
+  var TRK_DIRT = new THREE.Color('#3b3128'), TRK_SNOW = new THREE.Color('#8ea6c6');
   function addTrack(x, z, th, mud) {
     var y = H(x, z) + 0.06;
     var gx = (H(x + 0.7, z) - H(x - 0.7, z)) / 1.4, gz = (H(x, z + 0.7) - H(x, z - 0.7)) / 1.4;
@@ -1190,7 +1204,7 @@
     trDummy.scale.set(1, 1, 1);
     trDummy.updateMatrix();
     tracks.setMatrixAt(trackIdx, trDummy.matrix);
-    tracks.setColorAt(trackIdx, mud > 0.35 ? TRK_MUD : TRK_DIRT);
+    tracks.setColorAt(trackIdx, mud > 0.35 ? TRK_SNOW : TRK_DIRT);
     trackIdx = (trackIdx + 1) % TRACKS;
     tracks.instanceMatrix.needsUpdate = true;
     tracks.instanceColor.needsUpdate = true;
@@ -1256,6 +1270,868 @@
     }
   }
 
+  /* Snowfall: soft flakes drift down around the car whenever snow is near */
+  var flakes = [], snowAmt = 0, snowTgt = 0, snowFrame = 0;
+  (function () {
+    var n = small ? 70 : 140;
+    for (var i = 0; i < n; i++) {
+      var m = new THREE.SpriteMaterial({ map: dustTex, color: 0xf4f8ff, transparent: true, depthWrite: false, opacity: 0 });
+      var sp = new THREE.Sprite(m); sp.scale.set(0.24, 0.24, 1); sp.visible = false; scene.add(sp);
+      flakes.push({ s: sp, ox: Math.random() * 50, oz: Math.random() * 50, y0: Math.random() * 14, fall: 1 + Math.random() * 0.9, ph: Math.random() * 6.28 });
+    }
+  })();
+  function updateSnowfall(dt, t) {
+    if (snowFrame++ % 10 === 0) {
+      var cx = car.x, cz = car.z;
+      snowTgt = Math.max(snowMask(cx, cz), snowMask(cx + 24, cz), snowMask(cx - 24, cz), snowMask(cx, cz + 24), snowMask(cx, cz - 24) * 0.9);
+    }
+    snowAmt += (snowTgt - snowAmt) * (1 - Math.exp(-1.2 * dt));
+    var on = snowAmt > 0.04, shown = Math.floor(flakes.length * Math.min(1, snowAmt * 2.2));
+    for (var i = 0; i < flakes.length; i++) {
+      var f = flakes[i];
+      if (!on || i >= shown) { f.s.visible = false; continue; }
+      var wx = ((((f.ox - car.x + Math.sin(t * 0.4 + f.ph) * 1.5) % 50) + 50) % 50) - 25;
+      var wz = ((((f.oz - car.z + Math.cos(t * 0.35 + f.ph) * 1.5) % 50) + 50) % 50) - 25;
+      var ly = ((((f.y0 - t * f.fall) % 14) + 14) % 14);
+      f.s.position.set(car.x + wx, car.y - 1.5 + ly, car.z + wz);
+      var edge = Math.max(Math.abs(wx), Math.abs(wz)) / 25;
+      f.s.material.opacity = 0.85 * (1 - edge * edge * edge) * Math.min(1, ly * 2);
+      f.s.visible = true;
+    }
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Wildlife: rainbow unicorns, big-antlered deer and baby elephants   */
+  /* wander in herds, drink at lake shores and trot away from the car.  */
+  /* ------------------------------------------------------------------ */
+  var wild = { told: false, night: false, treats: 0, names: {}, tl: [], tAcc: 0, told2: false, herds: new Map(), spec: new Map(), acc: 1, act: fogFar * 0.92, vis: fogFar * 1.02 };
+  var WCELL = 130;
+  var TINT_HEART = new THREE.Color('#ff8fb8');
+  /* Real heart sprites: crisp, bright, unfogged, drifting up and swaying */
+  var heartTex = (function () {
+    var c = document.createElement('canvas'); c.width = c.height = 128;
+    var g = c.getContext('2d');
+    function path(k) {
+      g.beginPath(); g.moveTo(0, 17 * k);
+      g.bezierCurveTo(-26 * k, -2 * k, -14 * k, -24 * k, 0, -11 * k); g.bezierCurveTo(14 * k, -24 * k, 26 * k, -2 * k, 0, 17 * k); g.closePath();
+    }
+    g.translate(64, 66); g.scale(2.0, 2.0);
+    g.shadowColor = 'rgba(255,255,255,0.95)'; g.shadowBlur = 22;
+    var gr = g.createRadialGradient(-5, -9, 1, 0, -3, 22);
+    gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.55, 'rgba(255,255,255,0.92)'); gr.addColorStop(1, 'rgba(255,255,255,0.55)');
+    g.fillStyle = gr; path(1); g.fill(); g.fill();
+    return new THREE.CanvasTexture(c);
+  })();
+  var HEART_COLS = ['#ff9db8', '#ffb98f', '#d4b0ff', '#ffd98a'].map(function (c) { return new THREE.Color(c); });
+  var zTex = (function () {
+    var c = document.createElement('canvas'); c.width = c.height = 128;
+    var g = c.getContext('2d');
+    g.font = '700 96px Quicksand, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.shadowColor = 'rgba(255,255,255,0.95)'; g.shadowBlur = 20; g.fillStyle = '#ffffff';
+    g.fillText('z', 64, 68); g.fillText('z', 64, 68);
+    return new THREE.CanvasTexture(c);
+  })();
+  var Z_COL = new THREE.Color('#cdbdff');
+  function makeFloaters(tex, n) {
+    var list = [];
+    for (var i = 0; i < n; i++) {
+      var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, fog: false, opacity: 0 }));
+      sp.visible = false; scene.add(sp);
+      list.push({ s: sp, life: 0, max: 1, sz: 1, ph: 0, vy: 1, x0: 0, age: 0 });
+    }
+    return { list: list, idx: 0 };
+  }
+  var hearts = makeFloaters(heartTex, 40), zees = makeFloaters(zTex, 18);
+  function spawnFloat(pool, x, y, z, size, col, life, vy) {
+    var h = pool.list[pool.idx++ % pool.list.length];
+    h.life = h.max = life + Math.random() * 0.9; h.sz = size * (0.75 + Math.random() * 0.45); h.ph = Math.random() * 6.28; h.vy = vy + Math.random() * 0.3;
+    h.x0 = x; h.s.position.set(x, y, z); h.s.visible = true; h.age = 0;
+    h.s.material.color.copy(col);
+  }
+  function spawnHeart(x, y, z, size) { spawnFloat(hearts, x, y, z, size, HEART_COLS[Math.floor(Math.random() * HEART_COLS.length)], 2.8, 0.45); }
+  function spawnZ(x, y, z) { spawnFloat(zees, x, y, z, 0.8, Z_COL, 3.0, 0.35); }
+  function updateFloaters(pool, dt) {
+    for (var i = 0; i < pool.list.length; i++) {
+      var h = pool.list[i];
+      if (h.life <= 0) continue;
+      h.life -= dt; h.age += dt;
+      if (h.life <= 0) { h.s.visible = false; continue; }
+      var k = 1 - h.life / h.max, pop = Math.min(1, h.age * 5), sz = h.sz * (0.4 + 0.6 * pop) * (1 + 0.06 * Math.sin(h.age * 3 + h.ph));
+      h.s.position.y += h.vy * dt;
+      h.s.position.x = h.x0 + Math.sin(h.age * 1.3 + h.ph) * 0.35;
+      h.s.material.rotation = Math.sin(h.age * 1.6 + h.ph) * 0.25;
+      h.s.scale.set(sz, sz, 1);
+      h.s.material.opacity = 0.92 * Math.min(1, k * 8) * (k < 0.6 ? 1 : (1 - k) / 0.4) * (0.82 + 0.18 * Math.sin(h.age * 5 + h.ph));
+    }
+  }
+  function updateHearts(dt) { updateFloaters(hearts, dt); updateFloaters(zees, dt); }
+  var wMat = new THREE.MeshLambertMaterial({ vertexColors: true });
+  var wHornMat = new THREE.MeshBasicMaterial({ color: '#ffe9a6' });
+  var wEyeMat = new THREE.MeshBasicMaterial({ color: '#2a2233' });
+  var wEyeGeo = new THREE.SphereGeometry(1, 6, 5);
+  var wGeo = {};
+  function wc(hex) { var c = new THREE.Color(hex); return [c.r, c.g, c.b]; }
+  function wSph(sx, sy, sz, x, y, z, hex) {
+    var g = new THREE.SphereGeometry(1, 9, 7); g.scale(sx, sy, sz); g.translate(x, y, z);
+    return { geo: g, color: wc(hex) };
+  }
+  function wBox(w, h, d, x, y, z, hex, rx) {
+    var g = new THREE.BoxGeometry(w, h, d); if (rx) g.rotateX(rx); g.translate(x, y, z);
+    return { geo: g, color: wc(hex) };
+  }
+  function wCyl(rt, rb, h, x, y, z, hex) {
+    var g = new THREE.CylinderGeometry(rt, rb, h, 7); g.translate(x, y, z);
+    return { geo: g, color: wc(hex) };
+  }
+  function wStick(a, b, r, hex) {
+    var dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], len = Math.sqrt(dx * dx + dy * dy + dz * dz);
+    var g = new THREE.CylinderGeometry(r * 0.65, r, len, 5); g.translate(0, len / 2, 0);
+    g.applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(UP, new THREE.Vector3(dx / len, dy / len, dz / len))));
+    g.translate(a[0], a[1], a[2]);
+    return { geo: g, color: wc(hex) };
+  }
+  var wOutMat = new THREE.MeshBasicMaterial({ color: '#2b1c3d', side: THREE.BackSide });
+  function wM(key, fn) {
+    var geo = wGeo[key] || (wGeo[key] = mergeGeos(fn()));
+    var m = new THREE.Mesh(geo, wMat);
+    if (small) return m;
+    if (!geo.userData.ol) {
+      geo.computeBoundingBox();
+      var bb = geo.boundingBox, sz = Math.max(bb.max.x - bb.min.x, bb.max.y - bb.min.y, bb.max.z - bb.min.z, 0.1);
+      geo.userData.ol = { k: Math.min(1.5, 1 + 0.1 / sz), c: bb.getCenter(new THREE.Vector3()) };
+    }
+    var ol = geo.userData.ol, o = new THREE.Mesh(geo, wOutMat);
+    o.scale.setScalar(ol.k); o.position.copy(ol.c).multiplyScalar(1 - ol.k);
+    m.add(o);
+    return m;
+  }
+  /* A bobbing pin floats over every animal so you can pick them out from far away */
+  var pinTex = (function () {
+    var c = document.createElement('canvas'); c.width = c.height = 96;
+    var g = c.getContext('2d');
+    g.translate(48, 40);
+    g.beginPath(); g.moveTo(0, 40); g.bezierCurveTo(-8, 26, -30, 14, -30, -8); g.arc(0, -8, 30, Math.PI, 0); g.bezierCurveTo(30, 14, 8, 26, 0, 40); g.closePath();
+    g.lineWidth = 7; g.strokeStyle = 'rgba(43,28,61,0.9)'; g.stroke();
+    g.fillStyle = '#ffffff'; g.fill();
+    g.beginPath(); g.arc(0, -8, 11, 0, 6.3); g.fillStyle = '#7a5a8a'; g.fill();
+    return new THREE.CanvasTexture(c);
+  })();
+  function wPin(hex) {
+    var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: pinTex, color: hex, transparent: true, depthWrite: false, fog: false, opacity: 0 }));
+    sp.visible = false; scene.add(sp);
+    return sp;
+  }
+  function wPivot(parent, x, y, z) { var p = new THREE.Group(); p.position.set(x, y, z); parent.add(p); return p; }
+  function wEye(parent, x, y, z, r) { var m = new THREE.Mesh(wEyeGeo, wEyeMat); m.position.set(x, y, z); m.scale.setScalar(r); m.userData.r = r; parent.add(m); return m; }
+  function wHalo(g, rig, hex) {
+    var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: dustTex, color: hex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.3 }));
+    sp.scale.set(5, 5, 1); sp.position.set(0, 1.4, 0); g.add(sp); rig.halo = sp;
+  }
+  function wLegs(g, rig, key, hips, py, fn) {
+    hips.forEach(function (h) { var p = wPivot(g, h[0], py, h[1]); p.add(wM(key, fn)); rig.legs.push(p); });
+  }
+  function wEar(head, rig, key, s, x, y, z, base, fn) {
+    var p = wPivot(head, s * x, y, z); p.add(wM(key, fn)); p.rotation.z = -s * base;
+    rig.ears.push({ p: p, s: s, base: base });
+  }
+
+  var W_UNI = [
+    { coat: '#f7f3ff', hoof: '#e8c6ff', m1: '#ff8fc4', m2: '#8fd3ff' },
+    { coat: '#ff9fc6', hoof: '#ffe0ec', m1: '#ff7fb3', m2: '#ffd27a' },
+    { coat: '#8fe8c2', hoof: '#e4fff0', m1: '#6fd6bc', m2: '#c6a4ff' },
+    { coat: '#bba0ff', hoof: '#efe6ff', m1: '#a782ff', m2: '#ff9ed2' },
+    { coat: '#8fc8ff', hoof: '#e2f1ff', m1: '#6fb4ff', m2: '#fff0a0' },
+    { coat: '#ffc27a', hoof: '#fff0d8', m1: '#ff9a6a', m2: '#ffe27a' },
+    { coat: '#6a5aa8', hoof: '#bda8ff', m1: '#ff8fe0', m2: '#7af0ff' },
+    { coat: '#ffd86a', hoof: '#fff0b0', m1: '#ff9ad0', m2: '#9ae8ff' }
+  ];
+  var W_DEER = [
+    { coat: '#b5683a', belly: '#f1dcb8' }, { coat: '#a35a30', belly: '#ecd2a8' }, { coat: '#c98a45', belly: '#f6e6c6' },
+    { coat: '#f6f3f0', belly: '#ffffff', antler: '#ffe9a8' }
+  ];
+  var W_ELE = ['#8fa8d6', '#b79af0', '#f0a89a', '#7fd0c8'];
+
+  function buildUnicorn(v) {
+    var V = W_UNI[v], k = 'u' + v, g = new THREE.Group(), rig = { g: g, legs: [], ears: [], trunk: [], eyes: [] };
+    g.rotation.order = 'YXZ';
+    g.add(wM(k + 'b', function () { return [
+      wSph(0.4, 0.4, 0.85, 0, 1.28, 0, V.coat), wSph(0.38, 0.4, 0.45, 0, 1.3, -0.5, V.coat), wSph(0.36, 0.36, 0.4, 0, 1.3, 0.45, V.coat)
+    ]; }));
+    wLegs(g, rig, k + 'l', [[-0.2, 0.5], [0.2, 0.5], [-0.2, -0.5], [0.2, -0.5]], 1.08, function () {
+      return [wBox(0.15, 1.0, 0.15, 0, -0.5, 0, V.coat), wBox(0.17, 0.14, 0.19, 0, -1.0, 0, V.hoof)];
+    });
+    var head = rig.head = wPivot(g, 0, 1.5, 0.5);
+    head.add(wM(k + 'h', function () {
+      var list = [
+        wBox(0.28, 0.75, 0.32, 0, 0.3, 0.2, V.coat, 0.45),
+        wSph(0.2, 0.21, 0.3, 0, 0.72, 0.52, V.coat), wSph(0.14, 0.13, 0.18, 0, 0.62, 0.82, V.coat),
+        wSph(0.1, 0.08, 0.05, 0, 0.62, 0.98, '#ffb3c6'), wSph(0.08, 0.12, 0.1, 0, 0.95, 0.58, V.m1)
+      ];
+      for (var i = 0; i < 5; i++) { var t = i / 4; list.push(wSph(0.07, 0.13, 0.14, 0, 0.06 + 0.62 * t, -0.2 + 0.36 * t, i % 2 ? V.m2 : V.m1)); }
+      return list;
+    }));
+    [-1, 1].forEach(function (s) {
+      rig.eyes.push(wEye(head, s * 0.17, 0.78, 0.55, 0.055));
+      wEar(head, rig, k + 'e', s, 0.11, 0.9, 0.4, 0.25, function () { return [wSph(0.05, 0.14, 0.07, 0, 0.08, 0, V.coat)]; });
+    });
+    var horn = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.55, 6), wHornMat);
+    horn.position.set(0, 1.07, 0.66); horn.rotation.x = 0.75; head.add(horn);
+    var tail = rig.tail = wPivot(g, 0, 1.35, -0.82);
+    tail.add(wM(k + 't', function () { return [wSph(0.08, 0.3, 0.1, 0, -0.25, -0.06, V.m1), wSph(0.07, 0.28, 0.09, 0, -0.58, -0.1, V.m2)]; }));
+    tail.rotation.x = 0.3;
+    if (v === 7) wHalo(g, rig, '#ffd86a');
+    return rig;
+  }
+
+  function antlerParts(s, C) {
+    var  b = [s * 0.09, 0.8, 0.4], p1 = [s * 0.2, 1.08, 0.36], p2 = [s * 0.36, 1.4, 0.3], p3 = [s * 0.38, 1.78, 0.34];
+    return [
+      wStick(b, p1, 0.035, C), wStick(p1, p2, 0.032, C), wStick(p2, p3, 0.028, C),
+      wStick(p1, [s * 0.12, 1.35, 0.62], 0.024, C), wStick(p2, [s * 0.2, 1.72, 0.6], 0.022, C), wStick(p2, [s * 0.62, 1.62, 0.12], 0.022, C),
+      wStick(p3, [s * 0.2, 2.05, 0.52], 0.02, C), wStick(p3, [s * 0.62, 2.1, 0.22], 0.02, C), wStick(p3, [s * 0.44, 2.12, 0.62], 0.02, C)
+    ];
+  }
+  function buildDeer(v) {
+    var V = W_DEER[v], k = 'd' + v, g = new THREE.Group(), rig = { g: g, legs: [], ears: [], trunk: [], eyes: [] };
+    g.rotation.order = 'YXZ';
+    g.add(wM(k + 'b', function () {
+      var list = [
+        wSph(0.3, 0.3, 0.7, 0, 1.2, 0, V.coat), wSph(0.28, 0.3, 0.4, 0, 1.2, -0.4, V.coat), wSph(0.26, 0.28, 0.35, 0, 1.2, 0.4, V.coat),
+        wSph(0.25, 0.18, 0.6, 0, 1.02, 0, V.belly), wSph(0.2, 0.22, 0.1, 0, 1.28, -0.78, '#fff4e0')
+      ];
+      [[-0.12, 0.2], [0.05, -0.1], [0.14, -0.35], [-0.1, 0.45], [0.12, 0.35], [-0.14, -0.3]].forEach(function (p) { list.push(wSph(0.05, 0.02, 0.05, p[0], 1.49, p[1], '#fff4e0')); });
+      return list;
+    }));
+    wLegs(g, rig, k + 'l', [[-0.14, 0.42], [0.14, 0.42], [-0.14, -0.42], [0.14, -0.42]], 1.02, function () {
+      return [wBox(0.1, 0.95, 0.1, 0, -0.475, 0, V.coat), wBox(0.11, 0.12, 0.12, 0, -0.95, 0, '#3a2c28')];
+    });
+    var head = rig.head = wPivot(g, 0, 1.4, 0.5);
+    head.add(wM(k + 'h', function () { return [
+      wBox(0.2, 0.7, 0.24, 0, 0.28, 0.18, V.coat, 0.5), wSph(0.15, 0.16, 0.25, 0, 0.66, 0.5, V.coat),
+      wSph(0.1, 0.1, 0.14, 0, 0.6, 0.73, V.belly), wSph(0.06, 0.05, 0.04, 0, 0.62, 0.86, '#3a2c28')
+    ]; }));
+    head.add(wM(k + 'a', function () { return antlerParts(1, V.antler || '#efe3c6').concat(antlerParts(-1, V.antler || '#efe3c6')); }));
+    [-1, 1].forEach(function (s) {
+      rig.eyes.push(wEye(head, s * 0.13, 0.7, 0.52, 0.05));
+      wEar(head, rig, k + 'e', s, 0.12, 0.8, 0.4, 0.7, function () { return [wSph(0.04, 0.16, 0.09, 0, 0.1, 0, V.coat)]; });
+    });
+    var tail = rig.tail = wPivot(g, 0, 1.35, -0.78);
+    tail.add(wM(k + 't', function () { return [wSph(0.07, 0.12, 0.06, 0, -0.05, -0.04, '#fff4e0')]; }));
+    if (v === 3) wHalo(g, rig, '#fff0b8');
+    return rig;
+  }
+
+  function buildElephant(v) {
+    var C = W_ELE[v], k = 'e' + v, g = new THREE.Group(), rig = { g: g, legs: [], ears: [], trunk: [], eyes: [] };
+    g.rotation.order = 'YXZ';
+    g.add(wM(k + 'b', function () { return [wSph(0.5, 0.48, 0.65, 0, 0.9, 0, C)]; }));
+    wLegs(g, rig, k + 'l', [[-0.27, 0.38], [0.27, 0.38], [-0.27, -0.38], [0.27, -0.38]], 0.66, function () {
+      return [wCyl(0.14, 0.13, 0.6, 0, -0.3, 0, C), wCyl(0.15, 0.15, 0.08, 0, -0.62, 0, '#f0e0d8')];
+    });
+    var head = rig.head = wPivot(g, 0, 1.0, 0.5);
+    head.add(wM(k + 'h', function () { return [wSph(0.42, 0.42, 0.4, 0, 0.12, 0.3, C), wSph(0.28, 0.2, 0.25, 0, 0.45, 0.28, C)]; }));
+    [-1, 1].forEach(function (s) {
+      rig.eyes.push(wEye(head, s * 0.27, 0.22, 0.58, 0.07));
+      wEar(head, rig, k + 'r' + s, s, 0.3, 0.3, 0.25, 0, function () { return [wSph(0.04, 0.3, 0.27, s * 0.1, -0.05, 0, C), wSph(0.03, 0.22, 0.2, s * 0.07, -0.05, 0, '#e8b4bc')]; });
+    });
+    var t0 = wPivot(head, 0, 0.0, 0.6), t1 = wPivot(t0, 0, -0.34, 0), t2 = wPivot(t1, 0, -0.32, 0);
+    t0.add(wM(k + 'x0', function () { return [wSph(0.12, 0.2, 0.12, 0, -0.18, 0, C)]; }));
+    t1.add(wM(k + 'x1', function () { return [wSph(0.1, 0.18, 0.1, 0, -0.16, 0, C)]; }));
+    t2.add(wM(k + 'x2', function () { return [wSph(0.09, 0.16, 0.09, 0, -0.14, 0, '#d9a8b4')]; }));
+    rig.trunk = [t0, t1, t2];
+    var tail = rig.tail = wPivot(g, 0, 1.0, -0.62);
+    tail.add(wM(k + 't', function () { return [wBox(0.05, 0.4, 0.05, 0, -0.2, 0, C), wSph(0.06, 0.07, 0.06, 0, -0.42, 0, '#6b6470')]; }));
+    return rig;
+  }
+
+  var W_KIND = {
+    unicorn: { build: buildUnicorn, nv: 7, legLen: 1.0, parentMul: 1, youngMul: 0.62, scale: 1.1, walk: 1.5, run: 10, alert: 26, stride: 2.0, dip: 1.0, bob: 1, sparkle: true },
+    deer: { build: buildDeer, nv: 3, legLen: 0.95, parentMul: 1, youngMul: 0.62, scale: 1.15, walk: 1.4, run: 11, alert: 30, stride: 2.2, dip: 0.95, bob: 1.2 },
+    elephant: { build: buildElephant, nv: W_ELE.length, legLen: 0.6, parentMul: 1.55, youngMul: 1, scale: 1.3, walk: 1.2, run: 5.5, alert: 20, stride: 2.6, dip: 0.3, bob: 0.5 }
+  };
+
+  function wShore(x, z) {
+    var h = H(x, z);
+    if (h < WL + 0.3 || h > WL + 1.4) return null;
+    var low = 1e9, lx = 0, lz = 0;
+    for (var i = 0; i < 8; i++) {
+      var a = i * 0.785, dx = Math.sin(a) * 5, dz = Math.cos(a) * 5, hh = H(x + dx, z + dz);
+      if (hh < low) { low = hh; lx = dx; lz = dz; }
+    }
+    return low < WL - 0.4 ? Math.atan2(lx, lz) : null;
+  }
+  function wMeadow(x, z) {
+    var h = H(x, z);
+    if (h < WL + 3 || h > 30 || rockMask(x, z) > 0.1 || boulderH(x, z) > 0.05) return false;
+    return Math.abs(H(x + 3, z) - h) < 1.1 && Math.abs(H(x, z + 3) - h) < 1.1;
+  }
+  function herdSpec(cx, cz) {
+    var key = ckey(cx, cz);
+    if (wild.spec.has(key)) return wild.spec.get(key);
+    var r = rngFor(cx * 5 + 4001, cz * 5 - 3001), spec = null;
+    if (r() < 0.8) {
+      var kind = ['unicorn', 'deer', 'elephant'][Math.min(2, Math.floor(r() * 3))], x, z, i, found = null, lake = false, f;
+      if (r() < 0.6) {
+        for (i = 0; i < 120 && !found; i++) {
+          x = (cx + r()) * WCELL; z = (cz + r()) * WCELL; f = wShore(x, z);
+          if (f !== null) { found = { x: x, z: z, face: f }; lake = true; }
+        }
+      }
+      for (i = 0; i < 14 && !found; i++) {
+        x = (cx + r()) * WCELL; z = (cz + r()) * WCELL;
+        if (wMeadow(x, z)) found = { x: x, z: z, face: r() * 6.28 };
+      }
+      if (found) {
+        var K = W_KIND[kind], n = kind === 'deer' ? 2 + Math.floor(r() * 3) : 2 + Math.floor(r() * 2);
+        var order = [], j;
+        for (j = 0; j < K.nv; j++) order.push(j);
+        for (j = order.length - 1; j > 0; j--) { var q = Math.floor(r() * (j + 1)), tmp = order[j]; order[j] = order[q]; order[q] = tmp; }
+        spec = { kind: kind, lake: lake, hx: found.x, hz: found.z, face: found.face, n: n, vars: order, offs: [], sc: [] };
+        for (j = 0; j < n; j++) {
+          var ang = r() * 6.28, rad = 1.5 + r() * 3.5;
+          spec.offs.push(lake ? [(j - (n - 1) / 2) * 2.4 * Math.cos(found.face) , -(j - (n - 1) / 2) * 2.4 * Math.sin(found.face)] : [Math.cos(ang) * rad, Math.sin(ang) * rad]);
+          spec.sc.push(0.9 + r() * 0.2);
+        }
+        spec.fam = n >= 2 && r() < 0.6;
+        if (spec.fam) for (j = 0; j < n; j++) spec.sc[j] = (j === 0 ? K.parentMul : K.youngMul) * (0.95 + (spec.sc[j] - 0.9) * 0.5);
+      }
+    }
+    wild.spec.set(key, spec);
+    return spec;
+  }
+
+  function rareSpec(cx, cz) {
+    var key = ckey(cx, cz) + 'r';
+    if (wild.spec.has(key)) return wild.spec.get(key);
+    var r = rngFor(cx * 5 + 7001, cz * 5 - 5001), spec = null;
+    if (r() < 0.07) {
+      var uni = r() < 0.5, x, z, i, found = null, lake = false, f;
+      for (i = 0; i < 120 && !found; i++) {
+        x = (cx + r()) * WCELL; z = (cz + r()) * WCELL; f = wShore(x, z);
+        if (f !== null) { found = { x: x, z: z, face: f }; lake = true; }
+      }
+      for (i = 0; i < 14 && !found; i++) {
+        x = (cx + r()) * WCELL; z = (cz + r()) * WCELL;
+        if (wMeadow(x, z)) found = { x: x, z: z, face: r() * 6.28 };
+      }
+      if (found) spec = { kind: uni ? 'unicorn' : 'deer', lake: lake, hx: found.x, hz: found.z, face: found.face, n: 1, vars: [uni ? 7 : 3], offs: [[0, 0]], sc: [1.1], rare: true, fam: false };
+    }
+    wild.spec.set(key, spec);
+    return spec;
+  }
+
+  function makeHerd(sp, key) {
+    var K = W_KIND[sp.kind], herd = { spec: sp, key: key, animals: [], alarm: 0 };
+    for (var i = 0; i < sp.n; i++) {
+      var rig = K.build(sp.vars[i % K.nv]), x = sp.hx + sp.offs[i][0], z = sp.hz + sp.offs[i][1];
+      if (H(x, z) < WL + 0.3) { x = sp.hx; z = sp.hz; }
+      var sc = K.scale * sp.sc[i], vr = sp.vars[i % K.nv];
+      rig.g.scale.setScalar(sc);
+      if (sp.rare) rig.g.visible = false;
+      scene.add(rig.g);
+      var a = {
+        kind: sp.kind, K: K, herd: herd, g: rig.g, head: rig.head, legs: rig.legs, tail: rig.tail, ears: rig.ears, trunk: rig.trunk,
+        x: x, z: z, y: H(x, z), hd: sp.lake ? sp.face : Math.random() * 6.28, pit: 0, v: 0, ph: Math.random() * 6.28, sd: Math.random() * 6.28,
+        state: 'idle', t: Math.random() * 3, cyc: Math.random() * 9, hdc: 0, jit: 0, hx: x, hz: z, tx: x, tz: z, lake: sp.lake, face: sp.face,
+        walk: K.walk * sp.sc[i], run: K.run * sp.sc[i], alert: K.alert * (sp.rare ? 1.4 : 1), rip: 0, dustT: 0, spk: 0, react: 0, rd: 1.8, burst: false, bond: 0, cd: 5, heart: 0,
+        bk: wPin(sp.rare ? '#ffe27a' : sp.kind === 'unicorn' ? W_UNI[vr].m1 : sp.kind === 'deer' ? '#ffb347' : '#ff8fb8'), sc: sc, vr: vr, idx: i, rare: !!sp.rare, met: false, eyes: rig.eyes, halo: rig.halo || null, lie: 0, wakeT: 0, zT: 1, follow: 0, slot: Math.floor(Math.random() * 6),
+        play: '', pp: 0, pd: 1, pT: 6 + Math.random() * 14, side: 1, rz: 0, eat: 0, young: false, parent: null, tag: null, playT: 0,
+        tint: sp.kind === 'unicorn' ? new THREE.Color(W_UNI[vr].m1) : (sp.rare ? new THREE.Color('#ffe9a8') : null)
+      };
+      herd.animals.push(a);
+    }
+    return herd;
+  }
+  function removeHerd(h) { h.animals.forEach(function (a) { scene.remove(a.g); scene.remove(a.bk); }); }
+  function afterHerd(h) {
+    h.animals.forEach(function (a, i) {
+      if (h.spec.fam && i > 0) { a.young = true; a.parent = h.animals[0]; }
+      var nm = wild.names[h.key + ':' + i];
+      if (nm) wildName(a, nm);
+    });
+  }
+
+  function wildManage() {
+    var ccx = Math.floor(car.x / WCELL), ccz = Math.floor(car.z / WCELL), rr = Math.ceil(wild.act / WCELL) + 1, a2 = wild.act * wild.act;
+    for (var dz = -rr; dz <= rr; dz++) {
+      for (var dx = -rr; dx <= rr; dx++) {
+        for (var rr2 = 0; rr2 < 2; rr2++) {
+          var cx = ccx + dx, cz = ccz + dz, key = ckey(cx, cz) + (rr2 ? 'r' : '');
+          if (wild.herds.has(key)) continue;
+          var sp = rr2 ? rareSpec(cx, cz) : herdSpec(cx, cz);
+          if (!sp) continue;
+          var ex = sp.hx - car.x, ez = sp.hz - car.z, d2 = ex * ex + ez * ez;
+          if (d2 < a2 && d2 > 28 * 28) { var nh = makeHerd(sp, key); afterHerd(nh); wild.herds.set(key, nh); }
+        }
+      }
+    }
+    wild.herds.forEach(function (h, key) {
+      var a = h.animals[0], ex = a.x - car.x, ez = a.z - car.z;
+      if (ex * ex + ez * ez > a2 * 1.7) { removeHerd(h); wild.herds.delete(key); }
+    });
+  }
+
+  function wildWake(a) { a.state = 'idle'; a.t = 2 + Math.random() * 3; a.react = a.rd = 1.2; a.burst = false; a.wakeT = 0; a.pT = 10; }
+  function wildStartPlay(a) {
+    a.pT = 14 + Math.random() * 16;
+    if (a.rare) return;
+    var snow = snowMask(a.x, a.z) > 0.5;
+    if (snow && !a.lake && Math.random() < 0.85) { a.play = 'roll'; a.pd = 2.8; a.side = Math.random() < 0.5 ? 1 : -1; }
+    else if (a.lake && Math.random() < 0.7) { a.play = 'splash'; a.pd = 2.4; }
+    else if (a.young && a.parent) {
+      var ang = Math.random() * 6.28, rad = 7 + Math.random() * 5, tx = a.parent.x + Math.cos(ang) * rad, tz = a.parent.z + Math.sin(ang) * rad;
+      if (H(tx, tz) > WL + 1.5) { a.tx = tx; a.tz = tz; a.state = 'dash'; return; }
+      a.play = 'hop'; a.pd = 1.5;
+    } else { a.play = 'hop'; a.pd = 1.5; }
+    a.pp = 0; a.playT = 0;
+  }
+  function updateAnimal(a, dt, t) {
+    var dx = a.x - car.x, dz = a.z - car.z, d = Math.sqrt(dx * dx + dz * dz), herd = a.herd, i, sc = a.sc;
+    if (a.rare && !wild.night) { a.g.visible = false; a.bk.visible = false; if (a.tag) a.tag.visible = false; return; }
+    if (d > wild.vis) { a.g.visible = false; a.bk.visible = false; if (a.tag) a.tag.visible = false; return; }
+    a.g.visible = true;
+    if (a.rare && !a.met && d < 60) { a.met = true; wildMeet(a); }
+    var steer = null, tgtV = 0, dip = 0, near = false;
+    var still = car.speed < 1.5, fr = a.follow > 0, st = a.state;
+    if (d < a.alert && (car.speed > (fr ? 10 : 4) || (d < 10 && car.speed > (fr ? 10 : 2.5)))) herd.alarm = 4;
+    if (a.follow > 0) {
+      a.follow -= dt;
+      if (car.speed > 16) a.follow = 0;
+      if (a.follow <= 0 && st === 'follow') { a.state = 'idle'; a.t = 2; if (!a.lake) { a.hx = a.x; a.hz = a.z; } }
+    }
+    if (a.follow > 0 && (st === 'idle' || st === 'walk' || st === 'curious' || st === 'dash')) a.state = 'follow';
+    else if (still && d < a.alert * 1.7 && (st === 'idle' || st === 'walk' || st === 'dash')) { a.state = 'curious'; a.bond = 0; a.cd = 4.5 + (a.sd % 1) * 2.5; }
+    if (a.state !== 'flee' && herd.alarm > 0 && d < a.alert * 2) { a.state = 'flee'; a.t = 0; a.jit = (Math.random() - 0.5) * 1.0; a.play = ''; }
+    a.cyc += dt;
+    if (a.play && a.state !== 'idle') a.play = '';
+    if (a.state === 'flee') {
+      a.t += dt;
+      steer = Math.atan2(dx, dz) + a.jit; tgtV = a.run;
+      if (d > a.alert * 2.2 || a.t > 10) { a.state = 'idle'; a.t = 2 + Math.random() * 2; a.hx = a.lake ? a.hx : a.x; a.hz = a.lake ? a.hz : a.z; }
+    } else if (a.state === 'eat') {
+      a.eat -= dt; steer = Math.atan2(-dx, -dz); near = true; dip = 0.75 + Math.sin(t * 10) * 0.12;
+      if (a.eat <= 0) { a.state = 'curious'; a.bond = 5; a.heart = 0; }
+    } else if (a.state === 'sleep') {
+      dip = a.K.dip * 0.9;
+      if (!wild.night) wildWake(a);
+      else if (d < 14 && still) { a.wakeT += dt; if (a.wakeT > 1.5) wildWake(a); }
+      else if (d < 22 && car.speed > 6) wildWake(a);
+      else a.wakeT = 0;
+      if ((a.zT -= dt) < 0 && d < 70) { a.zT = 2.4; spawnZ(a.x, a.y + 1.7 * sc, a.z); }
+    } else if (a.state === 'follow') {
+      var sn = Math.sin(car.th), cs = Math.cos(car.th), sl = a.slot, side = (sl % 2 ? 1 : -1) * (2.4 + (sl >> 1) * 1.8), back = 5.5 + (sl >> 1) * 2.4;
+      var fx = car.x - sn * back + cs * side, fz = car.z - cs * back - sn * side, ex = fx - a.x, ez = fz - a.z, ed = Math.sqrt(ex * ex + ez * ez);
+      if (ed > 1.4) { steer = Math.atan2(ex, ez); tgtV = Math.min(a.run * 0.75, 0.8 + ed * 1.1); }
+      else {
+        steer = still ? Math.atan2(-dx, -dz) : car.th;
+        if (still) { near = true; dip = -0.1; if ((a.heart -= dt) < 0) { a.heart = 3 + Math.random() * 2; spawnHeart(a.x, a.y + 2.1 * sc, a.z, 1.1); } }
+      }
+    } else if (a.state === 'curious') {
+      if (!still || d > a.alert * 2) { a.state = 'idle'; a.t = 1; if (!a.lake) { a.hx = a.x; a.hz = a.z; } }
+      else {
+        steer = Math.atan2(-dx, -dz);
+        if (d > a.cd) tgtV = a.walk * 1.1;
+        else {
+          dip = -0.1; near = true; a.bond += dt;
+          if (a.bond > 4 && (a.heart -= dt) < 0) {
+            a.heart = 1.6 + Math.random();
+            spawnHeart(a.x, a.y + 2.1 * sc, a.z, 1.15);
+            a.follow = Math.max(a.follow, 45);
+            wildSeen(a);
+            if (!wild.told) { wild.told = true; toast('A ' + (a.kind === 'elephant' ? 'baby elephant' : a.kind) + ' came over to say hi. Press E to greet them. Carrots make them follow you.'); }
+          }
+        }
+      }
+    } else if (a.state === 'dash') {
+      var qx = a.tx - a.x, qz = a.tz - a.z;
+      if (qx * qx + qz * qz < 2.5) { a.state = 'idle'; a.t = 1.5 + Math.random() * 2; }
+      else { steer = Math.atan2(qx, qz); tgtV = a.run * 0.55; }
+    } else if (a.state === 'walk') {
+      var wx = a.tx - a.x, wz = a.tz - a.z;
+      if (wx * wx + wz * wz < 0.7) { a.state = 'idle'; a.t = 2 + Math.random() * 4; }
+      else { steer = Math.atan2(wx, wz); tgtV = a.walk; }
+    } else {
+      a.t -= dt;
+      if (!a.play && (a.pT -= dt) < 0 && d > 4) wildStartPlay(a);
+      if (a.play) {
+        a.pp += dt;
+        if (a.pp > a.pd) a.play = '';
+      } else if (a.lake) {
+        var hx = a.hx - a.x, hz = a.hz - a.z;
+        if (wild.night && !a.rare && a.t < 0 && !(still && d < 14)) { a.state = 'sleep'; a.wakeT = 0; a.zT = 1; }
+        else if (hx * hx + hz * hz > 1.5) { a.tx = a.hx; a.tz = a.hz; a.state = 'walk'; }
+        else { steer = a.face; dip = (a.cyc % 9) < 6.5 ? a.K.dip : 0; }
+      } else {
+        dip = (a.cyc % 8) < 5 ? a.K.dip * 0.85 : 0;
+        if (a.t < 0) {
+          if (wild.night && !a.rare && Math.random() < 0.7 && !(still && d < 14)) { a.state = 'sleep'; a.wakeT = 0; a.zT = 1; }
+          else {
+            var cxx = a.young && a.parent ? a.parent.x : a.hx, czz = a.young && a.parent ? a.parent.z : a.hz;
+            var ang = Math.random() * 6.28, rad = a.young && a.parent ? 2 + Math.random() * 3 : 3 + Math.random() * 6, tx = cxx + Math.cos(ang) * rad, tz = czz + Math.sin(ang) * rad;
+            if (H(tx, tz) > WL + 1.5) { a.tx = tx; a.tz = tz; a.state = 'walk'; } else a.t = 1;
+          }
+        }
+      }
+    }
+    var dh = 0;
+    if (steer !== null) { dh = wrapPi(steer - a.hd); a.hd += Math.max(-4 * dt, Math.min(4 * dt, dh)); }
+    a.v += (tgtV * (Math.abs(dh) < 1.2 ? 1 : 0.25) - a.v) * (1 - Math.exp(-3 * dt));
+    if (a.v > 0.05) {
+      var step = a.v * dt, nx = a.x + Math.sin(a.hd) * step, nz = a.z + Math.cos(a.hd) * step, nh = H(nx, nz);
+      if (nh < WL + 0.4 || Math.abs(nh - a.y) > step * 0.9 + 0.05) {
+        a.v = 0;
+        if (a.state === 'flee') a.jit += (Math.random() < 0.5 ? 1 : -1) * 1.1;
+        else if (a.state !== 'follow') { a.state = 'idle'; a.t = 1 + Math.random() * 2; }
+      } else { a.x = nx; a.z = nz; }
+    }
+    if (d < 3.5 && d > 0.01) { a.x += dx / d * (3.5 - d); a.z += dz / d * (3.5 - d); }
+    var s = Math.sin(a.hd), c = Math.cos(a.hd);
+    a.y = H(a.x, a.z);
+    var pit = -Math.atan2(H(a.x + s * 0.8, a.z + c * 0.8) - H(a.x - s * 0.8, a.z - c * 0.8), 1.6);
+    a.pit += (pit - a.pit) * (1 - Math.exp(-8 * dt));
+
+    var run = a.v > 3.2, k = Math.min(1, a.v), L = a.legs, amp = k * (run ? 0.85 : 0.45), sw, fl = a.state === 'flee';
+    a.ph += a.v * dt * a.K.stride;
+    sw = Math.sin(a.ph);
+    if (run && a.kind !== 'elephant') {
+      L[0].rotation.x = sw * amp; L[1].rotation.x = Math.sin(a.ph + 0.35) * amp;
+      L[2].rotation.x = Math.sin(a.ph + 2.4) * amp; L[3].rotation.x = Math.sin(a.ph + 2.75) * amp;
+    } else {
+      L[0].rotation.x = L[3].rotation.x = sw * amp; L[1].rotation.x = L[2].rotation.x = -sw * amp;
+    }
+    var hop = 0, rzT = 0, rsink = 0, pf = a.play ? a.pp / a.pd : 0;
+    if (a.react > 0) {
+      a.react -= dt;
+      if (a.burst) {
+        a.burst = false;
+        for (i = 0; i < 7; i++) {
+          var bx = a.x + (Math.random() - 0.5) * 1.8, by = a.y + 1 + Math.random() * 1.6, bz = a.z + (Math.random() - 0.5) * 1.8;
+          if (i < 4) spawnHeart(bx, by, bz, 1.0); else spawnDust(bx, by, bz, (Math.random() - 0.5) * 0.8, 0.9, (Math.random() - 0.5) * 0.8, 0.4, true, a.tint || TINT_HEART, 0, 1.2);
+        }
+      }
+      hop = Math.abs(Math.sin((a.rd - a.react) * 9.425 / a.rd)) * (a.kind === 'elephant' ? 0.22 : 0.5) * sc;
+    }
+    if (a.play === 'roll') {
+      var pr = Math.sin(pf * Math.PI);
+      rzT = pr * 1.6 * a.side; rsink = pr * 0.3 * sc;
+      for (i = 0; i < 4; i++) L[i].rotation.x = Math.sin(t * 14 + i * 1.7) * 0.7 * pr;
+      if (d < 80 && (a.playT -= dt) < 0) { a.playT = 0.15; spawnDust(a.x + (Math.random() - 0.5), a.y + 0.3, a.z + (Math.random() - 0.5), (Math.random() - 0.5) * 1.2, 1.2, (Math.random() - 0.5) * 1.2, 0.7, false, TINT_SNOW, 3, 1.0); }
+    } else if (a.play === 'splash') {
+      hop = Math.abs(Math.sin(a.pp * 9)) * 0.18 * sc; L[0].rotation.x = Math.sin(t * 10) * 0.8;
+      if (d < 80 && (a.playT -= dt) < 0) { a.playT = 0.2; spawnDust(a.x + s * 1.1 * sc, WL + 0.2, a.z + c * 1.1 * sc, (Math.random() - 0.5) * 1.5, 2.5, (Math.random() - 0.5) * 1.5, 0.6, true, TINT_WATER, 9, 0.9); }
+    } else if (a.play === 'hop') hop = Math.abs(Math.sin(pf * 9.425)) * 0.3 * sc;
+    a.lie += ((a.state === 'sleep' ? 1 : 0) - a.lie) * (1 - Math.exp(-2.5 * dt));
+    var lie = a.lie, sink = lie * 0.65 * a.K.legLen * sc;
+    if (lie > 0.002 || a.lieOn) { for (i = 0; i < 4; i++) L[i].scale.y = 1 - lie * 0.65; for (i = 0; i < a.eyes.length; i++) a.eyes[i].scale.y = a.eyes[i].userData.r * (1 - 0.85 * lie); a.lieOn = lie > 0.002; }
+    a.rz += (rzT - a.rz) * (1 - Math.exp(-10 * dt));
+    a.g.position.set(a.x, a.y + hop - sink - rsink + Math.abs(sw) * k * a.K.bob * (run ? 0.12 : 0.03), a.z);
+    a.g.rotation.y = a.hd;
+    a.g.rotation.x = a.pit + (run ? sw * 0.06 * k : 0);
+    a.g.rotation.z = a.rz;
+    a.hdc += ((fl ? -0.12 + sw * 0.08 * k : a.react > 0 || a.play === 'hop' ? -0.25 : dip) - a.hdc) * (1 - Math.exp(-5 * dt));
+    a.head.rotation.x = a.hdc;
+    a.head.rotation.z += ((near ? Math.sin(t * 0.9 + a.sd) * 0.18 : 0) - a.head.rotation.z) * (1 - Math.exp(-4 * dt));
+    if (a.tail) a.tail.rotation.z = Math.sin(t * 2.5 + a.sd) * 0.25;
+    for (i = 0; i < a.ears.length; i++) {
+      var e = a.ears[i];
+      if (a.kind === 'elephant') e.p.rotation.y = e.s * (0.35 + 0.3 * Math.sin(t * (fl || a.react > 0 ? 9 : 2.2) + a.sd));
+      else e.p.rotation.z = -e.s * (e.base + Math.sin(t * 1.7 + a.sd + i) * 0.08);
+    }
+    if (a.trunk.length) {
+      var sway = Math.sin(t * 1.5 + a.sd), tr = a.trunk, drink = !fl && dip > 0 && a.lake; fl = fl || a.react > 0;
+      var T0 = fl ? -0.8 : drink ? -0.05 : -0.15 + sway * 0.2, T1 = fl ? -0.8 : drink ? -0.1 : -0.35 + sway * 0.25, T2 = fl ? -0.6 : drink ? -0.15 : -0.55 + sway * 0.3, f = 1 - Math.exp(-4 * dt);
+      tr[0].rotation.x += (T0 - tr[0].rotation.x) * f; tr[1].rotation.x += (T1 - tr[1].rotation.x) * f; tr[2].rotation.x += (T2 - tr[2].rotation.x) * f;
+    }
+    var bo = Math.max(0, Math.min(1, (d - 14) / 14)) * (a.state === 'sleep' ? 0.55 : 1);
+    if (bo > 0.02) {
+      var bs = Math.max(1.8, d * 0.048);
+      a.bk.position.set(a.x, a.y + 3.3 * sc + bs * 0.55 + Math.sin(t * 2.2 + a.sd) * 0.25 * bs * 0.4, a.z);
+      a.bk.scale.set(bs, bs, 1); a.bk.material.opacity = bo * 0.95; a.bk.visible = true;
+    } else a.bk.visible = false;
+    if (a.halo) a.halo.material.opacity = 0.22 + 0.12 * Math.sin(t * 1.5 + a.sd);
+    if (a.tag) a.tag.visible = d < 45;
+    if (d < 80) {
+      if (a.lake && !fl && a.hdc > a.K.dip * 0.7 && (a.rip -= dt) < 0) {
+        a.rip = 1.3 + Math.random();
+        spawnDust(a.x + s * 1.1 * sc, WL + 0.1, a.z + c * 1.1 * sc, 0, 0, 0, 0.5, false, TINT_WATER, 0, 0.9);
+      }
+      if (run && (a.dustT -= dt) < 0) { a.dustT = 0.12; spawnDust(a.x - s * 0.8, a.y + 0.15, a.z - c * 0.8, 0, 0.5, 0, 0.7, false, TINT_DIRT, 0, 0.8); }
+      if (a.tint && a.state !== 'sleep' && Math.random() < dt * (run ? 6 : 2) * (a.rare ? 3 : 1)) spawnDust(a.x + (Math.random() - 0.5) * 1.2, a.y + 0.8 + Math.random() * 1.1, a.z + (Math.random() - 0.5) * 1.2, 0, 0.35, 0, 0.3, false, a.tint, 0, 0.9);
+    }
+  }
+  function wildSfx(kinds) {
+    var ctx = audio.ctx;
+    if (!ctx || !audio.master) return;
+    var now = ctx.currentTime;
+    function tone(type, f0, f1, at, dur, vol, lp) {
+      var o = ctx.createOscillator(), g = ctx.createGain(), fl = ctx.createBiquadFilter();
+      o.type = type; o.frequency.setValueAtTime(f0, now + at); o.frequency.linearRampToValueAtTime(f1, now + at + dur);
+      fl.type = 'lowpass'; fl.frequency.value = lp;
+      var atk = Math.min(0.05, dur * 0.3);
+      g.gain.setValueAtTime(0.0001, now + at); g.gain.linearRampToValueAtTime(vol, now + at + atk); g.gain.exponentialRampToValueAtTime(0.0001, now + at + dur);
+      o.connect(fl); fl.connect(g); g.connect(audio.master); o.start(now + at); o.stop(now + at + dur + 0.05);
+    }
+    if (kinds.unicorn) [84, 88, 91, 96].forEach(function (n, i) { tone('sine', mtof(n), mtof(n), i * 0.11, 0.7, 0.06, 6000); });
+    if (kinds.deer) { tone('triangle', mtof(64), mtof(67), 0, 0.5, 0.07, 1800); tone('triangle', mtof(67), mtof(64), 0.25, 0.6, 0.06, 1800); }
+    if (kinds.elephant) { tone('sawtooth', 260, 420, 0, 0.35, 0.05, 900); tone('sawtooth', 420, 300, 0.3, 0.5, 0.05, 900); }
+    if (kinds.pick) { tone('triangle', 520, 780, 0, 0.14, 0.07, 3000); tone('triangle', 780, 1040, 0.09, 0.16, 0.05, 3000); }
+    if (kinds.snap) { tone('square', 1900, 1500, 0, 0.04, 0.03, 5000); tone('square', 1300, 900, 0.07, 0.06, 0.025, 5000); }
+    if (kinds.sparkle) [91, 96, 100, 103, 108].forEach(function (n, i) { tone('sine', mtof(n), mtof(n), i * 0.09, 0.6, 0.04, 7000); });
+    if (kinds.munch) [0, 0.18, 0.36].forEach(function (at) { tone('triangle', 220, 150, at, 0.12, 0.08, 800); });
+    if (kinds.rare) [76, 83, 88, 91, 95, 100].forEach(function (n, i) { tone('sine', mtof(n), mtof(n), i * 0.16, 1.0, 0.05, 5000); });
+  }
+  function wildFeed() {
+    var best = null, bd = 14 * 14;
+    wild.herds.forEach(function (h) {
+      h.animals.forEach(function (a) {
+        if (!a.g.visible || a.state === 'flee') return;
+        var dx = a.x - car.x, dz = a.z - car.z, dd = dx * dx + dz * dz;
+        if (dd < bd) { bd = dd; best = a; }
+      });
+    });
+    if (!best) return false;
+    wild.treats--; wildTreatChip();
+    best.state = 'eat'; best.eat = 2.4; best.follow = 90; best.play = ''; best.herd.alarm = 0;
+    best.react = best.rd = 1.2; best.burst = true;
+    wildSeen(best);
+    wildSfx({ munch: true, sparkle: true });
+    toast('Yum! They will follow you for a while. Drive slowly.');
+    track('feed-animal');
+    return true;
+  }
+  function wildGreet() {
+    if (wild.treats > 0 && wildFeed()) return;
+    var n = 0, fresh = 0, kinds = {};
+    wild.herds.forEach(function (h) {
+      h.animals.forEach(function (a) {
+        var dx = a.x - car.x, dz = a.z - car.z;
+        if (dx * dx + dz * dz > 40 * 40 || (a.state === 'flee' && car.speed > 2.5)) return;
+        n++;
+        if (a.react > 0) return;
+        fresh++; kinds[a.kind] = true;
+        a.react = a.rd = 1.8; a.burst = true; h.alarm = 0;
+        if (car.speed < 1.5 && a.state !== 'curious') { a.state = 'curious'; a.bond = 0; a.cd = 4.5 + (a.sd % 1) * 2.5; }
+      });
+    });
+    if (fresh) wildSfx(kinds); else if (!n) toast('No animals close by. Look in meadows and along lake shores.');
+    track(n ? 'greet-animals' : 'greet-none');
+  }
+  /* Carrots to find and feed */
+  var carrotGeo = (function () {
+    var cone = new THREE.ConeGeometry(0.17, 0.75, 6); cone.rotateX(Math.PI); cone.translate(0, 0.5, 0);
+    var list = [{ geo: cone, color: [1, 0.55, 0.2] }];
+    [-0.4, 0, 0.4].forEach(function (r, i) {
+      var lf = new THREE.ConeGeometry(0.06, 0.34, 4); lf.rotateZ(r); lf.translate(r * 0.3, 1.05, 0);
+      list.push({ geo: lf, color: [0.42, 0.78, 0.38] });
+    });
+    return mergeGeos(list);
+  })();
+  var carrotMat = new THREE.MeshBasicMaterial({ vertexColors: true });
+  function spawnTreat() {
+    var a = Math.random() * 6.28, dist = 22 + Math.random() * 40, x = car.x + Math.cos(a) * dist, z = car.z + Math.sin(a) * dist;
+    if (!wMeadow(x, z)) return;
+    var g = new THREE.Group(); g.position.set(x, H(x, z) + 0.2, z); g.scale.setScalar(1.5);
+    g.add(new THREE.Mesh(carrotGeo, carrotMat));
+    var gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: dustTex, color: 0xffb070, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.45 }));
+    gl.scale.set(2.2, 2.2, 1); gl.position.y = 0.7; g.add(gl);
+    scene.add(g);
+    wild.tl.push({ g: g, x: x, z: z, y: g.position.y, ph: Math.random() * 6.28 });
+  }
+  function wildTreatChip() {
+    var el = $('treatChip');
+    if (!el) return;
+    el.textContent = '\uD83E\uDD55 ' + wild.treats; el.classList.toggle('on', wild.treats > 0);
+  }
+  function updateTreats(dt, t) {
+    if ((wild.tAcc += dt) > 4) { wild.tAcc = 0; if (wild.tl.length < 3) spawnTreat(); }
+    for (var i = wild.tl.length - 1; i >= 0; i--) {
+      var tr = wild.tl[i], dx = tr.x - car.x, dz = tr.z - car.z, d2 = dx * dx + dz * dz;
+      if (d2 > 140 * 140) { scene.remove(tr.g); wild.tl.splice(i, 1); continue; }
+      tr.g.rotation.y = t * 1.2 + tr.ph; tr.g.position.y = tr.y + Math.sin(t * 2 + tr.ph) * 0.15;
+      if (d2 < 3.6 * 3.6 && wild.treats < 9) {
+        scene.remove(tr.g); wild.tl.splice(i, 1);
+        wild.treats++; wildTreatChip(); wildSfx({ pick: true });
+        if (!wild.told2) { wild.told2 = true; toast('Picked up a carrot. Stop near an animal and press E to feed it.'); }
+        track('pickup-carrot');
+      }
+    }
+  }
+
+  /* Animal book: what you have met, kept between visits */
+  var WK = [];
+  (function () {
+    ['White', 'Pink', 'Mint', 'Lavender', 'Sky', 'Peach', 'Midnight'].forEach(function (n, v) { WK.push({ id: 'unicorn:' + v, label: n + ' unicorn', col: W_UNI[v].coat }); });
+    WK.push({ id: 'unicorn:7', label: 'Golden unicorn (rare)', col: W_UNI[7].coat });
+    ['Chestnut', 'Russet', 'Honey'].forEach(function (n, v) { WK.push({ id: 'deer:' + v, label: n + ' deer', col: W_DEER[v].coat }); });
+    WK.push({ id: 'deer:3', label: 'White stag (rare)', col: '#f6f3f0' });
+    ['Blue-grey', 'Lilac', 'Blush', 'Teal'].forEach(function (n, v) { WK.push({ id: 'elephant:' + v, label: n + ' baby elephant', col: W_ELE[v] }); });
+  })();
+  var wSeen = {};
+  try { (JSON.parse(localStorage.getItem('bd-seen') || '[]') || []).forEach(function (id) { wSeen[id] = 1; }); } catch (err) {}
+  function wLabel(a) { for (var i = 0; i < WK.length; i++) if (WK[i].id === a.kind + ':' + a.vr) return WK[i].label.replace(' (rare)', ''); return a.kind; }
+  function wildSeen(a) {
+    var id = a.kind + ':' + a.vr;
+    if (wSeen[id]) return false;
+    wSeen[id] = 1;
+    try { localStorage.setItem('bd-seen', JSON.stringify(Object.keys(wSeen))); } catch (err) {}
+    toast('New friend! ' + wLabel(a) + ' (' + Object.keys(wSeen).length + ' of ' + WK.length + ')');
+    wildSfx({ sparkle: true });
+    wildBookRender();
+    return true;
+  }
+  function wildMeet(a) {
+    toast('A ' + (a.kind === 'unicorn' ? 'golden unicorn' : 'white stag') + '! It looks shy. Stop the car and stay still.');
+    wildSfx({ rare: true });
+  }
+  function wildBookRender() {
+    var el = $('bookList');
+    if (!el) return;
+    el.innerHTML = '';
+    WK.forEach(function (w) {
+      var row = document.createElement('div'), seen = wSeen[w.id];
+      row.className = 'wl-row2' + (seen ? '' : ' dim');
+      var dot = document.createElement('span'); dot.className = 'wl-dot'; dot.style.background = seen ? w.col : 'transparent';
+      var tx = document.createElement('span'); tx.textContent = seen ? w.label : '???';
+      row.appendChild(dot); row.appendChild(tx); el.appendChild(row);
+    });
+    $('bookCount').textContent = Object.keys(wSeen).length + ' of ' + WK.length + ' met';
+  }
+  var photoTimer = 0;
+  function wildPhoto() {
+    renderer.render(scene, camera);
+    var best = null, bs = 1e9, v = new THREE.Vector3();
+    wild.herds.forEach(function (h) {
+      h.animals.forEach(function (a) {
+        if (!a.g.visible) return;
+        var dx = a.x - car.x, dz = a.z - car.z, d = Math.sqrt(dx * dx + dz * dz);
+        if (d > 50) return;
+        v.set(a.x, a.y + 1.2 * a.sc, a.z).project(camera);
+        if (v.z > 1 || Math.abs(v.x) > 0.8 || Math.abs(v.y) > 0.8) return;
+        var sc = d + (Math.abs(v.x) + Math.abs(v.y)) * 10;
+        if (sc < bs) { bs = sc; best = a; }
+      });
+    });
+    var url = '';
+    try { url = renderer.domElement.toDataURL('image/jpeg', 0.85); } catch (err) {}
+    var fl = $('flash'); fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go');
+    wildSfx({ snap: true });
+    var pol = $('polaroid');
+    if (url) $('polImg').src = url;
+    pol.setAttribute('data-url', url);
+    $('polCap').textContent = best ? (best.name ? best.name + ', ' : '') + wLabel(best) : 'Scenic drive';
+    pol.classList.remove('on'); void pol.offsetWidth; pol.classList.add('on');
+    clearTimeout(photoTimer); photoTimer = setTimeout(function () { pol.classList.remove('on'); }, 6500);
+    if (best) { if (!wildSeen(best) && best.rare) toast('A rare one, caught on camera!'); }
+    else toast('Nice view! Get an animal in frame for the animal book.');
+    track('photo');
+  }
+
+  /* Names: shown over the animal for everyone in the room */
+  function wildName(a, name) {
+    if (a.tag) { a.g.remove(a.tag); if (a.tag.material.map) a.tag.material.map.dispose(); a.tag.material.dispose(); a.tag = null; }
+    a.name = name || '';
+    if (!name) return;
+    var tg = makeTag(name, '#ffb36b');
+    tg.scale.set(3.2 / a.sc, 0.8 / a.sc, 1); tg.position.set(0, a.kind === 'deer' ? 3.3 : a.kind === 'unicorn' ? 2.8 : 2.2, 0); tg.visible = false;
+    a.g.add(tg); a.tag = tg;
+  }
+  function wildNameTarget() {
+    var best = null, bd = 15 * 15;
+    wild.herds.forEach(function (h) {
+      h.animals.forEach(function (a) {
+        if (!a.g.visible) return;
+        var dx = a.x - car.x, dz = a.z - car.z, dd = dx * dx + dz * dz;
+        if (dd < bd) { bd = dd; best = a; }
+      });
+    });
+    return best;
+  }
+  var nameFor = null;
+  function wildNameOpen() {
+    nameFor = wildNameTarget();
+    if (!nameFor) { toast('Get closer to an animal to name it.'); return; }
+    $('nameSub').textContent = wLabel(nameFor);
+    $('nameIn').value = nameFor.name || '';
+    $('nameModal').hidden = false;
+    setTimeout(function () { $('nameIn').focus(); }, 30);
+  }
+  function wildNameSave(clear) {
+    var a = nameFor; $('nameModal').hidden = true; nameFor = null;
+    if (!a) return;
+    var raw = clear ? '' : $('nameIn').value.trim(), nm = raw ? cleanName(raw) : '';
+    var key = a.herd.key + ':' + a.idx;
+    wildName(a, nm);
+    if (nm) wild.names[key] = nm; else delete wild.names[key];
+    try { var own = JSON.parse(localStorage.getItem('bd-aname') || '{}') || {}; if (nm) own[key] = nm; else delete own[key]; localStorage.setItem('bd-aname', JSON.stringify(own)); } catch (err) {}
+    mpSend({ t: 'an', k: a.herd.key, i: a.idx, n: nm });
+    if (nm) { toast(nm + ' it is!'); wildSfx({ sparkle: true }); track('name-animal'); }
+  }
+  function wildRemoteName(d) {
+    if (typeof d.k !== 'string' || d.k.length > 40) return;
+    var i = d.i | 0;
+    if (i < 0 || i > 5) return;
+    var nm = typeof d.n === 'string' && d.n.trim() ? cleanName(d.n) : '';
+    var key = d.k + ':' + i;
+    if (nm) { if (Object.keys(wild.names).length > 120) return; wild.names[key] = nm; } else delete wild.names[key];
+    var h = wild.herds.get(d.k);
+    if (h && h.animals[i]) wildName(h.animals[i], nm);
+  }
+  function wildSendNames(conn) {
+    var ks = Object.keys(wild.names).slice(0, 60);
+    ks.forEach(function (k) {
+      var q = k.lastIndexOf(':');
+      try { conn.send({ t: 'an', k: k.slice(0, q), i: +k.slice(q + 1), n: wild.names[k] }); } catch (err) {}
+    });
+  }
+  try { var ownNames = JSON.parse(localStorage.getItem('bd-aname') || '{}') || {}; Object.keys(ownNames).forEach(function (k) { if (typeof ownNames[k] === 'string') wild.names[k] = cleanName(ownNames[k]); }); } catch (err) {}
+
+  /* Panels, polaroid and the carrot counter */
+  (function () {
+    var css = document.createElement('style');
+    css.textContent = '.treat-chip{position:absolute;top:76px;right:14px;padding:6px 12px;border-radius:999px;background:var(--glass);border:1px solid var(--glass-edge);font-weight:700;font-size:14px;opacity:0;transform:translateY(-6px);transition:opacity .3s,transform .3s;pointer-events:none;z-index:6}.treat-chip.on{opacity:1;transform:none}'
+      + '.polaroid{position:absolute;left:16px;bottom:110px;width:176px;padding:8px 8px 10px;background:#fff3e4;border-radius:6px;box-shadow:0 10px 30px rgba(10,5,30,.45);transform:rotate(-5deg) translateY(40px) scale(.9);opacity:0;transition:opacity .4s,transform .5s cubic-bezier(.2,.9,.3,1.2);pointer-events:none;z-index:15;cursor:pointer}.polaroid.on{opacity:1;transform:rotate(-4deg);pointer-events:auto}'
+      + '.polaroid img{display:block;width:100%;height:112px;object-fit:cover;border-radius:3px;background:#2a1a2e}.polaroid .cap{margin-top:7px;color:#2a1a2e;font-weight:700;font-size:13px;text-align:center}.polaroid .sv{color:#7a5a6a;font-weight:600;font-size:11px;text-align:center}'
+      + '.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:16}.flash.go{animation:wlflash .45s ease-out}@keyframes wlflash{0%{opacity:.85}100%{opacity:0}}'
+      + '.wl-row2{display:flex;align-items:center;gap:10px;padding:5px 0;font-weight:600;font-size:14px}.wl-row2.dim{color:var(--ink-dim);opacity:.7}.wl-dot{width:14px;height:14px;border-radius:50%;border:1px solid var(--glass-edge);flex:none}'
+      + '.wl-sub{margin:6px 0 10px;color:var(--ink-dim);font-weight:600}.wl-input{width:100%;box-sizing:border-box;padding:10px 14px;border-radius:14px;border:1px solid var(--glass-edge);background:rgba(255,243,228,.12);color:var(--ink);font:inherit;font-weight:600}.wl-btns{display:flex;gap:8px;margin-top:12px}';
+    document.head.appendChild(css);
+    function el(tag, id, cls, html, parent) { var e = document.createElement(tag); if (id) e.id = id; if (cls) e.className = cls; if (html) e.innerHTML = html; (parent || app).appendChild(e); return e; }
+    el('div', 'treatChip', 'treat-chip', '');
+    el('div', 'flash', 'flash', '');
+    el('div', 'polaroid', 'polaroid', '<img id="polImg" alt="Your photo"><div class="cap" id="polCap"></div><div class="sv">tap to save</div>');
+    el('div', 'bookModal', 'ctl-modal', '<div class="ctl-card" role="dialog" aria-label="Animal book"><div class="ctl-head"><h2>Animal book</h2><button class="ctl-x" id="bookX" type="button" aria-label="Close">&times;</button></div><p class="wl-sub" id="bookCount"></p><div id="bookList"></div></div>').hidden = true;
+    el('div', 'nameModal', 'ctl-modal', '<div class="ctl-card" role="dialog" aria-label="Name this animal"><div class="ctl-head"><h2>Name this friend</h2><button class="ctl-x" id="nameX" type="button" aria-label="Close">&times;</button></div><p class="wl-sub" id="nameSub"></p><input class="wl-input" id="nameIn" maxlength="16" placeholder="Give them a name" autocomplete="off"><div class="wl-btns"><button class="ep-btn" id="nameSave" type="button">Save</button><button class="ep-btn" id="nameClear" type="button">Remove name</button></div></div>').hidden = true;
+    $('polaroid').addEventListener('click', function () {
+      var u = this.getAttribute('data-url');
+      if (!u) return;
+      var a = document.createElement('a'); a.href = u; a.download = 'blobdrive-photo.jpg'; document.body.appendChild(a); a.click(); a.remove();
+    });
+    $('bookX').addEventListener('click', function () { $('bookModal').hidden = true; });
+    $('nameX').addEventListener('click', function () { $('nameModal').hidden = true; nameFor = null; });
+    $('nameSave').addEventListener('click', function () { wildNameSave(false); });
+    $('nameClear').addEventListener('click', function () { wildNameSave(true); });
+    $('nameIn').addEventListener('keydown', function (e) { e.stopPropagation(); if (e.key === 'Enter') wildNameSave(false); else if (e.key === 'Escape') { $('nameModal').hidden = true; nameFor = null; } });
+    wildBookRender();
+  })();
+  function wildBook(on) {
+    var m = $('bookModal');
+    if (on === undefined) on = m.hidden;
+    m.hidden = !on;
+    if (on) { wildBookRender(); track('book-open'); }
+  }
+
+  function updateWildlife(dt, t) {
+    wild.night = gameT >= 0.62 && gameT < 0.92;
+    updateTreats(dt, t);
+    updateHearts(dt);
+    wild.acc += dt;
+    if (wild.acc > 0.5) { wild.acc = 0; wildManage(); }
+    wild.herds.forEach(function (h) {
+      if (h.alarm > 0) h.alarm -= dt;
+      for (var i = 0; i < h.animals.length; i++) updateAnimal(h.animals[i], dt, t);
+    });
+  }
+
   /* ------------------------------------------------------------------ */
   /* Input                                                              */
   /* ------------------------------------------------------------------ */
@@ -1273,6 +2149,10 @@
     else if (e.code === 'KeyZ') { toggleFullscreen(); }
     else if (e.code === 'KeyH') { app.classList.toggle('nohud'); }
     else if (e.code === 'KeyK') { setCozy(!cozy.on); }
+    else if (e.code === 'KeyE' && started) { wildGreet(); }
+    else if (e.code === 'KeyP' && started) { wildPhoto(); }
+    else if (e.code === 'KeyB' && started) { wildBook(); }
+    else if (e.code === 'KeyN' && started) { wildNameOpen(); }
     else if (e.code === 'BracketLeft' || e.code === 'BracketRight') { adjustPitch(e.code === 'BracketRight' ? 1 : -1); }
     else if ((e.code === 'ShiftLeft' || e.code === 'ShiftRight') && !e.repeat) { toggleGear(); }
     else if ((e.code === 'Enter') && !started) { begin(); }
@@ -1293,8 +2173,8 @@
     function setMenu(on) { if (on) track('menu-open'); menu.classList.toggle('open', on); back.classList.toggle('open', on); mb.setAttribute('aria-expanded', on ? 'true' : 'false'); }
     mb.addEventListener('click', function () { setMenu(!menu.classList.contains('open')); mb.blur(); });
     back.addEventListener('click', function () { setMenu(false); });
-    var labels = { view: 'Camera', tod: 'Time', drive: 'Drive' };
-    ['view', 'tod', 'drive', 'cozyBtn', 'mpBtn', 'homeBtn', 'mixBtn', 'sound', 'ctlBtn', 'fsBtn'].forEach(function (id) {
+    var labels = { view: 'Camera', tod: 'Time', drive: 'Drive', greetBtn: 'Say hi', photoBtn: 'Photo', bookBtn: 'Animal book', nameBtn: 'Name' };
+    ['view', 'tod', 'drive', 'cozyBtn', 'greetBtn', 'photoBtn', 'bookBtn', 'nameBtn', 'mpBtn', 'homeBtn', 'mixBtn', 'sound', 'ctlBtn', 'fsBtn'].forEach(function (id) {
       var el = $(id);
       if (labels[id]) el.setAttribute('data-lbl', labels[id]);
       list.appendChild(el);
@@ -1754,7 +2634,7 @@
       var dur = 0.14, vol = 0.03, freq = 900 + Math.random() * 500;
       f.type = 'lowpass'; f.Q.value = 0.5;
       if (kind === 'rock') { freq = 1500 + Math.random() * 900; vol = 0.04; dur = 0.1; }
-      else if (kind === 'mud') { freq = 380 + Math.random() * 200; vol = 0.06; dur = 0.26; }
+      else if (kind === 'snow') { freq = 600 + Math.random() * 300; vol = 0.035; dur = 0.22; }
       else if (kind === 'water') { freq = 2000 + Math.random() * 600; vol = 0.035; dur = 0.35; }
       f.frequency.value = freq;
       g.gain.setValueAtTime(0.0001, t);
@@ -1846,9 +2726,9 @@
       this.engWhineG.gain.setTargetAtTime((low ? 0.008 : 0.004) * Math.min(1, speed / 3), n, 0.3);
       this.engWhine.frequency.setTargetAtTime(90 + speed * (low ? 90 : 40), n, 0.2);
       var sp2 = grounded ? Math.min(speed / 10, 1) : 0;
-      this.lDirt.g.gain.setTargetAtTime(kind === 'dirt' ? 0.032 * sp2 * amb : kind === 'rock' ? 0.014 * sp2 * amb : kind === 'mud' ? 0.008 * sp2 * amb : 0, n, 0.3);
+      this.lDirt.g.gain.setTargetAtTime(kind === 'dirt' ? 0.032 * sp2 * amb : kind === 'rock' ? 0.014 * sp2 * amb : kind === 'snow' ? 0.012 * sp2 * amb : 0, n, 0.3);
       this.lRock.g.gain.setTargetAtTime(kind === 'rock' ? 0.03 * sp2 * amb : 0, n, 0.3);
-      this.lMud.g.gain.setTargetAtTime(kind === 'mud' ? 0.07 * sp2 * amb : 0, n, 0.3);
+      this.lMud.g.gain.setTargetAtTime(kind === 'snow' ? 0.03 * sp2 * amb : 0, n, 0.3);
       this.lWater.g.gain.setTargetAtTime(kind === 'water' ? 0.05 * sp2 * amb : 0, n, 0.3);
       this.lfo.frequency.setTargetAtTime(6 + 4 * Math.sin(t * 0.7) + speed * 0.15, n, 0.5);
       if (grounded && speed > 1.5) {
@@ -2078,6 +2958,10 @@
   document.addEventListener('click', function () { mixer.classList.remove('open'); mixBtn.setAttribute('aria-expanded', 'false'); });
 
   /* Cozy mode switch */
+  $('greetBtn').addEventListener('click', function (e) { e.stopPropagation(); if (started) wildGreet(); this.blur(); });
+  $('photoBtn').addEventListener('click', function (e) { e.stopPropagation(); if (started) wildPhoto(); this.blur(); });
+  $('bookBtn').addEventListener('click', function (e) { e.stopPropagation(); if (started) wildBook(); this.blur(); });
+  $('nameBtn').addEventListener('click', function (e) { e.stopPropagation(); if (started) wildNameOpen(); this.blur(); });
   var cozyBtn = $('cozyBtn');
   function setCozy(on) {
     cozy.on = on; audio.cozy = on; audio.applyMix();
@@ -2184,7 +3068,7 @@
   };
   var cam = { h: 0, y: car.y + 4, fov: 62, shake: 0 };
   var spawnAcc = 0, trackAcc = 0;
-  var S = { mud: 0, rock: 0, water: 0, kind: 'dirt' };
+  var S = { snow: 0, rock: 0, water: 0, kind: 'dirt' };
 
   function readInput(now) {
     if (!started) {
@@ -2257,7 +3141,7 @@
     var gx = (H(x + 1.5, z) - H(x - 1.5, z)) / 3, gz = (H(x, z + 1.5) - H(x, z - 1.5)) / 3;
     var g = Math.sqrt(gx * gx + gz * gz);
     if (g > 0.55 && !near) return -1;
-    return g * 2 + mudMask(x, z) * 1.5 + rockMask(x, z) * 1.2;
+    return g * 2 + rockMask(x, z) * 1.2;
   }
   /* Drive an arc of curvature k for up to L metres (dir -1 = reversing) and report how far it stays safe */
   function autoArc(k, dir, L) {
@@ -2381,7 +3265,7 @@
     for (var i = 0; i < 8; i++) {
       var a = Math.random() * 6.28;
       spawnDust(car.x + Math.cos(a) * 1.4, car.y + 0.4, car.z + Math.sin(a) * 1.4, Math.cos(a) * 3, 1.2, Math.sin(a) * 3, 1.6, true,
-        S.kind === 'mud' ? TINT_MUD : S.kind === 'water' ? TINT_WATER : TINT_DIRT);
+        S.kind === 'snow' ? TINT_SNOW : S.kind === 'water' ? TINT_WATER : TINT_DIRT);
     }
     if (audio.ctx) audio.thump(Math.min(1, v / 14));
   }
@@ -2389,11 +3273,11 @@
   function stepCar(dt, inp) {
     var g = GEARS[gear];
     S.rock = rockMask(car.x, car.z);
-    S.mud = mudMask(car.x, car.z);
+    S.snow = snowMask(car.x, car.z);
     S.water = Math.max(0, WL - car.prevGh);
-    S.kind = S.water > 0.05 ? 'water' : S.mud > 0.35 ? 'mud' : S.rock > 0.35 ? 'rock' : 'dirt';
-    var maxV = g.max * (1 - 0.4 * S.mud) * (1 - Math.min(0.5, S.water * 0.3));
-    var mult = (1 - 0.15 * S.mud) * (1 - S.water * 0.25);
+    S.kind = S.water > 0.05 ? 'water' : S.snow > 0.35 ? 'snow' : S.rock > 0.35 ? 'rock' : 'dirt';
+    var maxV = g.max * (1 - Math.min(0.5, S.water * 0.3));
+    var mult = 1 - S.water * 0.25;
     car.maxV = maxV;
 
     var s = Math.sin(car.th), c = Math.cos(car.th);
@@ -2408,7 +3292,7 @@
       car.uphill = uphill;
       /* Grip of the ground, and how much of it the driven wheels can use */
       var mu = 0.8;
-      mu = mix(mu, 0.35, S.mud); mu = mix(mu, 0.92, S.rock); mu = mix(mu, 0.55, Math.min(1, S.water * 3));
+      mu = mix(mu, 0.55, S.snow); mu = mix(mu, 0.92, S.rock); mu = mix(mu, 0.55, Math.min(1, S.water * 3));
       var share = drive === '4wd' ? 1 : 0.5 + 0.35 * uphill;
       var trT = Math.max(0.12, Math.min(1, mu * share * 2.2));
       var thr = inp.thr;
@@ -2421,7 +3305,7 @@
       } else vF -= Math.sign(vF) * Math.min(Math.abs(vF), 2.4 * dt);
       if (inp.hb) vF -= Math.sign(vF) * Math.min(Math.abs(vF), 9 * dt);
       if (vF > maxV) vF -= (vF - maxV) * 2.2 * dt;
-      vF -= vF * Math.abs(vF) * 0.0012 * dt + vF * (S.mud * 0.9 + S.water * 1.1 + S.rock * 0.25) * dt;
+      vF -= vF * Math.abs(vF) * 0.0012 * dt + vF * (S.water * 1.1 + S.rock * 0.25) * dt;
       sp = Math.abs(vF);
       /* Steering: the wheels turn gradually and less at speed. Ask too much of the grip and the car runs wide. */
       var maxD = 0.62 / (1 + sp * (gear === 'low' ? 0.05 : 0.12));
@@ -2512,7 +3396,7 @@
       if (Math.abs(dvy) > 7 && car.thumpCd <= 0 && !car.air) { audio.thump(Math.min(1, Math.abs(dvy) / 12) * 0.55); car.thumpCd = 0.35; }
       if (Math.abs(car.rollV) > 1.1 && car.creakCd <= 0) { audio.creak(); car.creakCd = 0.7 + Math.random() * 0.8; }
     }
-    car.sink += (-0.14 * S.mud - car.sink) * (1 - Math.exp(-3 * dt));
+    car.sink += (-0.05 * S.snow - car.sink) * (1 - Math.exp(-3 * dt));
 
     carG.position.set(car.x, car.y + car.bob + car.sink, car.z);
     carG.rotation.set(-car.pitch, car.th, car.roll);
@@ -2539,15 +3423,15 @@
     /* Spray, dust and tracks */
     if (!car.air && (car.speed > 1 || car.slip > 0.2)) {
       var kind = S.kind;
-      var rate = kind === 'mud' ? 8 + car.speed * 3 : kind === 'water' ? 10 + car.speed * 4 : 3 + car.speed * 0.9 + (inp.hb ? 14 : 0);
+      var rate = kind === 'snow' ? 5 + car.speed * 2 : kind === 'water' ? 10 + car.speed * 4 : 3 + car.speed * 0.9 + (inp.hb ? 14 : 0);
       rate += car.slip * 30;
       spawnAcc += dt * rate;
       while (spawnAcc >= 1) {
         spawnAcc -= 1;
         var rw = wheels[Math.random() < 0.5 ? 1 : 3];
         var ps = (Math.random() - 0.5) * 0.6;
-        if (kind === 'mud') {
-          spawnDust(rw.wx, car.y + 0.3, rw.wz, -car.vx * 0.15 + ps * 2 + lx * rw.sx * 1.5, 2 + Math.random() * 2.5, -car.vz * 0.15 + ps * 2 + lz * rw.sx * 1.5, 0.55, true, TINT_MUD, 9, 0.8);
+        if (kind === 'snow') {
+          spawnDust(rw.wx, car.y + 0.3, rw.wz, -car.vx * 0.12 + ps * 2 + lx * rw.sx * 1.2, 1.2 + Math.random() * 1.8, -car.vz * 0.12 + ps * 2 + lz * rw.sx * 1.2, 0.8, true, TINT_SNOW, 3.5, 1.2);
         } else if (kind === 'water') {
           spawnDust(rw.wx, WL + 0.2, rw.wz, -car.vx * 0.1 + ps * 2 + lx * rw.sx * 2, 2.5 + Math.random() * 2.5, -car.vz * 0.1 + ps * 2 + lz * rw.sx * 2, 0.6, true, TINT_WATER, 9, 0.9);
         } else {
@@ -2559,7 +3443,7 @@
         trackAcc = 0;
         for (i = 0; i < wheels.length; i++) {
           var tw = wheels[i];
-          if (tw.hW > WL + 0.1 && rockMask(tw.wx, tw.wz) < 0.35) addTrack(tw.wx, tw.wz, car.th, mudMask(tw.wx, tw.wz));
+          if (tw.hW > WL + 0.1 && rockMask(tw.wx, tw.wz) < 0.35) addTrack(tw.wx, tw.wz, car.th, snowMask(tw.wx, tw.wz));
         }
       }
     }
@@ -2735,7 +3619,7 @@
     chipEl.className = 'chip ' + tiltClass(tilt);
   }
   var elSpeed = $('speed'), elDist = $('dist'), elTod = $('tod'), elSurf = $('surf');
-  var SURF_NAMES = { dirt: 'Dirt trail', mud: 'Mud', rock: 'Rock field', water: 'Shallow water' };
+  var SURF_NAMES = { dirt: 'Dirt trail', snow: 'Snow', rock: 'Rock field', water: 'Shallow water' };
   function updateHud() {
     elSpeed.textContent = Math.round(car.speed * 3.6);
     elDist.textContent = car.dist.toFixed(1);
@@ -2960,6 +3844,7 @@
       if (isNew && id !== mp.hostId && performance.now() - (mp.roomAt || 0) > 3000) { toast(cleanName(d.name) + ' joined'); track('player-joined-popup'); }
       if (isNew && mp.host && isPublic(mp.code)) notify('joined', cleanName(d.name), Object.keys(mp.players).length + 1);
       hp.man = !!d.man;
+      if (isNew) wildSendNames(conn);
       mpEnsureUnique();
     } else if (d.t === 's') {
       var p = mp.players[id];
@@ -2972,6 +3857,8 @@
       p.has = true;
       if (!p.init) { var c = p.cur; c.x = tg.x; c.y = tg.y; c.z = tg.z; c.th = tg.th; c.p = tg.p; c.r = tg.r; c.st = tg.st; p.init = true; mpRender(); }
       if (!mp.placed && !mp.host && id === mp.hostId) { mp.placed = true; mpPlaceNear(p); }
+    } else if (d.t === 'an') {
+      wildRemoteName(d);
     } else if (d.t === 'peers') {
       if (Array.isArray(d.list)) d.list.slice(0, MP_PUBLIC_MAX).forEach(function (pid) { if (typeof pid === 'string' && pid.length < 80 && mpShouldDial(pid)) mpDial(pid); });
     } else if (d.t === 'new') {
@@ -3455,6 +4342,8 @@
     mpUpdate(dt, now * 0.001);
     updateCamera(dt, now);
     updateCozy(dt, now * 0.001);
+    updateWildlife(dt, now * 0.001);
+    updateSnowfall(dt, now * 0.001);
     updateSky(now);
     updateDust(dt);
     if (frame % 4 === 0) { audio.update(audioDt, car.speed, car.maxV, inp.thr, !car.air, now * 0.001, S.kind, gear, car); audioDt = 0; }
