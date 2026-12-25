@@ -4,7 +4,7 @@ window.BO = window.BO || {};
 (function () {
   var R = BO.R, SIZE = 0.42, HOME = [12.97, 77.45], CLEAR = 2;       // stage units to scene units, place, degrees kept free of trees
   var UPPER = 0.32, WAVE = 3.6;                                      // upper arm length, seconds of waving
-  var SKIN = '#c99470', HAIR = '#33272b', FRAME = '#2b2d38', CREAM = '#f6ead9', WOOD = '#c08a5e', WOOD2 = '#a9744f';
+  var SKIN = '#c99470', HAIR = '#33272b', METAL = '#b9a58c', STUBBLE = '#8f6c5b', PAPER = '#fffaf0', PAPER2 = '#f4e6cd', CREAM = '#f6ead9', WOOD = '#c08a5e', WOOD2 = '#a9744f';
   var DARK = '#33323f', STEEL = '#8d8a9c', AMBER = '#ffb36b', LEAF = '#6a9f55', LEAF2 = '#7fae5a', SOIL = '#a5765a', GRASS = '#86b060';
 
   /* True close to the stage, so nothing else grows there */
@@ -42,14 +42,12 @@ window.BO = window.BO || {};
   function headParts(helmet) {
     var p = [soft(0.98, 0.88, 0.86, 0.2, SKIN, 0, 0.5, 0), soft(0.13, 0.13, 0.12, 0.04, '#bd8562', 0, 0.4, 0.45)];
     [-1, 1].forEach(function (s) {
-      p.push(box(0.1, 0.15, 0.03, '#2a2026', s * 0.22, 0.51, 0.435), box(0.035, 0.045, 0.02, '#ffffff', s * 0.22 + 0.025, 0.55, 0.452));
+      /* Frameless glasses: only the shine of the lenses, a thin bridge and the arms */
+      p.push(soft(0.35, 0.27, 0.03, 0.012, '#dcae90', s * 0.225, 0.51, 0.435), box(0.1, 0.15, 0.03, '#2a2026', s * 0.22, 0.51, 0.448), box(0.035, 0.045, 0.02, '#ffffff', s * 0.22 + 0.025, 0.55, 0.462));
+      p.push(box(0.022, 0.13, 0.012, '#fff7ee', s * 0.225 - 0.11, 0.555, 0.455, { rz: -0.5 }), box(0.03, 0.035, 0.05, METAL, s * 0.41, 0.59, 0.44), box(0.02, 0.022, 0.42, METAL, s * 0.495, 0.59, 0.25));
       p.push(box(0.26, 0.055, 0.05, HAIR, s * 0.24, 0.76, 0.43, { rz: s * 0.015 }));
-      /* Glasses */
-      p.push(box(0.37, 0.034, 0.03, FRAME, s * 0.23, 0.66, 0.475), box(0.33, 0.026, 0.03, FRAME, s * 0.23, 0.36, 0.475));
-      [-1, 1].forEach(function (e) { p.push(box(0.028, 0.3, 0.03, FRAME, s * 0.23 + e * 0.175, 0.51, 0.475)); });
-      p.push(box(0.03, 0.03, 0.42, FRAME, s * 0.485, 0.62, 0.28));
     });
-    p.push(box(0.12, 0.03, 0.03, FRAME, 0, 0.6, 0.48));
+    p.push(box(0.12, 0.022, 0.025, METAL, 0, 0.56, 0.46));
     if (helmet) {
       p.push(soft(1.22, 0.56, 1.16, 0.27, CREAM, 0, 0.99, -0.04), soft(1.22, 1.16, 0.74, 0.27, CREAM, 0, 0.62, -0.26), soft(1.14, 0.26, 0.36, 0.1, CREAM, 0, 0.09, 0.42));
       p.push(box(0.26, 0.04, 0.6, AMBER, 0, 1.265, -0.04), box(0.3, 0.08, 0.04, DARK, 0, 0.09, 0.6));
@@ -57,11 +55,11 @@ window.BO = window.BO || {};
       [-1, 1].forEach(function (s) { p.push(soft(0.15, 0.74, 0.74, 0.06, CREAM, s * 0.54, 0.47, 0.12), tube(0.1, 0.1, 0.05, AMBER, s * 0.62, 0.62, 0.05, LYING)); });
       return p;
     }
-    /* Beard with a smile, and a swept head of hair */
-    p.push(soft(1.02, 0.3, 0.6, 0.12, HAIR, 0, 0.16, 0.16), box(0.44, 0.075, 0.05, HAIR, 0, 0.305, 0.44), box(0.24, 0.06, 0.03, '#fff4ea', 0, 0.2, 0.468));
+    /* Light stubble, a smile, and a swept head of hair */
+    p.push(soft(0.995, 0.26, 0.6, 0.11, STUBBLE, 0, 0.185, 0.14), box(0.4, 0.05, 0.02, STUBBLE, 0, 0.3, 0.43), box(0.24, 0.06, 0.03, '#fff4ea', 0, 0.2, 0.44));
     [-1, 1].forEach(function (s) {
-      p.push(box(0.09, 0.05, 0.03, '#fff4ea', s * 0.145, 0.222, 0.468, { rz: s * 0.6 }));
-      p.push(box(0.05, 0.34, 0.3, HAIR, s * 0.49, 0.38, 0.1), soft(0.1, 0.2, 0.16, 0.04, SKIN, s * 0.53, 0.5, -0.02));
+      p.push(box(0.09, 0.05, 0.03, '#fff4ea', s * 0.145, 0.222, 0.44, { rz: s * 0.6 }));
+      p.push(box(0.03, 0.2, 0.26, STUBBLE, s * 0.484, 0.33, 0.12), soft(0.1, 0.2, 0.16, 0.04, SKIN, s * 0.53, 0.5, -0.02));
       p.push(soft(0.12, 0.34, 0.6, 0.05, HAIR, s * 0.49, 0.78, -0.12));
     });
     p.push(soft(1.05, 0.26, 0.94, 0.12, HAIR, 0, 0.95, -0.04), soft(1.02, 0.7, 0.3, 0.12, HAIR, 0, 0.66, -0.36));
@@ -127,6 +125,37 @@ window.BO = window.BO || {};
     return p;
   }
 
+  /* A lamp built from rings, bottom to top. rings: [radius, ...], turn: how far each ring twists against the last */
+  function rings(p, x, y, z, high, radii, colors, sides, turn, glow) {
+    var n = radii.length - 1, h = high / n;
+    for (var i = 0; i < n; i++) p.push(tube(radii[i + 1], radii[i], h, colors[i % colors.length], x, y + h * (i + 0.5), z, { ry: i * turn, glow: glow }, sides));
+  }
+  /* Akari: ribbed paper lanterns after Isamu Noguchi. y is the middle, from is where the cord starts */
+  function akari(p, x, y, z, high, radii, from) {
+    rings(p, x, y - high / 2, z, high, radii, [PAPER, PAPER2], 12, 0, 0.62);
+    if (from) p.push(box(0.018, from - y - high / 2, 0.018, DARK, x, (from + y + high / 2) / 2, z), tube(0.05, 0.05, 0.05, DARK, x, y + high / 2 + 0.02, z));
+  }
+  /* 3D printed table lamp: a coloured shade that shows its layers, on a small foot */
+  function printed(p, x, y, z, high, radii, colors, sides, turn) {
+    p.push(tube(radii[0] * 0.95, radii[0] * 1.1, 0.06, CREAM, x, y + 0.03, z, null, 10));
+    rings(p, x, y + 0.06, z, high, radii, colors, sides, turn, 0.42);
+  }
+  /* A lucky cat from Japan. Its left paw waves by itself */
+  function luckyCat(mat) {
+    var g = new THREE.Group(), W = '#fffaf2', RED = '#d2493d', GOLD = '#f0b64a', p = [soft(0.38, 0.4, 0.32, 0.1, W, 0, 0.2, 0), soft(0.44, 0.34, 0.36, 0.1, W, 0, 0.55, 0.01)];
+    p.push(tube(0.17, 0.18, 0.05, RED, 0, 0.385, 0.01, null, 10), ball(0.045, GOLD, 0, 0.36, 0.18), soft(0.15, 0.2, 0.04, 0.018, GOLD, 0.04, 0.2, 0.17), box(0.025, 0.11, 0.01, '#a8693f', 0.04, 0.2, 0.193));
+    [-1, 1].forEach(function (s) {
+      p.push(cone(0.085, 0.15, s < 0 ? '#e8925a' : '#4a4048', s * 0.14, 0.76, 0, { ry: Math.PI / 4 }, 4), cone(0.045, 0.09, '#ffb8c4', s * 0.14, 0.745, 0.035, { ry: Math.PI / 4 }, 4));
+      p.push(box(0.055, 0.022, 0.015, DARK, s * 0.1 - 0.021, 0.585, 0.197, { rz: 0.65 }), box(0.055, 0.022, 0.015, DARK, s * 0.1 + 0.021, 0.585, 0.197, { rz: -0.65 }), ball(0.03, '#ffb8c4', s * 0.15, 0.51, 0.18), soft(0.13, 0.09, 0.16, 0.035, W, s * 0.11, 0.045, 0.15));
+    });
+    p.push(box(0.035, 0.025, 0.02, '#e88a96', 0, 0.54, 0.197), box(0.05, 0.015, 0.012, DARK, 0, 0.5, 0.197), soft(0.13, 0.15, 0.13, 0.04, '#e8925a', -0.13, 0.66, 0.075), soft(0.1, 0.2, 0.12, 0.04, W, -0.19, 0.24, 0.08));
+    p.push(tube(0.26, 0.28, 0.05, RED, 0, -0.02, 0.02, null, 12));
+    g.add(new THREE.Mesh(BO.mergeGeos(p), mat));
+    g.paw = new THREE.Mesh(BO.mergeGeos([soft(0.11, 0.3, 0.11, 0.04, W, 0, 0.14, 0), soft(0.13, 0.12, 0.15, 0.045, W, 0, 0.31, 0.025), box(0.07, 0.05, 0.01, '#ffb8c4', 0, 0.31, 0.102)]), mat);
+    g.paw.position.set(0.235, 0.34, 0.05); g.add(g.paw);
+    return g;
+  }
+
   /* ---- The four scenes. Each returns { yaw, lamp: [x, y, z, reach], pose(t, dt, hi, wave) } ----
      hi goes from 0 (busy) to 1 (looking at the visitor), wave the same for the arm. */
   var SCENES = {
@@ -141,19 +170,19 @@ window.BO = window.BO || {};
       [[-0.8, -1.98], [-0.8, -1.22], [2.04, -1.98], [2.04, -1.22]].forEach(function (l) { p.push(box(0.11, 1.0, 0.11, WOOD2, l[0], 0.5, l[1])); });
       p.push(soft(0.62, 0.62, 0.8, 0.04, CREAM, 1.62, 0.68, -1.6), box(0.2, 0.05, 0.05, AMBER, 1.62, 0.82, -1.18), box(0.2, 0.05, 0.05, AMBER, 1.62, 0.54, -1.18));
       /* Monitor with a few lines of code */
-      p.push(box(0.5, 0.04, 0.3, DARK, 0.2, 1.13, -1.85), box(0.1, 0.4, 0.07, DARK, 0.2, 1.3, -1.9), soft(1.66, 1.0, 0.1, 0.03, DARK, 0.2, 1.95, -1.86), box(1.52, 0.86, 0.02, '#33406e', 0.2, 1.95, -1.802, { glow: 0.12 }));
+      p.push(box(0.5, 0.04, 0.3, DARK, 0.2, 1.13, -1.85), box(0.1, 0.4, 0.07, DARK, 0.2, 1.3, -1.9), soft(1.66, 1.0, 0.1, 0.03, DARK, 0.2, 1.95, -1.86), box(1.52, 0.86, 0.02, '#3a4a86', 0.2, 1.95, -1.802, { glow: 0.02 }));
       [[0, 0.42, '#ffb36b'], [0.16, 0.66, '#9ddf9f'], [0.16, 0.5, '#a9c6ff'], [0.32, 0.56, '#ff9fae'], [0.16, 0.34, '#ffe2ae'], [0, 0.24, '#ffb36b']].forEach(function (l, n) {
         p.push(box(l[1], 0.055, 0.02, l[2], -0.44 + l[0] + l[1] / 2, 2.27 - n * 0.125, -1.788, { glow: 0.3 }));
       });
       /* Laptop, turned a little towards the chair */
       var lap = -0.42, lx = 1.3, lz = -1.45;
       p.push(box(0.78, 0.045, 0.5, '#c9c6d4', lx, 1.14, lz, { ry: lap }), box(0.64, 0.012, 0.22, DARK, lx - 0.02, 1.168, lz - 0.05, { ry: lap }));
-      [[0.78, 0.52, 0.04, '#c9c6d4', 0, 0], [0.7, 0.44, 0.02, '#4a5a94', 0.026, 0.14], [0.36, 0.05, 0.02, '#9ddf9f', 0.04, 0.3], [0.5, 0.05, 0.02, '#ffe2ae', 0.04, 0.3]].forEach(function (l, n) {
+      [[0.78, 0.52, 0.04, '#c9c6d4', 0, 0], [0.7, 0.44, 0.02, '#4a5a94', 0.026, 0.03], [0.36, 0.05, 0.02, '#9ddf9f', 0.04, 0.3], [0.5, 0.05, 0.02, '#ffe2ae', 0.04, 0.3]].forEach(function (l, n) {
         var g = new THREE.BoxGeometry(l[0], l[1], l[2]); g.translate(n > 1 ? -0.08 * (4 - n) : 0, 0.27 + (n === 2 ? 0.1 : n === 3 ? -0.04 : 0), l[4]); g.rotateX(-0.22); g.translate(0, 0, -0.25);
         p.push(put(g, l[3], lx, 1.15, lz, { ry: lap, glow: l[5] }));
       });
       p.push(box(0.72, 0.035, 0.24, CREAM, 0.2, 1.13, -1.34), soft(0.13, 0.05, 0.18, 0.02, CREAM, 0.72, 1.14, -1.34));
-      p.push(tube(0.09, 0.08, 0.18, AMBER, -0.55, 1.2, -1.42), box(0.03, 0.1, 0.09, AMBER, -0.67, 1.2, -1.42));
+      p.push(tube(0.09, 0.08, 0.18, AMBER, -0.35, 1.2, -1.36), box(0.03, 0.1, 0.09, AMBER, -0.47, 1.2, -1.36));
       /* Desk lamp */
       p.push(tube(0.13, 0.15, 0.05, DARK, 1.92, 1.14, -1.86), tube(0.025, 0.025, 0.72, DARK, 1.92, 1.48, -1.86), cone(0.24, 0.28, AMBER, 1.86, 1.88, -1.8, { rz: -0.2 }, 8), ball(0.1, '#fff1c4', 1.84, 1.74, -1.78, { glow: 1 }));
       /* Shelf with books, a tiny globe and a little cactus */
@@ -164,10 +193,23 @@ window.BO = window.BO || {};
       p.push(box(0.08, 1.3, 1.34, CREAM, -2.32, 1.85, -0.75), box(0.04, 1.1, 1.14, '#a9d3e8', -2.275, 1.85, -0.75, { glow: 0.1 }), box(0.05, 1.1, 0.06, CREAM, -2.25, 1.85, -0.75), box(0.05, 0.06, 1.14, CREAM, -2.25, 1.85, -0.75), box(0.24, 0.07, 1.46, CREAM, -2.24, 1.17, -0.75));
       p.push(box(0.05, 0.94, 0.8, WOOD2, -2.32, 1.9, 1.1), box(0.03, 0.8, 0.66, '#f3c19a', -2.29, 1.9, 1.1), cone(0.3, 0.5, '#7d6f9c', -2.27, 1.77, 1.02, null, 4), cone(0.2, 0.34, '#94a8c8', -2.24, 1.69, 1.28, null, 4), tube(0.08, 0.08, 0.02, '#fff1c4', -2.26, 2.16, 1.26, LYING));
       pot(p, -1.86, 0, -1.72, 1.7);
-      p.push(box(0.5, 0.1, 0.38, '#5a6fb0', -1.85, 0.06, 1.5, { ry: 0.2 }), box(0.46, 0.1, 0.36, AMBER, -1.85, 0.16, 1.5, { ry: -0.1 }), box(0.42, 0.09, 0.34, '#d2493d', -1.86, 0.255, 1.5, { ry: 0.35 }));
+      /* Paper lanterns hanging from little wall arms, and a tall one on the floor */
+      p.push(box(1.12, 0.07, 0.07, WOOD2, -1.84, 3.0, -0.35), box(0.95, 0.07, 0.07, WOOD2, -1.92, 3.0, 1.45), box(0.07, 0.07, 0.95, WOOD2, -0.72, 3.0, -1.7));
+      akari(p, -1.36, 2.28, -0.35, 0.92, [0.12, 0.34, 0.46, 0.51, 0.51, 0.46, 0.34, 0.12], 3.0);
+      akari(p, -0.72, 2.72, -1.28, 0.34, [0.14, 0.36, 0.47, 0.36, 0.14], 3.0);
+      akari(p, -1.5, 2.42, 1.45, 0.78, [0.1, 0.2, 0.15, 0.25, 0.17, 0.25, 0.15, 0.2, 0.1], 3.0);
+      akari(p, 2.08, 0.74, 0.25, 1.24, [0.2, 0.24, 0.21, 0.25, 0.21, 0.25, 0.21, 0.24, 0.2]);
+      [[-0.15, 0.15], [0.15, 0.15], [0, -0.17]].forEach(function (l) { p.push(box(0.03, 0.16, 0.03, DARK, 2.08 + l[0], 0.07, 0.25 + l[1])); });
+      /* A low cabinet for the lucky cat, between two printed lamps. More lamps on the desk and the windowsill */
+      p.push(soft(0.56, 0.54, 1.75, 0.04, WOOD, -2.0, 0.37, 1.05), box(0.03, 0.4, 0.8, CREAM, -1.71, 0.37, 0.63), box(0.03, 0.4, 0.8, CREAM, -1.71, 0.37, 1.47), box(0.03, 0.1, 0.03, AMBER, -1.7, 0.4, 0.95), box(0.03, 0.1, 0.03, AMBER, -1.7, 0.4, 1.15), box(0.4, 0.12, 1.5, WOOD2, -2.02, 0.05, 1.05));
+      printed(p, -2.0, 0.64, 0.45, 0.62, [0.13, 0.19, 0.22, 0.21, 0.17, 0.14, 0.15, 0.19], ['#f2937e', '#f7a48f'], 6, 0.2);
+      printed(p, -2.0, 0.64, 1.65, 0.46, [0.1, 0.19, 0.23, 0.24, 0.23, 0.19, 0.1], ['#8fc7c0', '#a3d5cd'], 8, 0.14);
+      printed(p, 1.98, 1.115, -1.34, 0.5, [0.12, 0.17, 0.13, 0.18, 0.14, 0.19, 0.15, 0.2], ['#c0a8ec', '#cfbaf3'], 7, 0.12);
+      p.push(tube(0.07, 0.09, 0.17, CREAM, -2.2, 1.29, -0.75), tube(0.05, 0.16, 0.1, '#ff9a5c', -2.2, 1.42, -0.75, { glow: 0.5 }, 10));
       /* String lights */
       for (i = 0; i < 9; i++) p.push(ball(0.06, ['#ffe2ae', '#ffb8a0', '#ffe2ae'][i % 3], -2.1 + i * 0.52, 2.88 - Math.sin(i / 8 * Math.PI * 2 % Math.PI) * 0.16, -2.08, { glow: 0.9 }));
       root.add(new THREE.Mesh(BO.mergeGeos(p), mat));
+      var cat = luckyCat(mat); cat.position.set(-1.98, 0.69, 1.05); cat.rotation.y = 0.95; cat.scale.setScalar(1.12); root.add(cat);
 
       var chair = new THREE.Group(), c = [soft(0.86, 0.15, 0.8, 0.06, '#7a8fc0', 0, 0.62, 0.04), soft(0.8, 0.86, 0.15, 0.07, '#7a8fc0', 0, 1.12, -0.42), tube(0.05, 0.05, 0.5, STEEL, 0, 0.34, 0)];
       for (i = 0; i < 5; i++) c.push(box(0.09, 0.07, 0.46, DARK, Math.sin(i * 1.257) * 0.2, 0.09, Math.cos(i * 1.257) * 0.2, { ry: i * 1.257 }));
@@ -175,8 +217,9 @@ window.BO = window.BO || {};
       var me = person({ top: '#9cc3ea', sleeve: '#9cc3ea', legs: '#44507c', shoes: CREAM, collar: '#c3dcf5', sit: true }, mat);
       me.position.y = 0.82; chair.add(me); chair.position.set(0.3, 0, -0.52); root.add(chair);
       return {
-        yaw: 0.62, lamp: [0.9, 2.5, 0.5, 3.3],
+        yaw: 0.62, lamp: [-0.1, 2.5, 0.6, 4.2],
         pose: function (t, dt, hi, wave) {
+          cat.paw.rotation.x = 0.28 + Math.sin(t * 3.2) * 0.4;
           chair.rotation.y = Math.PI * (1 - hi) + 0.62 * hi + Math.sin(t * 0.5) * 0.05 * (1 - hi);
           var glance = Math.max(0, Math.sin(t * 0.33) - 0.75) * 4 * (1 - hi);         // now and then a look over the shoulder
           me.head.rotation.set((0.07 + Math.sin(t * 1.3) * 0.025) * (1 - hi), -glance, Math.sin(t * 2) * 0.05 * wave);
