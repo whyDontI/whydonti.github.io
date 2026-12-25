@@ -82,6 +82,7 @@ window.BO = {};
   </section>
 
   <button class="jeep-btn" type="button" id="jeepBtn" aria-label="Little red jeep" aria-expanded="false" aria-controls="jeepPanel" hidden inert></button>
+  <button class="jeep-btn" type="button" id="makerBtn" aria-label="Nikhil, who made this" aria-expanded="false" aria-controls="makerPanel" hidden inert></button>
   <div class="name-tag" id="nameTag" inert><b id="nameText"></b><button class="pill small" type="button" id="nameFollow">Follow</button><button class="pill small" type="button" id="nameStory">Story</button></div>
   <button class="pill ambient-btn" type="button" id="ambientBtn" aria-pressed="false" title="Full screen, no buttons, screen stays awake" inert>Ambient mode</button>
   <div class="say" id="say" role="status"></div>
@@ -117,12 +118,19 @@ window.BO = {};
         <h3>Also show</h3>
         <ul id="layerList"></ul>
         <label class="show"><input type="checkbox" id="liteBox"><span class="who"><b>Light mode</b><small>Less detail, kinder to slow phones</small></span></label>
+        <button class="pill" type="button" id="meetBtn">Meet the maker</button>
       </section>
       <section class="card pop" id="jeepPanel" role="dialog" aria-labelledby="jeepAsk" hidden>
         <h2 id="jeepAsk">Want to drive this jeep?</h2>
         <p>It comes from BlobDrive, a calm little driving game.</p>
         <a class="go" id="jeepGo" href="/products/blobdrive/?solo=1">Drive in BlobDrive</a>
         <button class="pill" type="button" id="jeepStay">Stay here</button>
+      </section>
+      <section class="card pop" id="makerPanel" role="dialog" aria-labelledby="makerHi" hidden>
+        <h2 id="makerHi">Hi, I'm Nikhil, engineer at Xometry. I made this.</h2>
+        <p id="makerDoing"></p>
+        <a class="go" id="makerGo" href="/">Visit my website</a>
+        <button class="pill" type="button" id="makerStay">Stay here</button>
       </section>
       <section class="card pop" id="musicPanel" aria-label="Music" hidden>
         <h2>Music</h2>
@@ -156,7 +164,7 @@ window.BO = {};
       <button class="pill" type="button" id="goQuiet">Start without sound</button>
       <p class="fine">Orbits: <a href="https://celestrak.org/" target="_blank" rel="noopener">CelesTrak</a>. Map: <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a>.</p>
       <p class="fine"><a href="/products/bloborbit/learn/">Space guide for kids</a></p>
-      <p class="fine"><a href="/products/">More by Nikhil</a></p>
+      <p class="fine"><button type="button" class="link" id="introMeet">Meet the maker</button><a href="/products/">More by Nikhil</a></p>
     </div>
   </div>
 </main>
@@ -171,6 +179,7 @@ window.BO = {};
 <script defer src="js/globe.js"></script>
 <script defer src="js/models.js"></script>
 <script defer src="js/jeep.js"></script>
+<script defer src="js/maker.js"></script>
 <script defer src="js/camera.js"></script>
 <script defer src="js/flyovers.js"></script>
 <script defer src="js/music.js"></script>

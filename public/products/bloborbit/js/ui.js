@@ -20,8 +20,8 @@ window.BO = window.BO || {};
   /* app: { state, setDate(ms), goLive(), follow(id), show(id, on), setMusic(), save(), start() } */
   BO.buildUi = function (app) {
     var S = app.state, body = document.body, started = false, quietTimer = 0, open = null;
-    var panels = { date: $('datePanel'), spot: $('spotPanel'), track: $('trackPanel'), music: $('musicPanel'), jeep: $('jeepPanel') };
-    var buttons = { date: $('dateBtn'), spot: $('spotBtn'), track: $('trackBtn'), music: $('musicBtn'), jeep: $('jeepBtn') };
+    var panels = { date: $('datePanel'), spot: $('spotPanel'), track: $('trackPanel'), music: $('musicPanel'), jeep: $('jeepPanel'), maker: $('makerPanel') };
+    var buttons = { date: $('dateBtn'), spot: $('spotBtn'), track: $('trackBtn'), music: $('musicBtn'), jeep: $('jeepBtn'), maker: $('makerBtn') };
 
     /* ---- Fading ---- */
     function wake() {
@@ -63,12 +63,19 @@ window.BO = window.BO || {};
         panels[k].hidden = k !== name;
         buttons[k].setAttribute('aria-expanded', k === name ? 'true' : 'false');
       });
-      app.holdJeep(name === 'jeep');
+      app.holdJeep(name === 'jeep'); app.talkToMaker(name === 'maker'); makeRoom();
+      if (name === 'maker') $('makerGo').focus({ preventScroll: true });
       if (name === 'jeep') $('jeepGo').focus({ preventScroll: true });
       if (name === 'date') fillDate();
       if (name === 'spot') { BO.loadCities().catch(function () {}); lookAhead(); }
       wake();
     }
+    /* Slide the picture out from behind the popup: up on a phone, to the left on a middling screen */
+    function makeRoom() {
+      if (open === 'maker') { var w = window.innerWidth; app.makeRoom(w >= 700 && w < 1400 ? -110 : 0, w < 700 ? panels.maker.offsetHeight / 2 + 20 : 0); }
+      else if ($('storyCard').hidden) app.makeRoom(0, 0);
+    }
+    window.addEventListener('resize', function () { if (open === 'maker') makeRoom(); });
     Object.keys(buttons).forEach(function (k) { buttons[k].addEventListener('click', function () { openPanel(open === k ? null : k); }); });
     /* A tap that wakes the bar or closes a panel should not also pick a place */
     var ignoreTap = false;
@@ -143,6 +150,12 @@ window.BO = window.BO || {};
     });
 
     $('jeepStay').addEventListener('click', function () { openPanel(null); $('jeepBtn').focus({ preventScroll: true }); });
+
+    /* ---- Meet the maker ---- */
+    $('makerDoing').textContent = app.makerWords;
+    $('makerStay').addEventListener('click', function () { openPanel(null); if (!$('makerBtn').hidden) $('makerBtn').focus({ preventScroll: true }); });
+    $('meetBtn').addEventListener('click', function () { openPanel(null); app.visitMaker(); });
+    $('introMeet').addEventListener('click', function () { begin(false); app.visitMaker(); });
 
     /* ---- Places and flyovers ---- */
     var found = [], lastTop = 0, spotJob = 0;
@@ -280,13 +293,20 @@ window.BO = window.BO || {};
       started = true;
       $('intro').classList.add('gone'); $('intro').inert = true;
       setTimeout(function () { $('intro').hidden = true; }, 1200);
-      body.classList.add('started'); $('storyCard').inert = $('jeepBtn').inert = false; $('bar').inert = $('ambientBtn').inert = false; $('infoCard').inert = false;
+      body.classList.add('started'); $('storyCard').inert = $('jeepBtn').inert = $('makerBtn').inert = false; $('bar').inert = $('ambientBtn').inert = false; $('infoCard').inert = false;
       drawMusic(); wake(); app.start();
     }
     $('go').addEventListener('click', function () { begin(true); });
     $('goQuiet').addEventListener('click', function () { begin(false); });
 
     drawTracks(); drawToggles(); drawMusic(); drawView(); drawSpot('');
+
+    /* An invisible button rides on top of the jeep and of Nikhil, so the keyboard and screen readers can reach them too */
+    function place(b, p) {
+      if (!p) { if (!b.hidden && document.activeElement !== b) b.hidden = true; return; }
+      b.hidden = false;
+      b.style.transform = 'translate(' + p.x.toFixed(1) + 'px,' + p.y.toFixed(1) + 'px) translate(-50%,-50%)';
+    }
 
     /* ---- Words ---- */
     return {
@@ -302,13 +322,9 @@ window.BO = window.BO || {};
       },
       wentLite: function () { $('liteBox').checked = true; say('Light mode is on, to keep things smooth', 4000); },
       askJeep: function () { if (started) openPanel('jeep'); },
-      /* An invisible button rides on top of the jeep, so the keyboard and screen readers can reach it too */
-      placeJeep: function (p) {
-        var b = $('jeepBtn');
-        if (!p) { if (!b.hidden && document.activeElement !== b) b.hidden = true; return; }
-        b.hidden = false;
-        b.style.transform = 'translate(' + p.x.toFixed(1) + 'px,' + p.y.toFixed(1) + 'px) translate(-50%,-50%)';
-      },
+      askMaker: function () { if (started && !(ambient.isOn() && ignoreTap)) openPanel('maker'); },
+      placeJeep: function (p) { place($('jeepBtn'), p); },
+      placeMaker: function (p) { place($('makerBtn'), p); },
       /* Keeps the label beside its satellite */
       placeName: function (project) {
         if (!named || !$('nameTag').classList.contains('on')) return;

@@ -47,6 +47,7 @@
   var spot = BO.buildSpot('#ffe2ae'); scene.add(spot);
   var pin = BO.buildPin(); globe.add(pin);
   var jeep = BO.jeep = new BO.Jeep(globe, globe.userData.ground, reduceMotion);
+  var maker = BO.maker = new BO.Maker(globe, jeep, reduceMotion), visiting = false, talking = false, alone = 0;
   rig.view = state.view; rig.away = !reduceMotion;
 
   function resize() {
@@ -74,6 +75,7 @@
   function now() { return state.live ? Date.now() : picked + (performance.now() - pickedAt); }
   function track() { return BO.TRACKS.filter(function (t) { return t.id === state.follow; })[0]; }
   function jumped() {
+    visiting = false; rig.guest = null;
     BO.TRACKS.forEach(function (t) { t.lineAt = NaN; });
     var t = track();
     rig.wide = t.source.locate(t, now()).state === 'before-launch';
@@ -86,7 +88,7 @@
     setDate: function (ms) { if (!isFinite(ms) || ms === null) return; state.live = false; picked = ms; pickedAt = performance.now(); jumped(); },
     goLive: function () { if (state.live) return; state.live = true; jumped(); },
     follow: function (id) {
-      if (state.follow === id) { rig.reset(); return; }
+      if (state.follow === id) { if (visiting) leaveMaker(); else rig.reset(); return; }
       state.follow = id; state.shown[id] = true; save(); jumped(); refresh();
     },
     show: function (id, on) {
@@ -98,7 +100,7 @@
       save(); dirty = true;
       if (on) refresh();
     },
-    setView: function (id) { state.view = rig.view = id; state.viewPicked = true; save(); rig.glide(); dirty = true; },
+    setView: function (id) { visiting = false; rig.guest = null; state.view = rig.view = id; state.viewPicked = true; save(); rig.glide(); dirty = true; },
     /* why: 'on' or 'off' by hand, 'slow' when the page measured itself */
     setLite: function (why) {
       if (why === 'slow') state.slow = true; else state.lite = why;
@@ -109,10 +111,15 @@
     },
     setSpot: function (s) { state.spot = s; BO.placePin(pin, s); dirty = true; },
     refreshText: function () { refreshText(); },
+    /* The globe turns to Bengaluru, and the camera stays there until the visitor is done */
+    visitMaker: function () { visiting = true; alone = 0; rig.guest = { yaw: maker.act.yaw }; rig.glide(); dirty = true; },
+    talkToMaker: function (on) { if (on !== talking) { talking = on; alone = 0; maker.meet(on); dirty = true; } },
+    makerWords: maker.words,
     holdJeep: function (on) { jeep.paused = on; dirty = true; },
     makeRoom: function (x, y) { room.toX = x; room.toY = y; dirty = true; },
     start: function () { if (rig.away) { rig.away = false; rig.glide(); } rig.touched(); setTimeout(watchSpeed, 5000); setTimeout(function () { started = true; layers.settle(); }, 2500); }
   };
+  function leaveMaker() { visiting = false; rig.guest = null; rig.glide(); dirty = true; }
   /* What the extra layers may use. They are separate files, loaded only once they are turned on */
   var layers = app.layers = BO.buildLayers({
     globe: globe, camera: camera, rig: rig, still: reduceMotion, now: now, state: state,
@@ -148,6 +155,8 @@
       if (d < Math.max(finger ? 34 : 24, p.r) && d < bestD) { best = t; bestD = d; }
     });
     if (best) return ui.showName(best);
+    var m = makerOnScreen();
+    if (m && Math.hypot(m.x - x, m.y - y) < Math.max(finger ? 26 : 16, m.r)) return ui.askMaker();
     var j = jeepOnScreen();
     if (j && Math.hypot(j.x - x, j.y - y) < Math.max(finger ? 32 : 22, j.r)) return ui.askJeep();
     if (layers.tap(x, y, finger)) return;
@@ -166,6 +175,7 @@
     var p = projectAt(globe.localToWorld(jeepAt.copy(jeep.car.position)), 0.75);
     return p && p.r > 4 ? p : null;
   }
+  function makerOnScreen() { return projectAt(globe.localToWorld(jeepAt.copy(maker.middle)), 1.05); }
   function inView(p) { return !!projectAt(globe.localToWorld(jeepAt.copy(p)), 1); }
   function pathBelow(minutes) {
     var t = track(), ms = now() + minutes * 60000, ll = BO.latLon(t.source.locate(t, ms).pos, ms);
@@ -181,7 +191,7 @@
   }
 
   /* ---- Drawing ---- */
-  var basis = new THREE.Matrix4(), X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3(), ORIGIN = new THREE.Vector3();
+  var basis = new THREE.Matrix4(), X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3(), ORIGIN = new THREE.Vector3(), home = new THREE.Vector3(), north = new THREE.Vector3();
   function draw(dt) {
     var ms = now(), f = track();
     BO.sunDirection(ms, BO.sunDir);
@@ -189,7 +199,8 @@
     globe.userData.clouds.rotation.y = reduceMotion ? 0 : (ms / 1000 * 0.00004) % (Math.PI * 2);
 
     BO.TRACKS.forEach(function (t) {
-      var at = t.at = t.source.locate(t, ms), on = state.shown[t.id] && at.state === 'flying';
+      if (!state.shown[t.id]) { t.model.visible = t.line.mesh.visible = false; return; }
+      var at = t.at = t.source.locate(t, ms), on = at.state === 'flying';
       t.model.visible = t.line.mesh.visible = on;
       if (!on) return;
       Y.copy(at.pos).normalize(); Z.copy(at.vel).addScaledVector(Y, -at.vel.dot(Y)).normalize(); X.crossVectors(Y, Z);
@@ -200,12 +211,21 @@
       if (!(Math.abs(ms - t.lineAt) < 8000)) { t.line.set(t.source.path(t, ms, t.line.steps)); t.lineAt = ms; }
     });
 
-    rig.update(dt, f.at.pos, f.at.vel);
+    if (visiting) {
+      /* Back to the satellite after a quiet while with the popup closed */
+      alone = talking || rig.moving() ? 0 : alone + dt;
+      if (alone > 25) leaveMaker();
+    }
+    if (visiting) { globe.updateMatrixWorld(); rig.update(dt, globe.localToWorld(home.copy(maker.middle)), north.set(0, 1, 0)); }
+    else rig.update(dt, f.at.pos, f.at.vel);
     sky.position.copy(camera.position);
     BO.TRACKS.forEach(function (t) { t.model.scale.setScalar(Math.max(1, Math.min(6, camera.position.distanceTo(t.model.position) / 62))); });
     if (pin.visible) pin.scale.setScalar(Math.max(1.5, Math.min(7, camera.position.distanceTo(pin.getWorldPosition(X)) / 26)));
     camera.updateMatrixWorld();
     jeep.update(dt, inView, pathBelow);
+    var m = makerOnScreen();
+    maker.update(dt, !!m || visiting);
+    ui.placeMaker(m && m.r > 6 ? m : null);
     layers.frame(dt, ms);
     ui.placeName(project);
     ui.placeJeep(jeepOnScreen());

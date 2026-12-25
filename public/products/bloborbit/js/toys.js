@@ -91,7 +91,10 @@ window.BO = window.BO || {};
 
     /* One draw call for each kind */
     function kind(name, shape, mat, room, tint) {
-      var m = new THREE.InstancedMesh(BO.mergeGeos(shape()), mat, room); m.frustumCulled = false; m.tint = tint; group.add(m); K[name] = m;
+      var parts = shape();
+      /* A little light of their own, so they can be found at night too */
+      if (mat === ground) parts.forEach(function (p) { p.glow = Math.max(p.glow, 0.32); });
+      var m = new THREE.InstancedMesh(BO.mergeGeos(parts), mat, room); m.frustumCulled = false; m.tint = tint; group.add(m); K[name] = m;
       if (tint) for (var i = 0; i < room; i++) m.setColorAt(i, TINTS[0]);
       m.count = 0;
     }
@@ -241,8 +244,10 @@ window.BO = window.BO || {};
     function mayShow(t) {
       var away = t.pos.distanceTo(eye); if (away < 9) return false;
       if (away < 75 && t.kind !== 'rock' && W.copy(t.pos).normalize().angleTo(HOME) < 0.075) return false;
-      var f = ctx.followed(), p = f && onScreen(t);
-      return !p || Math.hypot(p.x - f.x, p.y - f.y) > f.r * 0.85 + p.r;
+      var p = onScreen(t); if (!p) return true;
+      function clear(o) { return !o || Math.hypot(p.x - o.x, p.y - o.y) > o.r * 0.85 + p.r; }
+      if (!clear(ctx.followed())) return false;
+      return P.copy(HOME).multiplyScalar(R).distanceTo(eye) > 75 || clear(ctx.project(ctx.globe.localToWorld(P), 2.6));
     }
     function drawTag() {
       var p = chosen && chosenFor > 0 && !document.body.classList.contains('ambient') && ctx.project(ctx.globe.localToWorld(P.copy(chosen.tagAt || chosen.pos)), (chosen.kind === 'plane' ? 3.4 : chosen.kind === 'ufo' ? 1.1 : 1.5) * chosen.s * chosen.big);
