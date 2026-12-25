@@ -11,11 +11,8 @@ adsb.lol, keeps one shared copy per area, and passes on a much smaller version.
 
 ## Status
 
-Online since 25 December 2026 at `https://bloborbit-flights.nikhilbuilds.workers.dev`, but adsb.lol answered its first request with
-429 (too many requests), most likely because Cloudflare's addresses are shared. A 503 from the helper says what the source answered.
-Until it works, the Flights switch only appears on localhost. To show it on the site, set `FLIGHTS` to `true` in
-`public/products/bloborbit/js/layers.js`, and add to "What the site collects" on the Learn page that Flights uses this helper, which gets
-its data from adsb.lol, and that the page asks it for the nearest listed cities.
+Online since 25 December 2026 at `https://bloborbit-flights.nikhilbuilds.workers.dev`. A 503 from the helper says what the source answered.
+To hide Flights on the site, set `FLIGHTS` to `false` in `public/products/bloborbit/js/layers.js`.
 
 ## Data licence
 
@@ -34,9 +31,12 @@ BlobOrbit on localhost looks for the helper on port 8787.
     cd workers/bloborbit-flights
     npx wrangler deploy
 
-If adsb.lol's limit is ever a problem, request a free key from adsb.lol and store it as a secret (never in this repository):
+The adsb.lol key belongs in a secret named `ADSBLOL_KEY` (never in this repository):
 
     npx wrangler secret put ADSBLOL_KEY
+
+In the Cloudflare dashboard, choose the type "Secret". A key saved there as "Text" is readable in the dashboard, and the next
+`wrangler deploy` removes it.
 
 Go back to an earlier version, or remove the helper completely:
 
