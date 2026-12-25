@@ -34,6 +34,30 @@ window.BO = window.BO || {};
     function todayNote() { return app.state.live ? null : el('p', 'today', 'As of today, not the date you picked.'); }
     function failed(what) { return el('p', '', 'Couldn\'t load ' + what + ' right now. Try again in a little while.'); }
 
+    /* Everyone gets a helmet. A portrait then covers it, if there is one, so nothing moves when it arrives or fails. */
+    var HELMET = '<svg viewBox="0 0 56 56" aria-hidden="true"><path fill="#cfc3dc" d="M6 56l5-11 9-4h16l9 4 5 11z"/><path fill="#ffb36b" d="M17 41h22l2 5H15z"/><path fill="#fff3e4" d="M28 8l12 4 6 11-2 13-7 6H19l-7-6-2-13 6-11z"/><path fill="#e2d3e4" d="M28 8l12 4 6 11-2 13-7 6h-5l7-9 1-12-5-7z"/><path fill="#3d2c5e" d="M20 17h16l6 7-2 9-6 4H22l-6-4-2-9z"/><path fill="#7a62a8" d="M20 17h8L18 34l-2-1-2-9z"/><path fill="#cfc3dc" d="M7 23h4v11H7zM45 23h4v11h-4z"/></svg>';
+    var wanted = false;
+    function face(c, li) {
+      var box = el('span', 'face'); box.innerHTML = HELMET; li.appendChild(box);
+      return { box: box, name: c.name, photo: BO.portrait(c) };
+    }
+    function showFaces(faces, note) {
+      function credits() {
+        var by = faces.map(function (f) { return f.photo && f.photo.credit; }).filter(function (c, i, all) { return c && all.indexOf(c) === i; });
+        note.textContent = by.length ? 'Portraits: ' + by.join(', ') + '. Cropped to fit. ' : '';
+        if (by.length) note.appendChild(link('NASA image library', 'https://images.nasa.gov/'));
+      }
+      faces.forEach(function (f) {
+        if (!f.photo) return;
+        var img = el('img'), a = f.photo.link ? link('', f.photo.link) : null;
+        img.alt = f.name; img.loading = 'lazy'; img.decoding = 'async'; img.referrerPolicy = 'no-referrer';
+        img.addEventListener('error', function () { (a || img).remove(); f.photo = null; credits(); });
+        if (a) { a.title = 'Photo: ' + f.photo.credit; a.appendChild(img); }
+        f.box.appendChild(a || img); img.src = f.photo.src;
+      });
+      credits();
+    }
+
     var draw = {
       about: function (t) {
         var a = BO.ABOUT[t.id], out = a.text.map(function (s) { return el('p', '', s); }), dl = el('dl');
@@ -45,16 +69,23 @@ window.BO = window.BO || {};
         if (!BO.hasCrew(t.id)) return Promise.resolve([el('p', '', 'Nobody lives here. ' + t.name + ' works on its own, guided from the ground.')]);
         return BO.storyCrew(t.id).then(function (r) {
           if (!r.data.length) return [el('p', '', 'The source has no crew names for ' + t.name + ' right now.'), sourceLine(r, DEVS[0], DEVS[1])];
-          var ul = el('ul', 'people');
+          var ul = el('ul', 'people'), note = el('p', 'aside'), faces = [], ask = null;
           r.data.forEach(function (c) {
             var li = el('li'), up = Date.parse(c.up);
+            faces.push(face(c, li));
             li.appendChild(el('b', '', c.name));
             li.appendChild(el('span', '', [c.role, c.team].filter(Boolean).join(', ')));
             li.appendChild(el('span', '', c.agency));
             if (isFinite(up)) li.appendChild(el('span', '', 'Launched ' + day(up) + ', ' + Math.floor((Date.now() - up) / BO.DAY).toLocaleString() + ' days in space this trip'));
             ul.appendChild(li);
           });
-          return [todayNote(), el('p', 'lead', r.data.length + (r.data.length === 1 ? ' person' : ' people') + ' on board'), ul, sourceLine(r, DEVS[0], DEVS[1])];
+          /* Light mode: pictures only when asked for */
+          if (!BO.lite || wanted) showFaces(faces, note);
+          else if (faces.some(function (f) { return f.photo; })) {
+            ask = el('button', '', 'Show photos'); ask.type = 'button';
+            ask.addEventListener('click', function () { wanted = true; ask.disabled = true; ask.textContent = 'Photos on'; showFaces(faces, note); });
+          }
+          return [todayNote(), el('p', 'lead', r.data.length + (r.data.length === 1 ? ' person' : ' people') + ' on board'), ask, ul, note, sourceLine(r, DEVS[0], DEVS[1])];
         }).catch(function () { return [failed('the crew')]; });
       },
       photos: function (t) {

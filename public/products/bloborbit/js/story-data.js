@@ -69,6 +69,27 @@ window.BO = window.BO || {};
   }
 
   /* ---- Crew ---- */
+  /* Small copies kept in crew/, made by tools/bloborbit/build-crew-photos.mjs, which checks that NASA's caption names the person */
+  var PORTRAITS = {
+    'Anil Menon': ['jsc2025e067768', 'NASA/Robert Markowitz'],
+    'Anna Kikina': ['jsc2025e067809_alt', 'NASA/Robert Markowitz'],
+    'Jessica Watkins': ['jsc2026e035015_alt', 'NASA/Bill Stafford'],
+    'Joshua Kutryk': ['jsc2026e034992_alt', 'NASA/Bill Stafford'],
+    'Luke Delaney': ['jsc2026e034984_alt', 'NASA/Bill Stafford'],
+    'Pyotr Dubrov': ['jsc2025e067906_alt', 'NASA/Robert Markowitz'],
+    'Sergey Teteryatnikov': ['jsc2026e035005_alt', 'NASA/Bill Stafford']
+  };
+  /* For someone new, The Space Devs' own thumbnail, but only when it is marked as NASA's and free to reuse */
+  function thumb(i) {
+    var ok = i && i.single_use === false && i.license && i.license.name === 'NASA Image and Media Guidelines' && /^NASA\b/.test(i.credit);
+    var src = ok ? https(i.thumbnail_url) : '';
+    return /^https:\/\/thespacedevs-prod\.nyc3\.digitaloceanspaces\.com\/media\//.test(src) ? { src: src, credit: str(i.credit, 60) } : null;
+  }
+  /* { src, credit, link } or null when there is no picture we may show */
+  BO.portrait = function (c) {
+    var p = Object.prototype.hasOwnProperty.call(PORTRAITS, c.name) && PORTRAITS[c.name];
+    return p ? { src: 'crew/' + p[0] + '.webp', credit: p[1], link: 'https://images.nasa.gov/details/' + p[0] } : c.photo || null;
+  };
   function loadCrew() {
     return cached('crew', 4 * HOUR, 'll', function () {
       return get(LL + 'expeditions/?is_active=true&mode=detailed&limit=10&format=json').then(function (text) {
@@ -82,7 +103,8 @@ window.BO = window.BO || {};
             seen[a.id] = 1;
             (out[station] = out[station] || []).push({
               name: str(a.name, 60), role: str(c.role && c.role.role, 40), team: str(x.name, 40),
-              agency: str(a.agency && a.agency.name, 70).replace('National Aeronautics and Space Administration', 'NASA'), up: str(a.last_flight, 30)
+              agency: str(a.agency && a.agency.name, 70).replace('National Aeronautics and Space Administration', 'NASA'), up: str(a.last_flight, 30),
+              photo: thumb(a.image)
             });
           });
         });
