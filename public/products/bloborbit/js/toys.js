@@ -98,7 +98,7 @@ window.BO = window.BO || {};
   function rand(a, b) { return a + Math.random() * (b - a); }
 
   BO.toys = function (ctx) {
-    var group = new THREE.Group(), still = ctx.still, time = 0, checkAt = 0, toys = [], bits = [], K = {}, chosen = null, chosenFor = 0;
+    var group = new THREE.Group(), still = ctx.still, time = 0, checkAt = 0, toys = [], bits = [], owner = null, K = {}, chosen = null, chosenFor = 0;
     /* At night these keep their own colours, as if softly lit from where you are looking */
     var night = { value: V() }, ground = BO.cozyMaterial({ lamp: night }), cloth = BO.cozyMaterial({ lamp: night }), space = BO.cozyMaterial({ model: true }), plain = new THREE.MeshBasicMaterial({ color: '#ffffff' });
     var beamMat = new THREE.MeshBasicMaterial({ color: '#fff0b0', transparent: true, opacity: 0.3, depthWrite: false, side: THREE.DoubleSide });
@@ -141,7 +141,7 @@ window.BO = window.BO || {};
     var rocks = toys.filter(function (t) { return t.kind === 'rock'; }), pass = { wait: 6, u: 1, p: V(0, 145, 0), d: V(1, 0, 0) };
 
     /* ---- Sparkles, hearts and tiny balloons ---- */
-    function bit(name, from, v, life, size, color, long, up) { if (bits.length < 120) bits.push({ k: name, p: from.clone(), v: v, age: 0, life: life, s: size, c: color, long: long, up: up }); }
+    function bit(name, from, v, life, size, color, long, up) { if (bits.length < 120) bits.push({ of: owner, k: name, p: from.clone(), v: v, age: 0, life: life, s: size, c: color, long: long, up: up }); }
     function burst(from, up, n, size) {
       for (var i = 0; i < n; i++) bit('star', from, V(rand(-1, 1), rand(-1, 1), rand(-1, 1)).normalize().addScaledVector(up, 0.3).multiplyScalar(rand(1, 3) * size), rand(1.4, 2.8), size * rand(0.25, 0.55), TINTS[i % 6]);
     }
@@ -284,17 +284,18 @@ window.BO = window.BO || {};
       count[name] = i + 1;
     }
     function onScreen(t) { return ctx.project(ctx.globe.localToWorld(P.copy(t.pos)), 0.95 * t.s * t.big * (t.wide || 1)); }
-    /* Step aside rather than sit in front of the followed satellite, the camera or Bengaluru */
+    /* Step aside rather than sit in front of the followed satellite, the camera or Bengaluru.
+       In the middle of its act a thing stays by the satellite, and steps aside once its label has gone. */
     function mayShow(t) {
       var away = t.pos.distanceTo(eye); if (away < 9) return false;
       if (away < 75 && t.kind !== 'rock' && W.copy(t.pos).normalize().angleTo(HOME) < 0.075) return false;
       var p = onScreen(t); if (!p) return true;
       function clear(o) { return !o || Math.hypot(p.x - o.x, p.y - o.y) > o.r * 0.85 + p.r; }
-      if (!clear(ctx.followed())) return false;
+      if (t.act < 0 && !(t === chosen && chosenFor > 0) && !clear(ctx.followed())) return false;
       return P.copy(HOME).multiplyScalar(R).distanceTo(eye) > 75 || clear(ctx.project(ctx.globe.localToWorld(P), 2.6));
     }
     function drawTag() {
-      var p = chosen && chosenFor > 0 && !document.body.classList.contains('ambient') && ctx.project(ctx.globe.localToWorld(P.copy(chosen.tagAt || chosen.pos)), (chosen.kind === 'plane' ? 3.4 : chosen.kind === 'ufo' ? 1.1 : chosen.wide || 1.5) * chosen.s * chosen.big);
+      var p = chosen && chosenFor > 0 && chosen.show > 0.3 && !document.body.classList.contains('ambient') && ctx.project(ctx.globe.localToWorld(P.copy(chosen.tagAt || chosen.pos)), (chosen.kind === 'plane' ? 3.4 : chosen.kind === 'ufo' ? 1.1 : chosen.wide || 1.5) * chosen.s * chosen.big);
       tag.hidden = !p; if (!p) return;
       var w = tag.offsetWidth / 2 + 10, x = Math.max(w, Math.min(window.innerWidth - w, p.x)), above = p.y - p.r > tag.offsetHeight + 80;
       tag.style.transform = 'translate(' + x.toFixed(1) + 'px,' + (above ? p.y - p.r - 8 : Math.max(70, p.y + p.r + 8)).toFixed(1) + 'px) translate(-50%,' + (above ? '-100%' : '0') + ')';
@@ -312,7 +313,7 @@ window.BO = window.BO || {};
       if (t.kind === 'ufo') { if (herd.on) herd.on.act = -1; var n = t.foot.clone().normalize(), la = Math.asin(Math.max(-1, Math.min(1, n.y))) / BO.RAD; t.hold = [la, Math.atan2(-n.z, n.x) / BO.RAD]; }
       t.act = 0; t.next = 0; t.tagAt = t.kind === 'rock' || t.pal ? t.pos.clone() : null;
       if (t.pal && t.pal.act < 0) { t.pal.act = 0; t.pal.next = 0; }
-      if (still && t.kind !== 'ufo') burst(t.pos, t.up, 6, t.s * 0.6);
+      owner = t; if (still && t.kind !== 'ufo') burst(t.pos, t.up, 6, t.s * 0.6);
       chosen = t; chosenFor = t.kind === 'ufo' ? 5 : 4;
       tag.textContent = ''; SAY[t.kind](t).forEach(function (s, i) { var e = document.createElement(i ? 'span' : 'b'); e.textContent = s; tag.appendChild(e); });
       chime(NOTES[t.kind]); ctx.wake();
@@ -335,7 +336,7 @@ window.BO = window.BO || {};
           /* Hold the size while it performs, so the act stays smooth */
           if (t.act < 0) t.base = t.s = Math.max(0.42, Math.min(3.4, t.pos.distanceTo(eye) / 72));
           else if (!still && ENDS[t.kind]) t.s = t.base * (1 + ENDS[t.kind][1] * smooth(t.act * 2.5) * smooth((ENDS[t.kind][0] - t.act) * 2.5));
-          MOVE[t.kind](t, dt);
+          owner = t; MOVE[t.kind](t, dt);
           if (check) t.may = mayShow(t);
           t.show += ((t.may ? 1 : 0) - t.show) * (still ? 1 : 1 - Math.exp(-4 * dt));
           var s = t.s * t.big * t.show * (t.grow === undefined ? 1 : t.grow) * (t.puff || 1); t.seen = s > 0.12;
@@ -343,7 +344,7 @@ window.BO = window.BO || {};
           if (t.seen && t.wide) dress(t, s);
         });
         if (herd.on && herd.s > 0.02) stamp('cow', herd.pos, herd.f, herd.up, herd.s, herd.s, herd.s);
-        bits = bits.filter(function (b) { return (b.age += dt) < b.life; });
+        bits = bits.filter(function (b) { if (!b.of.may) b.life = Math.min(b.life, b.age + 0.5); return (b.age += dt) < b.life; });   // nothing is left floating without its owner
         var toEye = P.set(0, 0, 1).applyQuaternion(face);
         bits.forEach(function (b) {
           if (!still) { b.p.addScaledVector(b.v, dt); if (b.k === 'star' && !b.long) b.v.multiplyScalar(1 - 1.2 * dt); }
