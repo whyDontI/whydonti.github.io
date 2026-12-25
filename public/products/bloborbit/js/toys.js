@@ -28,16 +28,16 @@ window.BO = window.BO || {};
     var p = [], rings = [[0.16, -0.62], [0.6, 0.02], [0.74, 0.42], [0.56, 0.86], [0.12, 1.08]];
     for (var i = 0; i < 8; i++) for (var k = 0; k < 4; k++) {
       var a = rings[k], b = rings[k + 1], g = new THREE.CylinderGeometry(b[0], a[0], b[1] - a[1], 1, 1, true, i * PI / 4, PI / 4);
-      p.push(put(g, i % 2 ? [1, 1, 1] : [1.3, 1.9, 1.8], 0, (a[1] + b[1]) / 2, 0, 0.35));
+      p.push(put(g, i % 2 ? [1, 1, 1] : [1.3, 1.9, 1.8], 0, (a[1] + b[1]) / 2, 0, [0.6, 0.3, 0.1, 0][k]));   // the burner glows from below
     }
-    p.push(box(0.3, 0.24, 0.3, '#a8704a', 0, -0.98, 0), box(0.34, 0.05, 0.34, '#6b4530', 0, -0.85, 0));
+    p.push(ball(0.12, '#ffd98a', 0, -0.68, 0, 1.5, 1, 0.9), box(0.3, 0.24, 0.3, '#a8704a', 0, -0.98, 0), box(0.34, 0.05, 0.34, '#6b4530', 0, -0.85, 0));
     [-1, 1].forEach(function (x) { [-1, 1].forEach(function (z) { p.push(box(0.03, 0.3, 0.03, '#6b4530', x * 0.12, -0.7, z * 0.12)); }); });
     return p;
   }
   function ufo() {
     var p = [drum(0.5, 0.95, 0.24, '#c4b1ee', 0, 0.08, 0), drum(0.95, 0.45, 0.2, '#9c86cf', 0, -0.14, 0), ball(0.44, '#bff0e6', 0, 0.24, 0, 0.95, 1, 0.5), drum(0.3, 0.2, 0.08, '#ffe9a8', 0, -0.27, 0, 0.9),
       ball(0.17, '#8fd18a', 0, 0.62, 0), ball(0.05, '#2b2440', -0.07, 0.65, 0.14), ball(0.05, '#2b2440', 0.07, 0.65, 0.14)];
-    for (var i = 0; i < 8; i++) p.push(ball(0.09, i % 2 ? '#ffb36b' : '#fff1c4', Math.cos(i * PI / 4) * 0.86, 0, Math.sin(i * PI / 4) * 0.86, 1, 1, 0.9));
+    for (var i = 0; i < 8; i++) p.push(ball(0.12, i % 2 ? '#ffb36b' : '#fff1c4', Math.cos(i * PI / 4) * 0.86, 0, Math.sin(i * PI / 4) * 0.86, 1, 1, 0.9));
     return p;
   }
   function rock() {
@@ -84,17 +84,15 @@ window.BO = window.BO || {};
 
   BO.toys = function (ctx) {
     var group = new THREE.Group(), still = ctx.still, time = 0, checkAt = 0, toys = [], bits = [], K = {}, chosen = null, chosenFor = 0;
-    var ground = BO.cozyMaterial(), cloth = BO.cozyMaterial(), space = BO.cozyMaterial({ model: true }), plain = new THREE.MeshBasicMaterial({ color: '#ffffff' });
+    /* At night these keep their own colours, as if softly lit from where you are looking */
+    var night = { value: V() }, ground = BO.cozyMaterial({ lamp: night }), cloth = BO.cozyMaterial({ lamp: night }), space = BO.cozyMaterial({ model: true }), plain = new THREE.MeshBasicMaterial({ color: '#ffffff' });
     var beamMat = new THREE.MeshBasicMaterial({ color: '#fff0b0', transparent: true, opacity: 0.3, depthWrite: false, side: THREE.DoubleSide });
     var tag = document.createElement('div'), eye = V(), face = new THREE.Quaternion(), M = new THREE.Matrix4(), M2 = new THREE.Matrix4(), X = V(), Y = V(), Z = V(), W = V(), P = V(), S = V(), L = V(), over = V(0, 1, 0);
     tag.className = 'card toy-tag'; tag.hidden = true; tag.setAttribute('role', 'status');
 
     /* One draw call for each kind */
     function kind(name, shape, mat, room, tint) {
-      var parts = shape();
-      /* A little light of their own, so they can be found at night too */
-      if (mat === ground) parts.forEach(function (p) { p.glow = Math.max(p.glow, 0.32); });
-      var m = new THREE.InstancedMesh(BO.mergeGeos(parts), mat, room); m.frustumCulled = false; m.tint = tint; group.add(m); K[name] = m;
+      var m = new THREE.InstancedMesh(BO.mergeGeos(shape()), mat, room); m.frustumCulled = false; m.tint = tint; group.add(m); K[name] = m;
       if (tint) for (var i = 0; i < room; i++) m.setColorAt(i, TINTS[0]);
       m.count = 0;
     }
@@ -279,6 +277,7 @@ window.BO = window.BO || {};
       stop: function () { tag.remove(); group.traverse(function (o) { if (o.geometry) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); }); [ground, cloth, space, plain, beamMat].forEach(function (m) { m.dispose(); }); },
       frame: function (dt) {
         time += dt; count = {};
+        night.value.copy(ctx.camera.position); ground.uniforms.reach.value = cloth.uniforms.reach.value = ctx.camera.position.length();
         ctx.globe.worldToLocal(eye.copy(ctx.camera.position)); face.copy(ctx.globe.quaternion).conjugate().multiply(ctx.camera.quaternion); over.set(0, 1, 0).applyQuaternion(face);
         if (pass.wait > 0) { pass.wait -= dt; if (pass.wait <= 0) newPass(); }
         else if (!still) { pass.u += dt / 32; if (pass.u > 1 || rocks[0].gone && !bits.length) pass.wait = rand(14, 30); }
