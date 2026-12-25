@@ -251,7 +251,7 @@ window.BO = window.BO || {};
       var p = chosen && chosenFor > 0 && !document.body.classList.contains('ambient') && ctx.project(ctx.globe.localToWorld(P.copy(chosen.tagAt || chosen.pos)), (chosen.kind === 'plane' ? 3.4 : chosen.kind === 'ufo' ? 1.1 : 1.5) * chosen.s * chosen.big);
       tag.hidden = !p; if (!p) return;
       var w = tag.offsetWidth / 2 + 10, x = Math.max(w, Math.min(window.innerWidth - w, p.x)), above = p.y - p.r > tag.offsetHeight + 80;
-      tag.style.transform = 'translate(' + x.toFixed(1) + 'px,' + (p.y + (above ? -p.r - 8 : p.r + 8)).toFixed(1) + 'px) translate(-50%,' + (above ? '-100%' : '0') + ')';
+      tag.style.transform = 'translate(' + x.toFixed(1) + 'px,' + (above ? p.y - p.r - 8 : Math.max(70, p.y + p.r + 8)).toFixed(1) + 'px) translate(-50%,' + (above ? '-100%' : '0') + ')';
     }
 
     /* How long each act is, and how much bigger it gets meanwhile */

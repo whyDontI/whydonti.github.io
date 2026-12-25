@@ -79,7 +79,7 @@
     BO.TRACKS.forEach(function (t) { t.lineAt = NaN; });
     var t = track();
     rig.wide = t.source.locate(t, now()).state === 'before-launch';
-    rig.glide(); refreshText(); dirty = true;
+    rig.glide(); showBack(); refreshText(); dirty = true;
     jeep.unseen = 99; jeep.seekAt = 0;
   }
 
@@ -100,7 +100,7 @@
       save(); dirty = true;
       if (on) refresh();
     },
-    setView: function (id) { visiting = false; rig.guest = null; state.view = rig.view = id; state.viewPicked = true; save(); rig.glide(); dirty = true; },
+    setView: function (id) { visiting = false; rig.guest = null; state.view = rig.view = id; state.viewPicked = true; save(); rig.glide(); showBack(); dirty = true; },
     /* why: 'on' or 'off' by hand, 'slow' when the page measured itself */
     setLite: function (why) {
       if (why === 'slow') state.slow = true; else state.lite = why;
@@ -112,14 +112,15 @@
     setSpot: function (s) { state.spot = s; BO.placePin(pin, s); dirty = true; },
     refreshText: function () { refreshText(); },
     /* The globe turns to Bengaluru, and the camera stays there until the visitor is done */
-    visitMaker: function () { visiting = true; alone = 0; rig.guest = { yaw: maker.act.yaw }; rig.glide(); dirty = true; },
+    visitMaker: function () { visiting = true; alone = 0; rig.guest = { yaw: maker.act.yaw }; rig.glide(); showBack(); dirty = true; },
+    goBack: function () { if (visiting) leaveMaker(); else rig.reset(); showBack(); dirty = true; },
     talkToMaker: function (on) { if (on !== talking) { talking = on; alone = 0; maker.meet(on); dirty = true; } },
     makerWords: maker.words,
     holdJeep: function (on) { jeep.paused = on; dirty = true; },
     makeRoom: function (x, y) { room.toX = x; room.toY = y; dirty = true; },
     start: function () { if (rig.away) { rig.away = false; rig.glide(); } rig.touched(); setTimeout(watchSpeed, 5000); setTimeout(function () { started = true; layers.settle(); }, 2500); }
   };
-  function leaveMaker() { visiting = false; rig.guest = null; rig.glide(); dirty = true; }
+  function leaveMaker() { visiting = false; rig.guest = null; rig.glide(); showBack(); dirty = true; }
   /* What the extra layers may use. They are separate files, loaded only once they are turned on */
   var layers = app.layers = BO.buildLayers({
     globe: globe, camera: camera, rig: rig, still: reduceMotion, now: now, state: state,
@@ -146,6 +147,9 @@
     var h = holder.clientHeight;
     return { x: (onScreen.x + 1) / 2 * holder.clientWidth, y: (1 - onScreen.y) / 2 * h, r: size / len * h / (2 * Math.tan(camera.fov * BO.RAD / 2)) };
   }
+  /* Turning the globe by hand also ends a visit to Nikhil */
+  rig.onRoam = function (on) { if (on) visiting = false; showBack(); dirty = true; };
+  function showBack() { ui.offerBack(visiting || !!rig.roam); }
   rig.onTap = function (x, y, finger) {
     var box = holder.getBoundingClientRect(), best = null, bestD = Infinity;
     x -= box.left; y -= box.top;
@@ -195,7 +199,7 @@
   function draw(dt) {
     var ms = now(), f = track();
     BO.sunDirection(ms, BO.sunDir);
-    globe.rotation.y = BO.siderealAngle(ms);
+    globe.rotation.y = rig.spin = BO.siderealAngle(ms);
     globe.userData.clouds.rotation.y = reduceMotion ? 0 : (ms / 1000 * 0.00004) % (Math.PI * 2);
 
     BO.TRACKS.forEach(function (t) {
