@@ -13,7 +13,7 @@
 <script data-goatcounter="https://nikhil-bhandarkar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <style>:root{color-scheme:dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}</style>
 <title>BlobDrive: A Cozy Multiplayer Offroad Game in Your Browser</title>
-<meta name="description" content="A soothing, cozy multiplayer offroad driving game for your browser. Take the wheel or leave it on auto drive. Free, no download or signup.">
+<meta name="description" content="A cozy multiplayer offroad driving game for your browser. Take the wheel, or leave auto drive on as a calm screen while you work. Free, no signup.">
 <meta name="author" content="Nikhil Bhandarkar">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://www.nikhilbuilds.xyz/products/blobdrive/">
@@ -22,7 +22,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Nikhil Bhandarkar">
 <meta property="og:title" content="BlobDrive: A Cozy Multiplayer Offroad Game in Your Browser">
-<meta property="og:description" content="A soothing, cozy multiplayer offroad driving game for your browser. Take the wheel or leave it on auto drive. Free, no download or signup.">
+<meta property="og:description" content="A cozy multiplayer offroad driving game for your browser. Take the wheel, or leave auto drive on as a calm screen while you work. Free, no signup.">
 <meta property="og:url" content="https://www.nikhilbuilds.xyz/products/blobdrive/">
 <meta property="og:image" content="https://www.nikhilbuilds.xyz/products/blobdrive/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -30,9 +30,9 @@
 <meta property="og:image:alt" content="A red offroad jeep driving over low-poly hills at dusk in BlobDrive">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="BlobDrive: A Cozy Multiplayer Offroad Game in Your Browser">
-<meta name="twitter:description" content="A soothing, cozy multiplayer offroad driving game for your browser. Take the wheel or leave it on auto drive. Free, no download or signup.">
+<meta name="twitter:description" content="A cozy multiplayer offroad driving game for your browser. Take the wheel, or leave auto drive on as a calm screen while you work. Free, no signup.">
 <meta name="twitter:image" content="https://www.nikhilbuilds.xyz/products/blobdrive/og.jpg">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "BlobDrive", "url": "https://www.nikhilbuilds.xyz/products/blobdrive/", "description": "A soothing, cozy multiplayer offroad driving game for your browser. Take the wheel or leave it on auto drive. Free, no download or signup.", "image": "https://www.nikhilbuilds.xyz/products/blobdrive/og.jpg", "genre": ["Driving", "Casual", "Multiplayer"], "applicationCategory": "Game", "operatingSystem": "Any (web browser)", "gamePlatform": "Web browser", "playMode": "MultiPlayer", "inLanguage": "en", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD", "availability": "https://schema.org/InStock"}, "author": {"@type": "Person", "name": "Nikhil Bhandarkar", "url": "https://www.nikhilbuilds.xyz/"}, "keywords": "cozy game, soothing driving game, zen driving game, offroad game, offroading game, auto drive game, browser game, multiplayer driving game, game like Slow Roads, game like Over the Hill"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "BlobDrive", "url": "https://www.nikhilbuilds.xyz/products/blobdrive/", "description": "A cozy multiplayer offroad driving game for your browser. Take the wheel, or leave auto drive on as a calm screen while you work. Free, no signup.", "image": "https://www.nikhilbuilds.xyz/products/blobdrive/og.jpg", "genre": ["Driving", "Casual", "Multiplayer"], "applicationCategory": "Game", "operatingSystem": "Any (web browser)", "gamePlatform": "Web browser", "playMode": "MultiPlayer", "inLanguage": "en", "isAccessibleForFree": true, "featureList": ["Auto drive", "Private and public rooms", "Ambient mode with full screen and hidden controls"], "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD", "availability": "https://schema.org/InStock"}, "author": {"@type": "Person", "name": "Nikhil Bhandarkar", "url": "https://www.nikhilbuilds.xyz/"}, "keywords": "cozy game, soothing driving game, zen driving game, offroad game, offroading game, auto drive game, browser game, multiplayer driving game, game like Slow Roads, game like Over the Hill"}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
@@ -282,6 +282,11 @@
   .bar i { display: block; height: 100%; width: 100%; background: currentColor; border-radius: 4px; transform-origin: left center; transform: scaleX(1); transition: transform 0.2s ease; }
   .nohud .hud, .nohud .gauges, .nohud .hint { opacity: 0 !important; }
   .nohud .hud button { pointer-events: none; }
+  /* Room for the Ambient button beside the others on a 1280 wide laptop */
+  @media (min-width: 1200px) and (max-width: 1400px) { .right { gap: 7px; } .right .gear { min-width: 0; padding: 8px 11px; } }
+  .amb-quiet .hud, .amb-quiet .gauges, .amb-quiet .hint, .amb-quiet .radar, .amb-quiet .touch { opacity: 0 !important; }
+  .amb-quiet .hud *, .amb-quiet .touch * { pointer-events: none !important; }
+  .amb-quiet, .amb-quiet * { cursor: none !important; }
 
   /* ---- Phone layout (touch devices): minimal HUD, side menu, faint pads ---- */
   .rotate { display: none; position: fixed; inset: 0; z-index: 100; align-items: center; justify-content: center; flex-direction: column; gap: 14px; background: var(--night); color: var(--ink); text-align: center; padding: 24px; font-weight: 600; font-size: 18px; }
@@ -355,6 +360,7 @@
     </div>
     <div class="right">
       <button class="gear" id="auto" aria-pressed="false" title="Auto drive (G)">Auto</button>
+      <button class="gear" id="ambBtn" type="button" aria-pressed="false" title="Ambient mode: full screen, no buttons, screen stays awake">Ambient</button>
       <button class="gear" id="view" title="Camera (C)">Cozy</button>
       <button class="gear" id="drive" title="RWD or 4WD (F)">4WD</button>
       <button class="gear" id="gear" title="Switch gear (Shift)">HIGH</button>
@@ -424,7 +430,7 @@
   <div class="ctl-modal" id="landModal" hidden>
     <div class="ctl-card" role="dialog" aria-label="Change terrain">
       <div class="ctl-head"><h2>Change terrain</h2><button class="ctl-x" id="landClose" type="button" aria-label="Close">&times;</button></div>
-      <p class="fs-note">You will leave this room and join the public room of the terrain you pick.</p>
+      <p class="fs-note" id="landNote">You will leave this room and join the public room of the terrain you pick.</p>
       <div class="land-slot"></div>
     </div>
   </div>
@@ -506,7 +512,7 @@
       </dl>
       <div class="engine-pick">
         <div class="ep-title">Play together</div>
-        <p class="ep-text">Drive with friends. Create a room, then send them the link. No accounts needed.</p>
+        <p class="ep-text" id="mpIntro">Drive with friends. Create a room, then send them the link. No accounts needed.</p>
         <div class="mp-slot"></div>
       </div>
       <!-- Volume, music and engine-sound pickers live in the in-game HUD; kept in the DOM (hidden) because their handlers bind to these ids. -->
@@ -2479,11 +2485,11 @@
     mb.addEventListener('click', function () { setMenu(!menu.classList.contains('open')); mb.blur(); });
     back.addEventListener('click', function () { setMenu(false); });
     var labels = { view: 'Camera', tod: 'Time', drive: 'Drive', greetBtn: 'Say hi', photoBtn: 'Photo', bookBtn: 'Animal book', nameBtn: 'Name' };
-    ['view', 'tod', 'drive', 'cozyBtn', 'greetBtn', 'photoBtn', 'bookBtn', 'nameBtn', 'landBtn', 'mpBtn', 'homeBtn', 'mixBtn', 'sound', 'ctlBtn', 'fsBtn'].forEach(function (id) {
+    ['ambBtn', 'view', 'tod', 'drive', 'cozyBtn', 'greetBtn', 'photoBtn', 'bookBtn', 'nameBtn', 'landBtn', 'mpBtn', 'homeBtn', 'mixBtn', 'sound', 'ctlBtn', 'fsBtn'].forEach(function (id) {
       var el = $(id);
       if (labels[id]) el.setAttribute('data-lbl', labels[id]);
       list.appendChild(el);
-      if (id === 'landBtn' || id === 'mpBtn' || id === 'homeBtn' || id === 'mixBtn' || id === 'ctlBtn') el.addEventListener('click', function () { setMenu(false); });
+      if (id === 'ambBtn' || id === 'landBtn' || id === 'mpBtn' || id === 'homeBtn' || id === 'mixBtn' || id === 'ctlBtn') el.addEventListener('click', function () { setMenu(false); });
     });
     $('gauges').appendChild($('gear'));
   }
@@ -3142,10 +3148,10 @@
   /* Optional real engine recording chosen by the player. It is kept in this browser for next time. */
   var engFile = $('engFile'), engStatus = $('engStatus'), engPreset = $('engPreset'), engClear = $('engClear'), toastEl = $('toast');
   var toastTimer = 0, engName = '';
-  function toast(msg) {
+  function toast(msg, ms) {
     toastEl.textContent = msg; toastEl.classList.add('on');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { toastEl.classList.remove('on'); }, 3200);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('on'); }, ms || 3200);
   }
   function showEngine() {
     engStatus.textContent = audio.pendingBytes ? 'Using your file: ' + engName : 'Using the built-in ' + (audio.preset === 'v8' ? 'V8' : 'Jeep') + ' recording';
@@ -3420,6 +3426,124 @@
     if (!silent) track(on ? 'auto-on' : 'auto-off');
   }
   autoBtn.addEventListener('click', function () { setAuto(!auto.on); autoBtn.blur(); });
+
+  /* ------------------------------------------------------------------ */
+  /* Ambient mode: full screen, auto drive, no buttons, and a screen     */
+  /* that stays awake. Both extras depend on the browser, so the message */
+  /* says what really happened.                                          */
+  /* ------------------------------------------------------------------ */
+  (function () {
+    var on = false, full = false, lock = null, asking = null, told = false;
+    var btn = $('ambBtn'), startedAuto = false, quietTimer = 0, mouse = '';
+
+    function endFull() {
+      try { var r = (document.exitFullscreen || document.webkitExitFullscreen).call(document); if (r && r.catch) r.catch(function () {}); } catch (err) {}
+    }
+
+    /* ---- Full screen ---- */
+    function askFull() {
+      if (fsActive()) { full = true; return Promise.resolve(true); }
+      if (!fsReq) return Promise.resolve(false);
+      return new Promise(function (done) {
+        var timer = setTimeout(function () { done(fsActive()); }, 1500);
+        function end(ok) { clearTimeout(timer); done(ok); }
+        try {
+          var r = fsReq.call(fsRoot);
+          if (r && r.then) r.then(function () { end(true); }, function () { end(false); });
+        } catch (err) { end(false); }
+      });
+    }
+    function fullChanged() {
+      if (fsActive()) { if (on) full = true; }
+      else if (on && full) leave();
+    }
+    document.addEventListener('fullscreenchange', fullChanged);
+    document.addEventListener('webkitfullscreenchange', fullChanged);
+
+    /* ---- Screen awake ---- */
+    function askAwake() {
+      if (lock) return Promise.resolve(true);
+      if (asking) return asking;
+      if (!navigator.wakeLock) return Promise.resolve(false);
+      var p;
+      try { p = navigator.wakeLock.request('screen'); } catch (err) { return Promise.resolve(false); }
+      asking = p.then(function (got) {
+        asking = null;
+        if (!on) { got.release().catch(function () {}); return false; }
+        lock = got; told = false;
+        got.addEventListener('release', function () {
+          if (lock !== got) return;
+          lock = null;
+          /* Hiding the page always lets go. Anything else, such as a low battery, is worth one more try */
+          if (on && !document.hidden) askAgain();
+        });
+        return true;
+      }, function () { asking = null; return false; });
+      return asking;
+    }
+    function askAgain() {
+      askAwake().then(function (ok) {
+        if (ok || !on || document.hidden || told) return;
+        told = true; toast('The browser stopped keeping the screen awake, so it may turn off.', 6000);
+      });
+    }
+    document.addEventListener('visibilitychange', function () { if (on && !document.hidden && navigator.wakeLock) askAgain(); });
+
+    /* ---- In and out ---- */
+    function enter() {
+      if (on) return;
+      on = true; full = false; told = false;
+      changed(true);
+      Promise.all([askFull(), askAwake()]).then(function (got) {
+        if (!on) { if (got[0] && fsActive()) endFull(); return; }
+        told = !got[1];
+        toast((got[1] ? 'Ambient mode. The screen will stay awake while this page is showing.' : 'Ambient mode, but this browser won\'t keep the screen awake, so it may turn off.') +
+          (got[0] ? '' : ' Full screen isn\'t available here.') +
+          (isTouch ? ' Tap to bring the buttons back.' : ' Press Esc to leave.'), 6000);
+      });
+    }
+    function leave() {
+      if (!on) return;
+      on = false;
+      var held = lock; lock = null;
+      if (held) held.release().catch(function () {});
+      if (full && fsActive()) endFull();
+      full = false;
+      changed(false);
+    }
+
+    function changed(now) {
+      if (now) { startedAuto = !auto.on; setAuto(true, true); }
+      else if (startedAuto && auto.on) setAuto(false, true);
+      app.classList.toggle('ambient', now);
+      btn.classList.toggle('low', now);
+      btn.setAttribute('aria-pressed', now ? 'true' : 'false');
+      wake();
+    }
+
+    /* ---- Hiding the interface ---- */
+    function busy() {
+      return !started || !intro.classList.contains('gone') || document.querySelector('.ctl-modal:not([hidden]), .mixer.open, .side-menu.open');
+    }
+    function rest() {
+      if (!on) return;
+      if (busy()) { quietTimer = setTimeout(rest, 4000); return; }
+      app.classList.add('amb-quiet');
+    }
+    function wake() {
+      app.classList.remove('amb-quiet');
+      clearTimeout(quietTimer);
+      if (on) quietTimer = setTimeout(rest, 4000);
+    }
+    /* Browsers send a pointermove when only the page changed under a still mouse. That is not a person */
+    window.addEventListener('pointermove', function (e) {
+      var at = e.screenX + ',' + e.screenY;
+      if (at !== mouse) { mouse = at; if (on) wake(); }
+    }, { passive: true });
+    ['pointerdown', 'keydown', 'wheel'].forEach(function (n) { window.addEventListener(n, function () { if (on) wake(); }, { passive: true }); });
+    window.addEventListener('keydown', function (e) { if (e.code === 'Escape' && !busy()) leave(); });
+    btn.addEventListener('click', function () { btn.blur(); if (on) leave(); else enter(); });
+  })();
 
   function autoGather(range) {
     var out = auto.obs, r2 = range * range;
@@ -3974,7 +4098,7 @@
     setAuto(true, true);
     track('start'); track(isTouch ? 'start-phone' : 'start-desktop');
     /* Nobody drives alone by default: land in the public room (the first one there hosts it) */
-    if (mpOk && mp.status === 'solo') { mp.auto = true; track('public-auto-join'); mpQuick(); }
+    if (mpOk && !solo && mp.status === 'solo') { mp.auto = true; track('public-auto-join'); mpQuick(); }
     var activeSec = 0;
     setInterval(function () {
       if (document.hidden) return;
@@ -4019,6 +4143,8 @@
   if (!mp.colorManual) mp.color = MP_AUTO[Math.floor(Math.random() * MP_AUTO.length)];
   if (!mp.name) mp.name = 'Driver ' + (100 + Math.floor(Math.random() * 900));
   var mpOk = typeof Peer !== 'undefined';
+  /* ?solo=1 (the way in from BlobOrbit): drive alone, with no connection of any kind, until the player presses "Join others". An invite link wins over it. */
+  var soloStart = /[?&]solo=1(?:&|$)/.test(location.search) && !/[?&]room=/.test(location.search), solo = soloStart;
   var mpBodyHex = new THREE.Color(BODY).getHex();
   /* Our own car wears the chosen colour too, so everyone sees the same paint */
   var ownBodyMat = new THREE.MeshLambertMaterial({ color: new THREE.Color(mp.color) });
@@ -4294,7 +4420,7 @@
   }
   /* Nobody drives alone: whenever the game has started and we are in no room, go (back) to the public room */
   setInterval(function () {
-    if (started && mpOk && mp.status === 'solo') { mp.auto = true; mpQuick(); }
+    if (started && mpOk && !solo && mp.status === 'solo') { mp.auto = true; mpQuick(); }
   }, 4000);
   /* Heartbeat: a crashed browser or a phone that lost signal sends no goodbye, so every driver pings the others and drops anyone who has gone silent. */
   setInterval(function () {
@@ -4373,7 +4499,7 @@
     mpRender();
   }
   function mpCreate(fixed, slot) {
-    if (!mpOk || (!fixed && mp.status !== 'solo')) return;
+    if (!mpOk || solo || (!fixed && mp.status !== 'solo')) return;
     if (landBusy) { setTimeout(function () { mpCreate(fixed, slot); }, 300); return; }
     mp.status = 'connecting'; mp.err = ''; mpRender();
     var tries = 0, ep = ++mp.ep;   // ep: a slow answer meant for a room we already gave up on is ignored
@@ -4403,7 +4529,7 @@
     })();
   }
   function mpJoin(raw, quickSlot) {
-    if (!mpOk || (mp.status !== 'solo' && !quickSlot)) return;
+    if (!mpOk || solo || (mp.status !== 'solo' && !quickSlot)) return;
     var code = String(raw || '').toLowerCase().trim().replace(/^.*room=/, '').replace(MP_PREFIX, '');
     if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(code) || code.length < 3 || code.length > 40) { toast('That room code does not look right.'); return; }
     var want = landOfCode(code);
@@ -4535,6 +4661,16 @@
     clearTimeout(mp.helloTimer);
     mp.helloTimer = setTimeout(mpHello, 500);
   }
+  /* Solo visitors choose: join the public room, or go back to driving alone */
+  function soloJoin() {
+    if (landBusy) { toast('The terrain is still loading. Try again in a moment.'); return; }
+    solo = false; mp.auto = true; mpQuick();
+  }
+  function soloLink(row) {
+    var b = mel('button', 'ep-link', 'Drive alone again'); b.type = 'button';
+    b.addEventListener('click', function (e) { e.stopPropagation(); solo = true; mpLeave(); });
+    row.appendChild(b);
+  }
   function mpInviteLink() { return location.origin + location.pathname + '?room=' + mp.code; }
   function mpBuild(slot) {
     if (!mpOk) { slot.appendChild(mel('div', 'ep-status', 'Multiplayer could not load its connection library. Check your internet and reload.')); return; }
@@ -4567,7 +4703,12 @@
     });
     sw.appendChild(cp);
     slot.appendChild(sw);
-    if (mp.status === 'solo') {
+    if (solo) {
+      slot.appendChild(mel('p', 'ep-text', 'You are driving alone. Want company? You\u2019ll join a public room. Other players can see the name you type.'));
+      var sr = mel('div', 'mp-row'), others = mel('button', 'ep-btn', 'Join others'); others.type = 'button';
+      others.addEventListener('click', function (e) { e.stopPropagation(); soloJoin(); });
+      sr.appendChild(others); slot.appendChild(sr);
+    } else if (mp.status === 'solo') {
       var r2row = mel('div', 'mp-row');
       var create = mel('button', 'ep-btn', 'Create a room'); create.type = 'button';
       create.addEventListener('click', function (e) { e.stopPropagation(); track('create-room-click'); mpCreate(); });
@@ -4581,6 +4722,7 @@
       join.addEventListener('click', function (e) { e.stopPropagation(); go(); });
       codeIn.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
       jr.appendChild(codeIn); jr.appendChild(join); slot.appendChild(jr);
+      if (soloStart) { var ar = mel('div', 'mp-row'); soloLink(ar); slot.appendChild(ar); }
     } else if (mp.status === 'connecting') {
       var cr = mel('div', 'mp-row');
       cr.appendChild(mel('span', 'ep-status', 'Connecting...'));
@@ -4590,6 +4732,7 @@
         cancel.addEventListener('click', function (e) { e.stopPropagation(); mpLeave(); });
         cr.appendChild(cancel);
       }
+      if (soloStart) soloLink(cr);
       slot.appendChild(cr);
     } else {
       slot.appendChild(mel('div', 'ep-status', (isPublic(mp.code) ? 'Public room' + (PUBLIC_RE.exec(mp.code)[1] ? ' ' + PUBLIC_RE.exec(mp.code)[1] : '') : 'Room ' + mp.code) + (mp.host && !isPublic(mp.code) ? ' (you opened it)' : '') + ', ' + land.name));
@@ -4627,9 +4770,11 @@
         leave.addEventListener('click', function (e) { e.stopPropagation(); track('room-left'); mpLeave(); });
         lr.appendChild(leave);
       }
+      if (soloStart) soloLink(lr);
       slot.appendChild(lr);
     }
   }
+  var LAND_NOTE = $('landNote').textContent;
   function mpRender() {
     var slots = document.querySelectorAll('.mp-slot');
     for (var i = 0; i < slots.length; i++) {
@@ -4638,7 +4783,11 @@
       mpBuild(s);
     }
     mpBtn.classList.toggle('active', mp.status === 'room');
-    mpBtn.title = mp.status === 'room' ? 'Room ' + mp.code + ' (' + (Object.keys(mp.players).length + 1) + ' drivers)' : 'Play with friends';
+    mpBtn.title = mp.status === 'room' ? 'Room ' + mp.code + ' (' + (Object.keys(mp.players).length + 1) + ' drivers)' : solo ? 'Driving alone. Join others from here' : 'Play with friends';
+    if (soloStart) {
+      $('mpIntro').hidden = solo;
+      $('landNote').textContent = solo ? 'You are driving alone, and you still will be on the terrain you pick.' : LAND_NOTE;
+    }
   }
   document.querySelectorAll('.mp-slot').forEach(function (sl) { sl.addEventListener('keydown', function (e) { e.stopPropagation(); }); });
   mpPop.addEventListener('keydown', function (e) { e.stopPropagation(); });
@@ -4652,6 +4801,7 @@
   document.addEventListener('click', function () { mpPop.classList.remove('open'); mpBtn.setAttribute('aria-expanded', 'false'); });
   window.addEventListener('beforeunload', function () { try { if (mp.peer) mp.peer.destroy(); } catch (err) {} });
   function mpInit() {
+    if (soloStart) document.querySelector('.about-link a').href = 'about/?solo=1';
     mpRender();
     var m = /[?&]room=([A-Za-z0-9-]{3,40})/.exec(location.search);
     if (!mpOk) track('multiplayer-unavailable', true);
@@ -4736,7 +4886,7 @@
         applyLand(to);
         requestAnimationFrame(function () { requestAnimationFrame(function () { if (tok === landTok) fadeEl.classList.remove('on'); }); });
         if (done) done(ok);
-        else if (started && mpOk) { mp.auto = true; mpQuick(); }
+        else if (started && mpOk && !solo) { mp.auto = true; mpQuick(); }
       }, first ? 0 : 420);
     });
   }

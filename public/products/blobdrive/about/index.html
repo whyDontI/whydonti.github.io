@@ -64,6 +64,15 @@
   <h2>A soothing, zen driving game</h2>
   <p>BlobDrive is built to be relaxing: a soothing driving game with no pressure, a cozy night-time mood, and an auto mode that lets the car roam while you simply enjoy it. Think of it as a zen offroading game for your browser, whether you want to drive yourself or sit back and watch.</p>
 
+  <h2>Leave it on while you work</h2>
+  <p>BlobDrive can also sit there as a calm moving picture, a bit like a screensaver in your browser. Press <b>Ambient</b> while driving (on a phone, it is in the menu). The game goes full screen, drives itself, hides the buttons after a few seconds, and asks your browser to keep the screen awake. Add the soft, slow music and it has a cozy, lofi vibe.</p>
+  <ul>
+    <li>Move the mouse or tap to bring the buttons back. Press Esc to leave.</li>
+    <li>Some browsers can't go full screen or keep the screen awake. BlobDrive tells you if yours can't.</li>
+    <li>You stay in the same room as before, so other drivers may still come past.</li>
+    <li>Keeping the screen on uses more battery, so plug in if you leave it running for long. It is a web page, not a screensaver you install.</li>
+  </ul>
+
   <h2>Pick a terrain</h2>
   <p>Choose where to drive on the welcome screen, or press L in the game to change terrain mid-drive (on a phone, use the menu). The Grand Canyon and Mount Fuji are shaped by real height data, shrunk to a size a small jeep can cross. Each terrain has its own public room, and an invite link always brings friends to the same land as you.</p>
 
@@ -98,5 +107,9 @@
     <p>Made by <a href="https://www.nikhilbuilds.xyz/">Nikhil Bhandarkar</a>. <a href="/products/blobdrive/">Play BlobDrive</a> &middot; <a href="/projects">More projects</a></p>
   </footer>
 </main>
+<script>
+/* Came here from a solo drive: go back to a solo drive */
+if (/[?&]solo=1(?:&|$)/.test(location.search)) document.querySelectorAll('a[href="/products/blobdrive/"]').forEach(function (a) { a.href += '?solo=1'; });
+</script>
 </body>
 </html>
