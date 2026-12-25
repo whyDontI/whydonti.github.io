@@ -2,7 +2,7 @@
    in the browser for a while. Nothing here is guessed: if a source fails we show the last saved copy with its date.
 
    Crew, events, launches: The Space Devs, Launch Library 2 (15 free requests an hour, so we ask rarely)
-   ISS photos: NASA Image and Video Library.   Hubble photos: ESA/Hubble picture of the month (CC BY 4.0) */
+   ISS and NISAR photos: NASA Image and Video Library.   Hubble photos: ESA/Hubble picture of the month (CC BY 4.0) */
 window.BO = window.BO || {};
 (function () {
   var HOUR = 3600000, LL = 'https://ll.thespacedevs.com/2.3.0/';
@@ -28,7 +28,33 @@ window.BO = window.BO || {};
         'Three joined modules give its crew room to live and run experiments, usually for about six months at a time.'],
       facts: [['Launched', '29 Apr 2021 (first part)'], ['Run by', 'China Manned Space Agency']],
       link: ['More from the agency', 'https://en.cmse.gov.cn/']
+    },
+    astrosat: {
+      text: ['India\'s first space telescope made for studying the sky. It looks at hot, busy things such as black holes and newborn stars.',
+        'It can see the same star in ultraviolet light and X-rays at the same time, which our eyes can\'t see at all.',
+        'It was built to last five years and is still working after more than eleven.'],
+      facts: [['Launched', '28 Sep 2015'], ['Run by', 'ISRO, India']],
+      link: ['More from ISRO', 'https://www.isro.gov.in/AstroSat.html']
+    },
+    nisar: {
+      text: ['A radar that watches the ground move. India and the United States built it together, and the name is short for NASA-ISRO Synthetic Aperture Radar.',
+        'Radar works at night and through clouds. NISAR maps almost all of the Earth\'s land and ice twice every 12 days.',
+        'It helps people study earthquakes, melting ice, forests and farmland.'],
+      facts: [['Launched', '30 Jul 2025'], ['Run by', 'NASA and ISRO']],
+      link: ['More from NASA', 'https://science.nasa.gov/mission/nisar/']
+    },
+    cartosat: {
+      text: ['A camera in space that helps people in India make very detailed maps.',
+        'Its pictures help plan towns, roads and farms, and show where help is needed after a disaster.',
+        'It was planned to work for five years, and is still listed as working.'],
+      facts: [['Launched', '27 Nov 2019'], ['Run by', 'ISRO, India']],
+      link: ['More from ISRO', 'https://www.isro.gov.in/Cartosat_3.html']
     }
+  };
+  /* Where to look when there is no feed of pictures we may show */
+  BO.PHOTO_SITE = {
+    tiangong: ['China Manned Space', 'https://en.cmse.gov.cn/multimedia/'],
+    astrosat: ['ISRO on AstroSat', 'https://www.isro.gov.in/AstroSat.html'], cartosat: ['ISRO on Cartosat-3', 'https://www.isro.gov.in/Cartosat_3.html']
   };
   /* Names The Space Devs use. No `crewed` entry means nobody lives there. */
   var STATION = { iss: { name: 'International Space Station', program: 17 }, tiangong: { name: 'Tiangong space station', program: 19 } };
@@ -175,6 +201,22 @@ window.BO = window.BO || {};
       return list;
     });
   }
+  function nisarPhotos() {
+    return get('https://images-api.nasa.gov/search?media_type=image&center=JPL&page_size=50&year_start=2025&q=NISAR').then(function (text) {
+      var list = JSON.parse(text).collection.items.map(function (i) {
+        var d = i.data[0], id = str(d.nasa_id, 60), title = str(d.title, 140);
+        var small = (i.links || []).filter(function (l) { return /~small\.jpg$/.test(l.href); })[0];
+        return {
+          id: id, title: title, date: str(d.date_created, 30), src: https(small && small.href), credit: str(d.secondary_creator, 60), link: 'https://images.nasa.gov/details/' + encodeURIComponent(id),
+          by: /artist/i.test(title) ? 'A drawing, not a photo' : /captures/i.test(title) ? 'Made with NISAR\'s radar' : ''
+        };
+      /* Only NASA's own pictures. Some in this search belong to others. */
+      }).filter(function (p) { return p.credit === 'NASA/JPL-Caltech' && /NISAR|NASA-ISRO/.test(p.title) && p.src && p.date; })
+        .sort(function (a, b) { return a.date < b.date ? 1 : -1; }).slice(0, 4);
+      if (!list.length) throw new Error('No photos');
+      return list;
+    });
+  }
   /* Their credits arrive as Python byte text, such as b'ESA/Hubble & NASA, J. Mu\xc3\xb1oz' */
   function credit(v) {
     var s = str(v, 400).replace(/^b(['"])([\s\S]*)\1$/, '$2').replace(/\\(['"])/g, '$1');
@@ -205,6 +247,7 @@ window.BO = window.BO || {};
   }
   BO.storyPhotos = function (id) {
     if (id === 'iss') return cached('photos-iss', 12 * HOUR, 'nasa', issPhotos);
+    if (id === 'nisar') return cached('photos-nisar', 24 * HOUR, 'nasa', nisarPhotos);
     if (id === 'hubble') return cached('photos-hubble', 12 * HOUR, 'esa', hubblePhotos);
     return Promise.resolve(null);
   };

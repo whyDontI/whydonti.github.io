@@ -8,12 +8,14 @@
   var small = Math.min(window.innerWidth, window.innerHeight) < 700;
 
   /* ---- Remembered choices ---- */
-  var state = { live: true, follow: 'iss', view: 'earth', viewPicked: false, spot: null, shown: { iss: true, hubble: true, tiangong: true }, info: false, pinned: false, lite: 'auto', slow: false };
+  var state = { live: true, follow: 'iss', view: 'earth', viewPicked: false, spot: null, shown: {}, fun: true, funTold: false, info: false, pinned: false, lite: 'auto', slow: false };
+  BO.TRACKS.forEach(function (t) { state.shown[t.id] = !t.extra; });
   try {
     var kept = JSON.parse(localStorage.getItem('bo-settings')) || {};
     if (BO.TRACKS.some(function (t) { return t.id === kept.follow; })) state.follow = kept.follow;
-    BO.TRACKS.forEach(function (t) { if (kept.shown && kept.shown[t.id] === false) state.shown[t.id] = false; });
+    BO.TRACKS.forEach(function (t) { if (kept.shown && typeof kept.shown[t.id] === 'boolean') state.shown[t.id] = kept.shown[t.id]; });
     state.shown[state.follow] = true;
+    state.fun = kept.fun !== false; state.funTold = kept.funTold === true;
     state.info = kept.info === true; state.pinned = kept.pinned === true;
     /* Older saves hold a view nobody chose, so only trust one picked with the camera button */
     if (kept.viewPicked === true && BO.VIEWS.some(function (v) { return v.id === kept.view; })) { state.view = kept.view; state.viewPicked = true; }
@@ -22,7 +24,7 @@
     if (kept.volume >= 0 && kept.volume <= 1) BO.music.volume = kept.volume;
   } catch (err) {}
   function save() {
-    try { localStorage.setItem('bo-settings', JSON.stringify({ follow: state.follow, view: state.view, viewPicked: state.viewPicked, shown: state.shown, info: state.info, pinned: state.pinned, lite: state.lite, slow: state.slow, volume: BO.music.volume })); } catch (err) {}
+    try { localStorage.setItem('bo-settings', JSON.stringify({ follow: state.follow, view: state.view, viewPicked: state.viewPicked, shown: state.shown, fun: state.fun, funTold: state.funTold, info: state.info, pinned: state.pinned, lite: state.lite, slow: state.slow, volume: BO.music.volume })); } catch (err) {}
   }
 
   /* ---- Scene ---- */
@@ -69,7 +71,7 @@
   }
 
   /* ---- Time ---- */
-  var picked = 0, pickedAt = 0, dirty = true;
+  var picked = 0, pickedAt = 0, dirty = true, started = false;
   function now() { return state.live ? Date.now() : picked + (performance.now() - pickedAt); }
   function track() { return BO.TRACKS.filter(function (t) { return t.id === state.follow; })[0]; }
   function jumped() {
@@ -87,7 +89,7 @@
     goLive: function () { if (state.live) return; state.live = true; jumped(); },
     follow: function (id) {
       if (state.follow === id) { if (visiting) leaveMaker(); else rig.reset(); return; }
-      state.follow = id; state.shown[id] = true; save(); jumped();
+      state.follow = id; state.shown[id] = true; save(); jumped(); refresh();
     },
     show: function (id, on) {
       state.shown[id] = on;
@@ -96,6 +98,7 @@
         if (next) { state.follow = next.id; jumped(); } else state.shown[id] = true;   // always keep one
       }
       save(); dirty = true;
+      if (on) refresh();
     },
     setView: function (id) { visiting = false; rig.guest = null; state.view = rig.view = id; state.viewPicked = true; save(); rig.glide(); showBack(); dirty = true; },
     /* why: 'on' or 'off' by hand, 'slow' when the page measured itself */
@@ -104,6 +107,7 @@
       if (why === 'off') state.slow = false;
       BO.lite = why !== 'off';
       sharpness(); globe.userData.thin(BO.lite); resize(); save();
+      if (started) layers.settle();
     },
     setSpot: function (s) { state.spot = s; BO.placePin(pin, s); dirty = true; },
     refreshText: function () { refreshText(); },
@@ -114,13 +118,14 @@
     makerWords: maker.words,
     holdJeep: function (on) { jeep.paused = on; dirty = true; },
     makeRoom: function (x, y) { room.toX = x; room.toY = y; dirty = true; },
-    start: function () { if (rig.away) { rig.away = false; rig.glide(); } rig.touched(); setTimeout(watchSpeed, 5000); }
+    start: function () { if (rig.away) { rig.away = false; rig.glide(); } rig.touched(); setTimeout(watchSpeed, 5000); setTimeout(function () { started = true; layers.settle(); }, 2500); }
   };
   function leaveMaker() { visiting = false; rig.guest = null; rig.glide(); showBack(); dirty = true; }
-  /* What the weather and flight layers may use. They are separate files, loaded only when someone turns them on */
+  /* What the extra layers may use. They are separate files, loaded only once they are turned on */
   var layers = app.layers = BO.buildLayers({
     globe: globe, camera: camera, rig: rig, still: reduceMotion, now: now, state: state,
-    live: function () { return state.live; }, project: function (p, size) { return projectAt(p, size); }, wake: function () { dirty = true; }
+    live: function () { return state.live; }, project: function (p, size) { return projectAt(p, size); }, followed: function () { return project(track()); },
+    keepFun: function (on) { state.fun = on; save(); }, toldFun: function () { state.funTold = true; save(); }, wake: function () { dirty = true; }
   });
   var ui = BO.buildUi(app);
   function refreshText() {
@@ -154,11 +159,11 @@
       if (d < Math.max(finger ? 34 : 24, p.r) && d < bestD) { best = t; bestD = d; }
     });
     if (best) return ui.showName(best);
-    if (layers.tap(x, y, finger)) return;
     var m = makerOnScreen();
     if (m && Math.hypot(m.x - x, m.y - y) < Math.max(finger ? 26 : 16, m.r)) return ui.askMaker();
     var j = jeepOnScreen();
     if (j && Math.hypot(j.x - x, j.y - y) < Math.max(finger ? 32 : 22, j.r)) return ui.askJeep();
+    if (layers.tap(x, y, finger)) return;
     /* Where does the tap meet the ground? */
     var ray = onScreen.set(x / box.width * 2 - 1, 1 - y / box.height * 2, 0.5).unproject(camera).sub(camera.position).normalize();
     var b = ray.dot(camera.position), c = camera.position.lengthSq() - BO.R * BO.R, q = b * b - c;
@@ -198,7 +203,8 @@
     globe.userData.clouds.rotation.y = reduceMotion ? 0 : (ms / 1000 * 0.00004) % (Math.PI * 2);
 
     BO.TRACKS.forEach(function (t) {
-      var at = t.at = t.source.locate(t, ms), on = state.shown[t.id] && at.state === 'flying';
+      if (!state.shown[t.id]) { t.model.visible = t.line.mesh.visible = false; return; }
+      var at = t.at = t.source.locate(t, ms), on = at.state === 'flying';
       t.model.visible = t.line.mesh.visible = on;
       if (!on) return;
       Y.copy(at.pos).normalize(); Z.copy(at.vel).addScaledVector(Y, -at.vel.dot(Y)).normalize(); X.crossVectors(Y, Z);
@@ -269,7 +275,7 @@
     else if (e.key === '-') rig.zoom(1.14);
   });
 
-  function refresh() { BO.refreshTracks().then(function () { BO.TRACKS.forEach(function (t) { t.lineAt = NaN; }); refreshText(); }); }
+  function refresh() { BO.refreshTracks(state.shown).then(function () { BO.TRACKS.forEach(function (t) { t.lineAt = NaN; }); refreshText(); }); }
   document.addEventListener('visibilitychange', function () {
     cancelAnimationFrame(raf);
     BO.music.pause(document.hidden);

@@ -92,7 +92,7 @@ window.BO = window.BO || {};
         return BO.storyPhotos(t.id).then(function (r) {
           if (!r) {
             var none = el('p', '', 'I couldn\'t find a free photo feed for ' + t.name + '. The agency shares some on its own site: ');
-            none.appendChild(link('China Manned Space', 'https://en.cmse.gov.cn/multimedia/'));
+            none.appendChild(link(BO.PHOTO_SITE[t.id][0], BO.PHOTO_SITE[t.id][1]));
             return [none];
           }
           var newest = Date.parse(r.data[0] && r.data[0].date), out = [];
@@ -107,7 +107,7 @@ window.BO = window.BO || {};
             cap.appendChild(el('span', '', 'Credit: ' + p.credit));
             f.appendChild(cap); out.push(f);
           });
-          out.push(t.id === 'iss' ? sourceLine(r, 'NASA', 'https://images.nasa.gov/') : sourceLine(r, 'ESA/Hubble, CC BY 4.0', 'https://esahubble.org/copyright/'));
+          out.push(t.id !== 'hubble' ? sourceLine(r, 'NASA', 'https://images.nasa.gov/') : sourceLine(r, 'ESA/Hubble, CC BY 4.0', 'https://esahubble.org/copyright/'));
           return out;
         }).catch(function () { return [failed('photos')]; });
       },

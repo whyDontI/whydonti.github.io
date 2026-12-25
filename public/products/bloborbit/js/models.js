@@ -22,6 +22,14 @@ window.BO = window.BO || {};
     list.push(box(0.05, 0.06, len + 0.2, x, y, z + dir * (len / 2 + 0.1), GREY));
   }
 
+  /* A row of flat panels out to each side: x where they start, n panels of width w and depth d */
+  function sideWings(list, x, y, z, n, w, d) {
+    [-1, 1].forEach(function (s) {
+      list.push(tube(0.04, 0.04, 0.4, 'x', s * (x + 0.1), y, z, GREY, 5));
+      for (var i = 0; i < n; i++) list.push(box(w * 0.94, 0.04, d, s * (x + 0.25 + w * (i + 0.5)), y, z, i % 2 ? BLUE : BLUE2));
+    });
+  }
+
   var BUILD = {
     iss: function () {
       var p = [box(7.2, 0.2, 0.2, 0, 0.24, 0, GREY)];
@@ -59,6 +67,31 @@ window.BO = window.BO || {};
         for (var i = 0; i < 3; i++) p.push(box(0.5, 0.035, 0.42, s * (0.62 + i * 0.52), 0, -1.8, i % 2 ? BLUE : BLUE2));
       });
       p.push(tube(0.2, 0.22, 0.7, 'y', 0, -0.62, 0.35, WHITE));
+      return p;
+    },
+    /* A bundle of telescopes on a gold box */
+    astrosat: function () {
+      var p = [box(1.1, 0.9, 1.2, 0, -0.1, -0.5, GOLD), box(1.16, 0.1, 1.26, 0, 0.38, -0.5, GREY), box(0.5, 0.5, 0.06, 0, -0.1, -1.13, DARK)];
+      p.push(tube(0.24, 0.24, 1.7, 'z', -0.27, 0.1, 0.9, SILVER), tube(0.24, 0.24, 1.7, 'z', 0.27, 0.1, 0.9, SILVER), tube(0.17, 0.2, 1.3, 'z', 0, -0.36, 0.7, WHITE));
+      [-0.27, 0.27].forEach(function (x) { p.push(tube(0.18, 0.18, 0.04, 'z', x, 0.1, 1.76, rgb('#4a3f66'))); });
+      sideWings(p, 0.62, -0.1, -0.5, 3, 0.62, 0.95);
+      p.push(ball(0.07, 0, 0.5, -0.9, WINDOW, 1));
+      return p;
+    },
+    /* A radar with a big round golden net held out on an arm */
+    nisar: function () {
+      var p = [box(0.9, 1.1, 0.9, 0, -0.2, -0.9, GOLD), box(0.96, 0.3, 0.96, 0, 0.1, -0.9, WHITE), box(0.5, 0.12, 0.7, 0, -0.82, -0.9, SILVER)];
+      p.push(box(0.09, 0.09, 1.5, 0, 0.4, 0.2, GREY), box(0.09, 0.9, 0.09, 0, 0.8, 0.95, GREY));
+      p.push(tube(1.5, 1.5, 0.05, 'y', 0, 1.28, 0.95, GOLD2, 12), tube(1.28, 1.28, 0.08, 'y', 0, 1.28, 0.95, rgb('#f3cf8d'), 12), tube(0.3, 0.3, 0.12, 'y', 0, 1.28, 0.95, GOLD, 8));
+      sideWings(p, 0.5, -0.1, -0.9, 3, 0.66, 0.8);
+      p.push(ball(0.07, 0, 0.36, -1.3, WINDOW, 1));
+      return p;
+    },
+    /* One large camera looking down */
+    cartosat: function () {
+      var p = [tube(0.62, 0.62, 0.9, 'y', 0, 0.2, 0, GOLD, 6), tube(0.66, 0.66, 0.12, 'y', 0, 0.68, 0, GREY, 6), tube(0.4, 0.46, 1.0, 'y', 0, -0.7, 0, SILVER, 10), tube(0.34, 0.34, 0.04, 'y', 0, -1.21, 0, rgb('#4a3f66'), 10)];
+      sideWings(p, 0.6, 0.25, 0, 3, 0.6, 1.0);
+      p.push(tube(0.2, 0.05, 0.22, 'z', 0, 0.2, 0.68, WHITE), ball(0.07, 0, 0.82, 0, WINDOW, 1));
       return p;
     }
   };
