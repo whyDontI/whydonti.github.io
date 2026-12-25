@@ -142,6 +142,26 @@
   .fs-note { margin: 10px 0 0; color: var(--ink-dim); font-weight: 500; line-height: 1.45; }
   .fs-steps { margin: 10px 0 0; padding-left: 20px; display: grid; gap: 8px; font-weight: 600; line-height: 1.4; }
   .ctl-x { cursor: pointer; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--glass-edge); background: rgba(255, 243, 228, 0.1); color: var(--ink); font-size: 22px; line-height: 1; }
+  .land-slot { margin-top: 18px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .intro .panel, #landModal .ctl-card { max-width: 560px; }
+  .land-card {
+    cursor: pointer; padding: 0; border-radius: 14px; overflow: hidden; text-align: center;
+    background: rgba(255, 243, 228, 0.1); border: 1px solid var(--glass-edge); color: var(--ink);
+    font-family: var(--font); font-size: 12px; font-weight: 700; line-height: 1.2;
+    transition: transform 0.15s ease, background 0.15s ease;
+  }
+  .land-card img { display: block; width: 100%; height: 62px; object-fit: cover; background: rgba(255, 243, 228, 0.08); }
+  .land-card span { display: block; padding: 7px 4px 8px; }
+  @media (max-width: 520px) {
+    .land-slot { grid-template-columns: repeat(6, 1fr); }
+    .land-card { grid-column: span 2; }
+    .land-card:nth-child(n+4) { grid-column: span 3; }
+  }
+  .land-card:hover { background: rgba(255, 243, 228, 0.2); }
+  .land-card[aria-pressed="true"] { background: var(--amber); color: var(--plum); border-color: var(--amber); box-shadow: 0 0 0 1px var(--amber); }
+  .land-card:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .fade { position: absolute; inset: 0; display: grid; place-items: center; background: var(--night); color: var(--ink-dim); font-weight: 600; opacity: 0; pointer-events: none; transition: opacity 0.4s ease; }
+  .fade.on { opacity: 1; }
   .ctl-toggle {
     margin-top: 14px; cursor: pointer; padding: 7px 16px; border-radius: 999px;
     background: rgba(255, 243, 228, 0.1); border: 1px solid var(--glass-edge); color: var(--ink);
@@ -150,6 +170,7 @@
   .ctl-toggle:hover { background: rgba(255, 243, 228, 0.18); }
   .ctl-toggle:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
   .go {
+    position: sticky; bottom: 0; z-index: 1;   /* always in reach on short screens */
     margin-top: 22px; width: 100%; cursor: pointer;
     padding: 15px 26px; border: 0; border-radius: 999px;
     background: var(--amber); color: var(--plum);
@@ -318,13 +339,14 @@
   /* Always-on HUD pieces skip backdrop blur: blurring the live 3D canvas every frame costs a lot of GPU memory and time */
   .tod, .gear, .icon-btn, .gauge, .chip, .tbtn, .toast, .mixer { backdrop-filter: none; -webkit-backdrop-filter: none; }
   @media (prefers-reduced-motion: reduce) {
-    .hud, .hint, .intro, .go { transition: none; }
+    .hud, .hint, .intro, .go, .land-card { transition: none; }
   }
 </style>
 </head>
 <body>
 <noscript><h1>BlobDrive</h1><p>BlobDrive is a free, soothing multiplayer offroad driving game that runs in your browser, with an auto drive mode. Drive a jeep through endless low-poly hills, snow and water at night, and share the room with friends. It needs JavaScript to run, so please turn it on and reload.</p></noscript>
 <div id="app">
+  <div class="fade" id="fade" role="status"></div>
   <div class="hud" id="hud">
     <div class="readout">
       <div class="speed"><span id="speed">0</span><small>km/h</small></div>
@@ -354,6 +376,9 @@
       </button>
       <button class="icon-btn" id="nameBtn" aria-label="Name an animal" title="Name an animal (N)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg>
+      </button>
+      <button class="icon-btn" id="landBtn" aria-label="Change terrain" aria-expanded="false" title="Terrain (L)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20l7-13 4.5 8"/><path d="M11 20l5-8 6 8z"/><path d="M2 20h20"/></svg>
       </button>
       <button class="icon-btn" id="mixBtn" aria-label="Volume mixer" aria-expanded="false" title="Volume">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7"/><path d="M4 10V3"/><path d="M12 21v-9"/><path d="M12 8V3"/><path d="M20 21v-5"/><path d="M20 12V3"/><path d="M1 14h6"/><path d="M9 8h6"/><path d="M17 16h6"/></svg>
@@ -396,12 +421,19 @@
       <dl class="keys" id="ctlList"></dl>
     </div>
   </div>
+  <div class="ctl-modal" id="landModal" hidden>
+    <div class="ctl-card" role="dialog" aria-label="Change terrain">
+      <div class="ctl-head"><h2>Change terrain</h2><button class="ctl-x" id="landClose" type="button" aria-label="Close">&times;</button></div>
+      <p class="fs-note">You will leave this room and join the public room of the terrain you pick.</p>
+      <div class="land-slot"></div>
+    </div>
+  </div>
   <div class="mixer" id="mpPop" role="group" aria-label="Play together"><div class="mix-title">Play together</div><div class="mp-slot"></div></div>
   <div class="mixer" id="mixer" role="group" aria-label="Volume"><div class="mix-title">Volume</div><div class="mix-slot"></div></div>
   <canvas class="radar" id="radar" aria-hidden="true"></canvas>
   <div class="toast" id="toast" role="status"></div>
 
-  <div class="hint" id="hint">W A S D or arrows to drive. Shift: low range. F: RWD or 4WD. C: camera. H: hide display. Space: drift. E: say hi. P: photo. B: animal book. N: name an animal.</div>
+  <div class="hint" id="hint">W A S D or arrows to drive. Shift: low range. F: RWD or 4WD. C: camera. H: hide display. Space: drift. E: say hi. P: photo. B: animal book. N: name an animal. L: terrain.</div>
 
   <div class="gauges" id="gauges">
     <div class="chip" id="chip"><span id="chipTilt">Level</span><span class="chip-sep">&middot;</span><span id="chipMode">4WD HIGH</span></div>
@@ -451,6 +483,7 @@
     <div class="panel">
       <h1>BlobDrive</h1>
       <p>A cozy, soothing, endless offroad drive through soft, rolling hills. No missions, no timer, no finish line. Crawl over rocks, glide through snow, splash through water, and watch the sky change slowly.</p>
+      <div class="land-slot" role="group" aria-label="Pick a terrain"></div>
       <button class="ctl-toggle" id="ctlToggle" type="button" aria-expanded="false" aria-controls="keysList">Controls</button>
       <dl class="keys" id="keysList" hidden>
         <dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Drive and steer (arrow keys work too)</dd>
@@ -465,6 +498,7 @@
         <dt><kbd>K</kbd></dt><dd>Cozy mode (warm dusk, fireflies, fireside sound)</dd>
         <dt><kbd>[</kbd><kbd>]</kbd></dt><dd>Lower or raise the engine pitch</dd>
         <dt><kbd>G</kbd></dt><dd>Auto drive: the car wanders on its own and steers around trees. Press any driving key to take over</dd>
+        <dt><kbd>L</kbd></dt><dd>Change terrain</dd>
         <dt><kbd>Z</kbd></dt><dd>Full screen</dd>
         <dt><kbd>Space</kbd></dt><dd>Drift</dd>
         <dt><kbd>T</kbd></dt><dd>Move time of day forward</dd>
@@ -555,7 +589,7 @@
   /* Noise and terrain height                                           */
   /* ------------------------------------------------------------------ */
   var SEED = 1337;
-  var WL = -16;            // water level
+  var WL = -16;            // water level, set per terrain by applyLand
   var FLOOR = WL - 1.4;    // ponds are never deeper than this
   function hash(ix, iz) {
     var h = Math.imul(ix | 0, 374761393) ^ Math.imul(iz | 0, 668265263) ^ SEED;
@@ -584,7 +618,7 @@
   function sstep(a, b, x) { var t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
   function mix(a, b, t) { return a + (b - a) * t; }
 
-  function baseH(x, z) {
+  function hillsBase(x, z) {
     var d = Math.sqrt(x * x + z * z);
     var calm = 0.12 + 0.88 * sstep(0, 260, d);
     var h = fbm(x * 0.0045 + 10, z * 0.0045 - 7, 4) * 56;
@@ -595,18 +629,21 @@
     return h * calm;
   }
   /* Rock fields: patches of lumpy boulders to crawl over. Mud: low, soft patches. */
-  function rockMask(x, z) {
+  function hillsRock(x, z) {
     var d = Math.sqrt(x * x + z * z);
     if (d < 60) return 0;
     return sstep(0.60, 0.72, vnoise(x * 0.022 + 300, z * 0.022 - 300)) * sstep(60, 140, d);
   }
-  function snowMask(x, z) {
+  function hillsSnow(x, z) {
     var d = Math.sqrt(x * x + z * z);
     if (d < 60) return 0;
     var m = sstep(0.57, 0.67, vnoise(x * 0.017 - 120, z * 0.017 + 80));
     if (m === 0) return 0;
     return m * sstep(60, 120, d) * (1 - rockMask(x, z));
   }
+  function baseH(x, z) { return land.base(x, z); }
+  function rockMask(x, z) { return land.rock(x, z); }
+  function snowMask(x, z) { return land.snow(x, z); }
   /* Boulders are round domes in the ground itself, so the car really climbs them. */
   var BCELL = 6;
   function boulderH(x, z) {
@@ -618,7 +655,8 @@
         if (p > 0.92) continue;
         var px = (i + hash(i + 101, j + 202)) * BCELL, pz = (j + hash(i + 303, j + 404)) * BCELL;
         if (px * px + pz * pz < 784) continue;
-        var dens = 0.06 + 0.84 * rockMask(px, pz);
+        var dens = land.boulders + 0.84 * rockMask(px, pz);
+        if (land.data) dens *= tourClear(px, pz);
         if (p > dens) continue;
         var rad = 1.6 + hash(i + 505, j + 606) * 1.8;
         var dx = x - px, dz = z - pz, d2 = dx * dx + dz * dz;
@@ -642,6 +680,126 @@
     if (h < FLOOR) h = FLOOR;
     return h;
   }
+
+  /* ------------------------------------------------------------------ */
+  /* Terrains. To add a place: one entry in LANDS, a picture in          */
+  /* terrain/<id>.jpg and, for a real place, a height file made by       */
+  /* tools/blobdrive-terrain/make.mjs. The id is also part of its room   */
+  /* codes, so never rename one. Heights must come out the same for      */
+  /* every player: only + - * / and sqrt in here, no sin, pow or random. */
+  /* ------------------------------------------------------------------ */
+  /* Real height data: a grid of points in 1/100 unit, smoothed with a cubic B-spline */
+  function bw(t, o) { var u = 1 - t, t2 = t * t, t3 = t2 * t; o[0] = u * u * u / 6; o[1] = (3 * t3 - 6 * t2 + 4) / 6; o[2] = (-3 * t3 + 3 * t2 + 3 * t + 1) / 6; o[3] = t3 / 6; }
+  var bwx = [0, 0, 0, 0], bwz = [0, 0, 0, 0];
+  function demH(d, x, z) {
+    var gx = (x - d.x0) / d.step, gz = (z - d.z0) / d.step, i = Math.floor(gx), j = Math.floor(gz), n = d.n, s = 0;
+    bw(gx - i, bwx); bw(gz - j, bwz);
+    for (var b = 0; b < 4; b++) {
+      var row = Math.max(0, Math.min(n - 1, j + b - 1)) * n;
+      for (var a = 0; a < 4; a++) s += bwx[a] * bwz[b] * d.h[row + Math.max(0, Math.min(n - 1, i + a - 1))];
+    }
+    return s / 100;
+  }
+  /* Real land in the middle, made-up land outside, and a wide smooth blend between them */
+  function realBase(d, x, z, made) {
+    var dx = x - d.cx, dz = z - d.cz, q = Math.sqrt(dx * dx + dz * dz) / d.half;
+    if (q >= 0.96) return made(x, z);
+    var h = demH(d, x, z);
+    return q <= 0.66 ? h : mix(h, made(x, z), sstep(0.66, 0.96, q));
+  }
+  /* 0 on the tour (the drivable way through a real place), 1 away from it. Keeps rocks and trees off it. */
+  function tourClear(x, z) {
+    var d = land.data, gx = (x - d.x0) / d.step, gz = (z - d.z0) / d.step, i = Math.floor(gx), j = Math.floor(gz), n = d.n;
+    if (i < 0 || j < 0 || i >= n - 1 || j >= n - 1) return 1;
+    var k = j * n + i, u = gx - i, v = gz - j, c = d.clear;
+    return mix(mix(c[k], c[k + 1], u), mix(c[k + n], c[k + n + 1], u), v);
+  }
+  /* Rock fields for the other terrains: same idea as the hills, rarer when lo is higher */
+  function patchRock(x, z, lo) {
+    var d = Math.sqrt(x * x + z * z);
+    if (d < 60) return 0;
+    var m = sstep(lo, lo + 0.12, vnoise(x * 0.022 + 300, z * 0.022 - 300)) * sstep(60, 140, d);
+    return m && land.data ? m * tourClear(x, z) : m;
+  }
+  function noSnow() { return 0; }
+  function detail(x, z) { return fbm(x * 0.07, z * 0.07, 2) * 0.35; }
+  /* The North Rim stands higher than the South Rim, and its rock layers with it */
+  function canyonTilt(z) { return 18 * sstep(-420, -920, z); }
+  function canyonMade(x, z) {
+    var h = 69 + canyonTilt(z) + fbm(x * 0.004 + 31, z * 0.004 - 12, 3) * 14 + fbm(x * 0.02, z * 0.02, 2) * 2;
+    var t = 1 - sstep(0.02, 0.3, Math.abs(fbm(x * 0.0016 + 7, z * 0.0016 + 3, 2)));
+    var q = t * 4, i = Math.floor(q);
+    t = mix(t, (i + sstep(0.1, 0.9, q - i)) / 4, 0.4);   // ledges
+    return mix(h, -2, t);
+  }
+  function fujiMade(x, z) { return 13 + fbm(x * 0.0045 + 90, z * 0.0045 + 20, 4) * 40 + fbm(x * 0.018, z * 0.018, 3) * 5; }
+  function dunesBase(x, z) {
+    var calm = 0.2 + 0.8 * sstep(0, 160, Math.sqrt(x * x + z * z));
+    var w = fbm(x * 0.003 + 40, z * 0.003 - 60, 2);
+    /* Long gentle windward side, short steep lee side */
+    var f = (x * 0.94 + z * 0.34) / 122 + w * 0.6; f -= Math.floor(f);
+    var t = f < 0.68 ? f / 0.68 : (1 - f) / 0.32, p = mix(t, t * t * (3 - 2 * t), 0.6);
+    var g = (z * 0.95 - x * 0.3) / 44 + w * 1.4; g -= Math.floor(g);
+    var t2 = g < 0.65 ? g / 0.65 : (1 - g) / 0.35;
+    var h = 6 + p * (6 + 18 * sstep(0.25, 0.75, vnoise(x * 0.0055 + 12, z * 0.0055))) + t2 * t2 * (3 - 2 * t2) * 1.5 + fbm(x * 0.006 - 9, z * 0.006 + 4, 2) * 5;
+    /* Oases: basins that dip under the water level */
+    var o = sstep(0.74, 0.88, vnoise(x * 0.0075 + 500, z * 0.0075 - 500)) * sstep(60, 200, Math.sqrt(x * x + z * z));
+    return mix(mix(7, h, calm), -2.5, o);
+  }
+  function alpsBase(x, z) {
+    var calm = sstep(0, 220, Math.sqrt(x * x + z * z));
+    var r = 1 - Math.abs(fbm(x * 0.0021 + 60, z * 0.0021 - 20, 3)), m = sstep(0.66, 1, r);
+    var h = -6 + 22 * sstep(0.3, 0.75, r) + 74 * m * m + fbm(x * 0.012 + 5, z * 0.012, 3) * (6 + 10 * m) + fbm(x * 0.04, z * 0.04, 2) * 1.2;
+    return mix(12, h, calm);
+  }
+  var HILL_AIR = { cols: ['#e0a94f', '#cf7f4c', '#b8532f', '#e8bb6a'], n: 48, wind: 1, size: 1 };
+  /* base: height. rock/snow: 0..1 masks. plant: what grows at a spot, or ''. air: what drifts past the car. far: how far you can see. */
+  var LANDS = {
+    hills: {
+      name: 'Rolling Hills', wl: -16, base: hillsBase, rock: hillsRock, snow: hillsSnow, boulders: 0.06, color: hillsColor,
+      plant: function (x, z, h, roll) { return roll > sstep(0.38, 0.66, vnoise(x * 0.015 + 200, z * 0.015 - 200)) * 0.62 ? '' : 'pine'; },
+      treeMax: 38, grazeMax: 30, rocks: ['#9a93a0', '#8c8596', '#a89fa6', '#7f7a86'], dust: '#d8c39a', track: '#3b3128', water: '#3f8795', clouds: 0, air: HILL_AIR, far: 0, flurry: 0, dirt: 'Dirt trail'
+    },
+    canyon: {
+      name: 'Grand Canyon', wl: 0, file: 'canyon.bin', v: 1, boulders: 0.035, color: canyonColor,
+      base: function (x, z) { return realBase(land.data, x, z, canyonMade) + detail(x, z); },
+      rock: function (x, z) { return patchRock(x, z, 0.68); }, snow: noSnow,
+      plant: function (x, z, h, roll) {
+        var f = vnoise(x * 0.015 + 200, z * 0.015 - 200);
+        if (h > 60 + canyonTilt(z)) return roll < sstep(0.45, 0.75, f) * 0.22 ? 'pine' : roll > 0.93 ? 'shrub' : '';
+        return roll < 0.05 ? 'shrub' : roll > 0.985 ? 'cactus' : '';
+      },
+      treeMax: 999, grazeMax: 999, rocks: ['#b5674a', '#c98a62', '#9c5240', '#d2a880'], dust: '#d9a27c', track: '#5a3022', water: '#4f8f78', clouds: 60, air: { cols: ['#d99a6c', '#c97a50'], n: 14, wind: 2.2, size: 0.5 }, far: 640, flurry: 0, dirt: 'Red dirt'
+    },
+    fuji: {
+      name: 'Mount Fuji', wl: 0, file: 'fuji.bin', v: 1, boulders: 0.04, color: fujiColor,
+      base: function (x, z) { return realBase(land.data, x, z, fujiMade) + detail(x, z); },
+      rock: function (x, z) { return patchRock(x, z, 0.74); },
+      snow: function (x, z) { var h = baseH(x, z); return h < 50 ? 0 : sstep(60, 74, h + (vnoise(x * 0.06, z * 0.06) - 0.5) * 16); },
+      plant: function (x, z, h, roll) {
+        var f = vnoise(x * 0.015 + 200, z * 0.015 - 200);
+        if (h < 26) return roll < sstep(0.36, 0.62, f) * 0.5 ? 'cherry' : roll > 0.94 ? 'pine' : '';
+        return roll < sstep(0.3, 0.6, f) * 0.6 * (1 - sstep(38, 52, h)) ? 'pine' : '';
+      },
+      treeMax: 52, grazeMax: 45, rocks: ['#6f6468', '#7d6a66', '#5d565e', '#8a7a78'], dust: '#cdb9a2', track: '#3b3128', water: '#3f7fa5', clouds: 10, air: { cols: ['#ffc4d8', '#ffb0cb', '#ffe0ea'], n: 48, wind: 1, size: 0.7, always: true }, far: 800, flurry: 0, dirt: 'Mountain trail'
+    },
+    dunes: {
+      name: 'Desert Dunes', wl: 0, base: dunesBase, boulders: 0.012, color: dunesColor,
+      rock: function (x, z) { return patchRock(x, z, 0.8); }, snow: noSnow,
+      plant: function (x, z, h, roll) { return h < 4.2 ? (roll < 0.3 ? 'palm' : roll > 0.85 ? 'shrub' : '') : roll < 0.035 * sstep(0.3, 0.6, vnoise(x * 0.015 + 200, z * 0.015 - 200)) + 0.008 ? 'cactus' : roll > 0.99 ? 'shrub' : ''; },
+      treeMax: 999, grazeMax: 999, rocks: ['#c98f5e', '#b97d52', '#d8a874', '#a86f4c'], dust: '#ecc98e', track: '#a8743f', water: '#3f9c98', clouds: 30, air: { cols: ['#f0cf96', '#e4b878'], n: 48, wind: 5, size: 0.35, always: true }, far: 420, flurry: 0, dirt: 'Soft sand'
+    },
+    alps: {
+      name: 'Snowy Alps', wl: 0, base: alpsBase, boulders: 0.04, color: alpsColor,
+      rock: function (x, z) { return patchRock(x, z, 0.68); },
+      snow: function (x, z) { return (0.6 + 0.4 * sstep(0.3, 0.6, vnoise(x * 0.017 - 120, z * 0.017 + 80))) * sstep(0.16, 0.3, vnoise(x * 0.011 + 70, z * 0.011 - 40)) * (1 - rockMask(x, z)); },
+      plant: function (x, z, h, roll) { return roll < sstep(0.3, 0.6, vnoise(x * 0.015 + 200, z * 0.015 - 200)) * 0.62 ? 'snowpine' : ''; },
+      treeMax: 58, grazeMax: 50, rocks: ['#8b8f9c', '#7a7f8e', '#9ca1ad', '#6c7080'], dust: '#cfd6e0', track: '#4a4650', water: '#5fa3c4', clouds: 30, air: { cols: HILL_AIR.cols, n: 0, wind: 1, size: 1 }, far: 560, flurry: 0.6, dirt: 'Alpine meadow'
+    }
+  };
+  var LAND_IDS = Object.keys(LANDS);
+  LAND_IDS.forEach(function (id) { LANDS[id].id = id; });
+  var land = LANDS.hills;
 
   /* ------------------------------------------------------------------ */
   /* Renderer, scene, sky                                               */
@@ -712,6 +870,7 @@
   var starMat = new THREE.PointsMaterial({ color: 0xffffff, size: 2, sizeAttenuation: false, transparent: true, opacity: 0, fog: false, depthWrite: false });
   var stars = new THREE.Points(starGeo, starMat);
   stars.frustumCulled = false;
+  stars.scale.setScalar(1.6);   // behind the farthest mountain
   scene.add(stars);
 
   var hemi = new THREE.HemisphereLight(0xcfe6ff, 0x8a7a5a, 0.8);
@@ -794,13 +953,55 @@
       { geo: c1, color: [1, 1, 1] }, { geo: c2, color: [1, 1, 1] }, { geo: c3, color: [1, 1, 1] }
     ]);
   })();
+  var ball = function (r, x, y, z, sy) { var g = new THREE.IcosahedronGeometry(r, 0); g.scale(1, sy || 1, 1); g.translate(x, y, z); return g; };
+  var post = function (rt, rb, h, x, y, z) { var g = new THREE.CylinderGeometry(rt, rb, h, 6); g.translate(x, y, z); return g; };
+  /* The caps are brighter than white on purpose: they are multiplied by the green tint */
+  var snowPineGeo = (function () {
+    var list = [{ geo: post(0.22, 0.3, 1.4, 0, 0.7, 0), color: [0.42, 0.32, 0.28] }];
+    [[1.7, 3.2, 2.6], [1.3, 2.6, 4.0], [0.9, 2.0, 5.2]].forEach(function (q) {
+      var c = new THREE.ConeGeometry(q[0], q[1], 6); c.translate(0, q[2], 0);
+      var w = new THREE.ConeGeometry(q[0] * 0.68, q[1] * 0.64, 6); w.translate(0, q[2] + q[1] * 0.21, 0);
+      list.push({ geo: c, color: [1, 1, 1] }, { geo: w, color: [2.5, 1.75, 2.35] });
+    });
+    return mergeGeos(list);
+  })();
+  var cherryGeo = mergeGeos([
+    { geo: post(0.2, 0.32, 2.2, 0, 1.1, 0), color: [0.36, 0.25, 0.25] },
+    { geo: ball(1.7, 0, 3.3, 0, 0.8), color: [1, 1, 1] }, { geo: ball(1.2, 1.3, 2.8, 0.4, 0.8), color: [0.96, 0.92, 0.95] },
+    { geo: ball(1.25, -1.1, 2.9, 0.6, 0.8), color: [1, 0.96, 0.98] }, { geo: ball(1.1, 0.1, 2.9, -1.3, 0.8), color: [0.94, 0.9, 0.93] }
+  ]);
+  var cactusGeo = mergeGeos([
+    { geo: post(0.34, 0.4, 3.4, 0, 1.7, 0), color: [1, 1, 1] }, { geo: ball(0.35, 0, 3.4, 0), color: [1.08, 1.08, 1] },
+    { geo: post(0.2, 0.2, 0.8, 0.62, 1.5, 0), color: [0.9, 0.9, 0.9] }, { geo: post(0.2, 0.22, 1.2, 0.72, 2.1, 0), color: [1, 1, 1] },
+    { geo: post(0.18, 0.2, 1.0, -0.68, 2.5, 0), color: [1, 1, 1] },
+    { geo: new THREE.BoxGeometry(1.4, 0.3, 0.3).translate(0.02, 1.95, 0), color: [0.9, 0.9, 0.9] }
+  ]);
+  var shrubGeo = mergeGeos([{ geo: ball(0.7, 0, 0.4, 0, 0.7), color: [1, 1, 1] }, { geo: ball(0.5, 0.6, 0.32, 0.2, 0.7), color: [0.9, 0.9, 0.9] }, { geo: ball(0.45, -0.4, 0.3, 0.5, 0.7), color: [1.08, 1.08, 1.08] }]);
+  var palmGeo = (function () {
+    var list = [{ geo: post(0.18, 0.3, 4.4, 0, 2.2, 0), color: [0.62, 0.46, 0.3] }];
+    for (var i = 0; i < 7; i++) {
+      var g = new THREE.ConeGeometry(0.42, 2.6, 4); g.scale(1, 1, 0.25); g.translate(0, 1.3, 0); g.rotateX(1.85); g.rotateY(i * 0.898); g.translate(0, 4.5, 0);
+      list.push({ geo: g, color: i % 2 ? [1, 1, 1] : [0.86, 0.9, 0.86] });
+    }
+    return mergeGeos(list);
+  })();
   var rockGeo = (function () {
     var g = new THREE.IcosahedronGeometry(1, 0);
     g.scale(1, 0.72, 1);
     return mergeGeos([{ geo: g, color: [1, 1, 1] }]);
   })();
   var leafTints = ['#6a9a62', '#58896b', '#8fae5e', '#d9a951', '#cf7f5c', '#7a9f6d', '#e6eff3'].map(function (c) { return new THREE.Color(c); });
-  var rockTints = ['#9a93a0', '#8c8596', '#a89fa6', '#7f7a86'].map(function (c) { return new THREE.Color(c); });
+  function tints(list) { return list.map(function (c) { return new THREE.Color(c); }); }
+  /* tints: the last one is only used on snow. r: how wide the trunk is for the car. */
+  var PLANTS = {
+    pine: { geo: treeGeo, tints: leafTints, r: 0.75 },
+    snowpine: { geo: snowPineGeo, tints: tints(['#5d8a72', '#4f7d68', '#6b957a', '#5d8a72']), r: 0.75 },
+    cherry: { geo: cherryGeo, tints: tints(['#ffb7d0', '#ff9fc0', '#ffd0e0', '#f8a8c8', '#ffe6ee']), r: 0.7 },
+    cactus: { geo: cactusGeo, tints: tints(['#5f8f5a', '#6f9c5e', '#548454', '#5f8f5a']), r: 0.6 },
+    shrub: { geo: shrubGeo, tints: tints(['#8a9a5c', '#76884f', '#a09a62', '#8a9a5c']), r: 0.5 },
+    palm: { geo: palmGeo, tints: tints(['#6fa85a', '#5f9850', '#84b562', '#6fa85a']), r: 0.6 }
+  };
+  LAND_IDS.forEach(function (id) { LANDS[id].rockTints = tints(LANDS[id].rocks); });
   var treeMat = new THREE.MeshLambertMaterial({ vertexColors: true });
   var terrainMat = new THREE.MeshLambertMaterial({ vertexColors: true });
 
@@ -816,7 +1017,62 @@
   var C_DRY = [0.82, 0.71, 0.42], C_MEAD = [0.58, 0.70, 0.42], C_DEEP = [0.36, 0.57, 0.45], C_ROCK = [0.63, 0.58, 0.64], C_PEAK = [0.80, 0.76, 0.88];
   var C_BLD = [0.67, 0.63, 0.67], C_RF = [0.60, 0.56, 0.58], C_SNOW = [0.80, 0.86, 0.95], C_SAND = [0.80, 0.72, 0.54], C_BED = [0.40, 0.50, 0.46];
   var tmpC = [0, 0, 0];
-  function terrainColor(x, z, h, slope, jit, out) {
+  function terrainColor(x, z, h, slope, jit, out) { land.color(x, z, h, slope, jit, out); }
+  /* Lay a color over the one in out, t from 0 to 1 */
+  function tint(out, c, t) { if (t > 0) for (var k = 0; k < 3; k++) out[k] = mix(out[k], c[k], t); }
+  function lay(out, c) { out[0] = c[0]; out[1] = c[1]; out[2] = c[2]; }
+  /* The 0.76 keeps pale sand and snow from washing out in full daylight */
+  function shade(out, jit) { jit *= 0.76; out[0] *= jit; out[1] *= jit; out[2] *= jit; }
+  /* Rock layers from the river up: [top of the layer, color] */
+  var STRATA = [[13, [0.36, 0.29, 0.33]], [17, [0.58, 0.40, 0.29]], [25, [0.66, 0.62, 0.44]], [36, [0.72, 0.33, 0.23]], [40, [0.84, 0.50, 0.33]], [45, [0.68, 0.30, 0.21]], [49, [0.82, 0.46, 0.30]], [54, [0.62, 0.25, 0.18]], [60, [0.93, 0.83, 0.64]], [64, [0.78, 0.60, 0.43]], [999, [0.88, 0.80, 0.64]]];
+  var C_RIM = [0.66, 0.66, 0.42], C_TONTO = [0.70, 0.62, 0.42], C_RSAND = [0.86, 0.70, 0.50], C_RUBBLE = [0.74, 0.44, 0.31];
+  function canyonColor(x, z, h, slope, jit, out) {
+    var tl = canyonTilt(z), y = h - tl * sstep(20, 60, h) + (vnoise(x * 0.025, z * 0.025) - 0.5) * 2.5, i = 0;
+    while (y > STRATA[i][0]) i++;
+    lay(out, STRATA[i][1]);
+    if (STRATA[i][0] - y < 0.8) tint(out, STRATA[i + 1] ? STRATA[i + 1][1] : out, 0.5 - (STRATA[i][0] - y) * 0.6);
+    var flat = 1 - sstep(0.18, 0.5, slope);
+    tint(out, y > 62 ? C_RIM : y > 26 ? C_RUBBLE : C_TONTO, flat * (y > 62 ? 0.75 : 0.5));
+    tint(out, C_RUBBLE, Math.max(rockMask(x, z), Math.min(1, boulderH(x, z) * 2.5)) * 0.7);
+    tint(out, C_RSAND, (1 - sstep(1.5, 4.5, h)) * 0.8);
+    tint(out, C_BED, h < WL - 0.3 ? 0.5 : 0);
+    shade(out, jit);
+  }
+  var C_FJ1 = [0.50, 0.70, 0.40], C_FJ2 = [0.66, 0.77, 0.46], C_FJW = [0.34, 0.51, 0.38], C_ASH = [0.47, 0.37, 0.37], C_PETAL = [0.95, 0.74, 0.80], C_FSNOW = [0.84, 0.88, 0.97];
+  function fujiColor(x, z, h, slope, jit, out) {
+    lay(out, C_FJ1);
+    tint(out, C_FJ2, sstep(0.4, 0.7, vnoise(x * 0.011 + 50, z * 0.011 + 50)));
+    tint(out, C_PETAL, sstep(0.5, 0.7, vnoise(x * 0.015 + 200, z * 0.015 - 200)) * (1 - sstep(18, 28, h)) * 0.4);
+    tint(out, C_FJW, sstep(16, 32, h) * 0.9);
+    tint(out, C_ASH, Math.max(sstep(40, 54, h), sstep(0.6, 1.0, slope) * 0.8));
+    tint(out, C_BLD, Math.max(rockMask(x, z), Math.min(1, boulderH(x, z) * 2.5)) * 0.7);
+    tint(out, C_FSNOW, snowMask(x, z));
+    tint(out, C_SAND, (1 - sstep(0.3, 1.8, h)) * 0.85);
+    tint(out, C_BED, h < WL - 0.3 ? 0.5 : 0);
+    shade(out, jit);
+  }
+  var C_DUNE = [0.95, 0.76, 0.48], C_DUNE2 = [0.90, 0.63, 0.38], C_LEE = [0.80, 0.52, 0.32], C_OASIS = [0.52, 0.64, 0.34], C_STONE = [0.74, 0.50, 0.35];
+  function dunesColor(x, z, h, slope, jit, out) {
+    lay(out, C_DUNE);
+    tint(out, C_DUNE2, sstep(0.35, 0.7, vnoise(x * 0.011 + 50, z * 0.011 + 50)) * 0.7);
+    tint(out, C_LEE, sstep(0.28, 0.6, slope) * 0.7);
+    tint(out, C_STONE, Math.max(rockMask(x, z), Math.min(1, boulderH(x, z) * 2.5)) * 0.85);
+    tint(out, C_OASIS, (1 - sstep(1.6, 4.4, h)) * 0.85);
+    tint(out, C_DUNE, (1 - sstep(0.4, 1.4, h)) * 0.9);
+    tint(out, C_BED, h < WL - 0.3 ? 0.5 : 0);
+    /* Wind ripples */
+    shade(out, mix(1, jit, 0.45) * (0.96 + 0.08 * vnoise(x * 0.5 + z * 0.18, z * 0.07)));
+  }
+  var C_ALPS = [0.80, 0.86, 0.97], C_CLIFF = [0.47, 0.48, 0.56], C_ALPG = [0.55, 0.67, 0.46], C_ICE = [0.72, 0.86, 0.95];
+  function alpsColor(x, z, h, slope, jit, out) {
+    lay(out, C_ALPG);
+    tint(out, C_ALPS, Math.max(snowMask(x, z) * 1.15 > 1 ? 1 : snowMask(x, z) * 1.15, sstep(26, 40, h)));
+    tint(out, C_CLIFF, Math.max(sstep(0.62, 0.95, slope), Math.max(rockMask(x, z), Math.min(1, boulderH(x, z) * 2.5)) * 0.75));
+    tint(out, C_ICE, (1 - sstep(0.3, 2.2, h)) * 0.8);
+    tint(out, C_BED, h < WL - 0.3 ? 0.4 : 0);
+    shade(out, mix(1, jit, 0.6));
+  }
+  function hillsColor(x, z, h, slope, jit, out) {
     var m = vnoise(x * 0.011 + 50, z * 0.011 + 50);
     var dry = sstep(0.42, 0.68, m);
     var deep = (1 - sstep(-28, 4, h)) * 0.7;
@@ -892,40 +1148,40 @@
     var rnd = rngFor(cx, cz);
     var dummy = new THREE.Object3D();
 
-    var trees = [];
+    var trees = {};
     for (var a = 0; a < 46; a++) {
-      var tx = x0 + rnd() * CH, tz = z0 + rnd() * CH, roll = rnd(), sc = 0.8 + rnd() * 0.9, ry = rnd() * 6.28, tint = Math.floor(rnd() * (leafTints.length - 1));
+      var tx = x0 + rnd() * CH, tz = z0 + rnd() * CH, roll = rnd(), sc = 0.8 + rnd() * 0.9, ry = rnd() * 6.28, shadeR = rnd();
       if (Math.sqrt(tx * tx + tz * tz) < 24) continue;
-      var f = vnoise(tx * 0.015 + 200, tz * 0.015 - 200);
-      if (roll > sstep(0.38, 0.66, f) * 0.62) continue;
-      var th = H(tx, tz);
-      if (th < WL + 1.5 || th > 38) continue;
+      var th = H(tx, tz), kind = land.plant(tx, tz, th, roll);
+      if (!kind || th < WL + 1.5 || th > land.treeMax) continue;
+      if (land.data && tourClear(tx, tz) < 0.6) continue;
       if (rockMask(tx, tz) > 0.15 || boulderH(tx, tz) > 0.05) continue;
       var sl = Math.abs(H(tx + 1.5, tz) - H(tx - 1.5, tz)) / 3 + Math.abs(H(tx, tz + 1.5) - H(tx, tz - 1.5)) / 3;
       if (sl > 0.5) continue;
-      trees.push({ x: tx, y: th, z: tz, s: sc, r: ry, c: snowMask(tx, tz) > 0.3 ? leafTints.length - 1 : tint });
+      var nt = PLANTS[kind].tints.length - 1;
+      (trees[kind] = trees[kind] || []).push({ x: tx, y: th, z: tz, s: sc, r: ry, c: snowMask(tx, tz) > 0.3 ? nt : Math.floor(shadeR * nt) });
     }
-    if (trees.length) {
-      var im = new THREE.InstancedMesh(treeGeo, treeMat, trees.length);
-      for (a = 0; a < trees.length; a++) {
-        var T = trees[a];
+    Object.keys(trees).forEach(function (kind) {
+      var P = PLANTS[kind], list = trees[kind], im = new THREE.InstancedMesh(P.geo, treeMat, list.length);
+      for (var a = 0; a < list.length; a++) {
+        var T = list[a];
         dummy.position.set(T.x, T.y - 0.15, T.z);
         dummy.rotation.set(0, T.r, 0);
         dummy.scale.set(T.s, T.s * (0.9 + (T.r % 0.3)), T.s);
         dummy.updateMatrix();
         im.setMatrixAt(a, dummy.matrix);
-        im.setColorAt(a, leafTints[T.c]);
-        obs.push({ x: T.x, z: T.z, r: 0.75 * T.s });
+        im.setColorAt(a, P.tints[T.c]);
+        obs.push({ x: T.x, z: T.z, r: P.r * T.s });
       }
       im.instanceMatrix.needsUpdate = true;
       if (im.instanceColor) im.instanceColor.needsUpdate = true;
       im.frustumCulled = false;
       group.add(im);
-    }
+    });
 
     var rocks = [];
     for (a = 0; a < 64; a++) {
-      var rx = x0 + rnd() * CH, rz = z0 + rnd() * CH, rr = rnd(), rs0 = rnd(), rry = rnd() * 6.28, rt = Math.floor(rnd() * rockTints.length);
+      var rx = x0 + rnd() * CH, rz = z0 + rnd() * CH, rr = rnd(), rs0 = rnd(), rry = rnd() * 6.28, rt = Math.floor(rnd() * land.rockTints.length);
       if (Math.sqrt(rx * rx + rz * rz) < 20) continue;
       var rs;
       if (a < 12) {
@@ -949,7 +1205,7 @@
         dummy.scale.set(Rk.s, Rk.s, Rk.s * 1.2);
         dummy.updateMatrix();
         rm.setMatrixAt(a, dummy.matrix);
-        rm.setColorAt(a, rockTints[Rk.c]);
+        rm.setColorAt(a, land.rockTints[Rk.c]);
       }
       rm.instanceMatrix.needsUpdate = true;
       if (rm.instanceColor) rm.instanceColor.needsUpdate = true;
@@ -987,6 +1243,46 @@
   var fogFar = R * CH * 0.93;
   scene.fog.far = fogFar;
   scene.fog.near = fogFar * 0.18;
+
+  /* Terrains with a `far` distance also draw a rough, cheap version of the land beyond the detailed chunks, */
+  /* so a mountain or the other rim is visible from a distance. The part under the detailed chunks is skipped. */
+  var FCH = 192, FSEG = 12, FCUT = R * CH - (small ? 40 : 24), farTiles = new Map();
+  var farMid = { value: new THREE.Vector3(0, 0, FCUT) };
+  var farMat = new THREE.MeshLambertMaterial({ vertexColors: true });
+  farMat.onBeforeCompile = function (sh) {
+    sh.uniforms.farMid = farMid;
+    sh.vertexShader = 'varying vec2 vFarP;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vFarP = position.xz;');
+    sh.fragmentShader = 'varying vec2 vFarP; uniform vec3 farMid;\n' + sh.fragmentShader.replace('void main() {', 'void main() {\n if (distance(vFarP, farMid.xy) < farMid.z) discard;');
+  };
+  function buildFar(cx, cz) {
+    var n = FSEG, st = FCH / n, x0 = cx * FCH, z0 = cz * FCH, pos = [], col = [], ix = [], i, j;
+    for (j = 0; j <= n; j++) for (i = 0; i <= n; i++) {
+      var x = x0 + i * st, z = z0 + j * st, h = baseH(x, z), gx = (baseH(x + 5, z) - h) / 5, gz = (baseH(x, z + 5) - h) / 5;
+      terrainColor(x, z, h, Math.sqrt(gx * gx + gz * gz), 1, tmpC);
+      pos.push(x, Math.max(h, FLOOR) - 0.8, z); col.push(tmpC[0], tmpC[1], tmpC[2]);
+      if (i < n && j < n) { var k = j * (n + 1) + i; ix.push(k, k + n + 1, k + 1, k + 1, k + n + 1, k + n + 2); }
+    }
+    var g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    g.setIndex(ix); g.computeVertexNormals(); g.computeBoundingSphere();
+    var m = new THREE.Mesh(g, farMat);
+    world.add(m);
+    return { cx: cx, cz: cz, m: m };
+  }
+  function dropFar(c, k) { world.remove(c.m); c.m.geometry.dispose(); farTiles.delete(k); }
+  function ensureFar(px, pz, budget) {
+    if (!land.far) return;
+    farMid.value.x = px; farMid.value.y = pz;
+    var ccx = Math.floor(px / FCH), ccz = Math.floor(pz / FCH), rr = Math.ceil(land.far / FCH);
+    for (var dz = -rr; dz <= rr; dz++) {
+      for (var dx = -rr; dx <= rr; dx++) {
+        var k = ckey(ccx + dx, ccz + dz);
+        if (budget > 0 && !farTiles.has(k)) { farTiles.set(k, buildFar(ccx + dx, ccz + dz)); budget--; }
+      }
+    }
+    farTiles.forEach(function (c, k) { if (Math.abs(c.cx - ccx) > rr + 1 || Math.abs(c.cz - ccz) > rr + 1) dropFar(c, k); });
+  }
 
   /* ------------------------------------------------------------------ */
   /* Clouds                                                             */
@@ -1185,10 +1481,12 @@
   var trackMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.4, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   var tracks = new THREE.InstancedMesh(trackGeo, trackMat, TRACKS);
   tracks.frustumCulled = false;
-  (function () {
+  function clearTracks() {
     var m = new THREE.Matrix4().makeScale(0, 0, 0), c = new THREE.Color(0, 0, 0);
     for (var i = 0; i < TRACKS; i++) { tracks.setMatrixAt(i, m); tracks.setColorAt(i, c); }
-  })();
+    tracks.instanceMatrix.needsUpdate = true; tracks.instanceColor.needsUpdate = true;
+  }
+  clearTracks();
   scene.add(tracks);
   var UP = new THREE.Vector3(0, 1, 0), qSlope = new THREE.Quaternion(), qYaw = new THREE.Quaternion(), nrm = new THREE.Vector3();
   var trDummy = new THREE.Object3D();
@@ -1259,8 +1557,8 @@
     }
     for (i = 0; i < leaves.length; i++) {
       lf = leaves[i];
-      if (!amt) { lf.m.visible = false; continue; }
-      var lx = ((((lf.ox + t * 0.5 - cx) % 60) + 60) % 60) - 30;
+      if ((!amt && !land.air.always) || i >= land.air.n) { lf.m.visible = false; continue; }
+      var lx = ((((lf.ox + t * 0.5 * land.air.wind - cx) % 60) + 60) % 60) - 30;
       var lz = ((((lf.oz - t * 0.3 - cz) % 60) + 60) % 60) - 30;
       var ly = ((((lf.y0 - t * lf.fall) % 13) + 13) % 13);
       var px = cx + lx + Math.sin(t * 0.9 + lf.ph) * 1.2, pz = cz + lz + Math.cos(t * 0.7 + lf.ph) * 1.2;
@@ -1283,7 +1581,7 @@
   function updateSnowfall(dt, t) {
     if (snowFrame++ % 10 === 0) {
       var cx = car.x, cz = car.z;
-      snowTgt = Math.max(snowMask(cx, cz), snowMask(cx + 24, cz), snowMask(cx - 24, cz), snowMask(cx, cz + 24), snowMask(cx, cz - 24) * 0.9);
+      snowTgt = Math.max(snowMask(cx, cz), snowMask(cx + 24, cz), snowMask(cx - 24, cz), snowMask(cx, cz + 24), snowMask(cx, cz - 24) * 0.9, land.flurry);
     }
     snowAmt += (snowTgt - snowAmt) * (1 - Math.exp(-1.2 * dt));
     var on = snowAmt > 0.04, shown = Math.floor(flakes.length * Math.min(1, snowAmt * 2.2));
@@ -1562,7 +1860,7 @@
   }
   function wMeadow(x, z) {
     var h = H(x, z);
-    if (h < WL + 3 || h > 30 || rockMask(x, z) > 0.1 || boulderH(x, z) > 0.05) return false;
+    if (h < WL + 3 || h > land.grazeMax || rockMask(x, z) > 0.1 || boulderH(x, z) > 0.05) return false;
     return Math.abs(H(x + 3, z) - h) < 1.1 && Math.abs(H(x, z + 3) - h) < 1.1;
   }
   function herdSpec(cx, cz) {
@@ -2062,7 +2360,7 @@
     var key = a.herd.key + ':' + a.idx;
     wildName(a, nm);
     if (nm) wild.names[key] = nm; else delete wild.names[key];
-    try { var own = JSON.parse(localStorage.getItem('bd-aname') || '{}') || {}; if (nm) own[key] = nm; else delete own[key]; localStorage.setItem('bd-aname', JSON.stringify(own)); } catch (err) {}
+    try { var own = JSON.parse(localStorage.getItem(wildNameKey()) || '{}') || {}; if (nm) own[key] = nm; else delete own[key]; localStorage.setItem(wildNameKey(), JSON.stringify(own)); } catch (err) {}
     mpSend({ t: 'an', k: a.herd.key, i: a.idx, n: nm });
     if (nm) { toast(nm + ' it is!'); wildSfx({ sparkle: true }); track('name-animal'); }
   }
@@ -2083,7 +2381,13 @@
       try { conn.send({ t: 'an', k: k.slice(0, q), i: +k.slice(q + 1), n: wild.names[k] }); } catch (err) {}
     });
   }
-  try { var ownNames = JSON.parse(localStorage.getItem('bd-aname') || '{}') || {}; Object.keys(ownNames).forEach(function (k) { if (typeof ownNames[k] === 'string') wild.names[k] = cleanName(ownNames[k]); }); } catch (err) {}
+  /* Herds differ per terrain, so animal names are kept per terrain too */
+  function wildNameKey() { return 'bd-aname' + (land.id === 'hills' ? '' : '-' + land.id); }
+  function wildOwnNames() {
+    wild.names = {};
+    try { var ownNames = JSON.parse(localStorage.getItem(wildNameKey()) || '{}') || {}; Object.keys(ownNames).forEach(function (k) { if (typeof ownNames[k] === 'string') wild.names[k] = cleanName(ownNames[k]); }); } catch (err) {}
+  }
+  wildOwnNames();
 
   /* Panels, polaroid and the carrot counter */
   (function () {
@@ -2146,6 +2450,7 @@
     else if (e.code === 'KeyC') { camPress(); }
     else if (e.code === 'KeyF') { toggleDrive(); }
     else if (e.code === 'KeyG' && started) { setAuto(!auto.on); }
+    else if (e.code === 'KeyL' && started) { landPanel(); }
     else if (e.code === 'KeyZ') { toggleFullscreen(); }
     else if (e.code === 'KeyH') { app.classList.toggle('nohud'); }
     else if (e.code === 'KeyK') { setCozy(!cozy.on); }
@@ -2174,11 +2479,11 @@
     mb.addEventListener('click', function () { setMenu(!menu.classList.contains('open')); mb.blur(); });
     back.addEventListener('click', function () { setMenu(false); });
     var labels = { view: 'Camera', tod: 'Time', drive: 'Drive', greetBtn: 'Say hi', photoBtn: 'Photo', bookBtn: 'Animal book', nameBtn: 'Name' };
-    ['view', 'tod', 'drive', 'cozyBtn', 'greetBtn', 'photoBtn', 'bookBtn', 'nameBtn', 'mpBtn', 'homeBtn', 'mixBtn', 'sound', 'ctlBtn', 'fsBtn'].forEach(function (id) {
+    ['view', 'tod', 'drive', 'cozyBtn', 'greetBtn', 'photoBtn', 'bookBtn', 'nameBtn', 'landBtn', 'mpBtn', 'homeBtn', 'mixBtn', 'sound', 'ctlBtn', 'fsBtn'].forEach(function (id) {
       var el = $(id);
       if (labels[id]) el.setAttribute('data-lbl', labels[id]);
       list.appendChild(el);
-      if (id === 'mpBtn' || id === 'homeBtn' || id === 'mixBtn' || id === 'ctlBtn') el.addEventListener('click', function () { setMenu(false); });
+      if (id === 'landBtn' || id === 'mpBtn' || id === 'homeBtn' || id === 'mixBtn' || id === 'ctlBtn') el.addEventListener('click', function () { setMenu(false); });
     });
     $('gauges').appendChild($('gear'));
   }
@@ -3072,6 +3377,7 @@
 
   function readInput(now) {
     if (!started) {
+      if (land.id !== 'hills') return autoInput(now);
       var sp = Math.sqrt(car.vx * car.vx + car.vz * car.vz);
       return { thr: sp < 9 ? 0.6 : 0, steer: Math.sin(now * 0.00022) * 0.3 + Math.sin(now * 0.0007) * 0.15, hb: 0 };
     }
@@ -3157,6 +3463,17 @@
   }
   function wrapPi(a) { while (a > Math.PI) a -= 6.2832; while (a < -Math.PI) a += 6.2832; return a; }
 
+  /* In a real place, auto drive follows its tour: rim to river and back, or lakeside to summit and back */
+  function autoTour(dt) {
+    var T = land.data && land.data.tour, bd = 8100, bi = -1;
+    auto.off = Math.max(0, (auto.off || 0) - dt);
+    if (!T || auto.off > 0) return null;
+    for (var i = 0; i < T.length; i++) { var dx = T[i][0] - car.x, dz = T[i][1] - car.z, d = dx * dx + dz * dz; if (d < bd) { bd = d; bi = i; } }
+    if (bi < 0) return null;
+    if (bi >= T.length - 2) auto.way = -1; else if (bi <= 1) auto.way = 1;
+    var to = T[Math.max(0, Math.min(T.length - 1, bi + 2 * (auto.way || 1)))];
+    return Math.atan2(to[0] - car.x, to[1] - car.z);
+  }
   function autoPlan(dt) {
     var vF = car.vFs || 0;
     var L = Math.min(46, 16 + Math.abs(vF) * 3.2);
@@ -3165,6 +3482,7 @@
     var kMax = Math.tan(maxD * 0.92) / (2 * WZ);
     auto.kMax = kMax;
     auto.wT -= dt;
+    var tour = autoTour(dt), pull = tour === null ? 1.2 : 4;
     /* In a pond: ignore the water rule and aim for the nearest shore */
     auto.inWater = H(car.x, car.z) < WL + 0.7;
     if (auto.inWater) {
@@ -3178,14 +3496,15 @@
         }
         auto.psi = bestA; auto.wT = 2;
       }
-    } else if (auto.wT <= 0) { auto.psi = car.th + (Math.random() - 0.5) * 1.8; auto.wT = 5 + Math.random() * 8; }
+    } else if (tour !== null) auto.psi = tour;
+    else if (auto.wT <= 0) { auto.psi = car.th + (Math.random() - 0.5) * 1.8; auto.wT = 5 + Math.random() * 8; }
     var best = null, bestScore = -1e9, bk = 0;
     for (var i = 0; i < AUTO_ARCS; i++) {
       var k = (i / (AUTO_ARCS - 1) * 2 - 1) * kMax;
       var r = autoArc(k, 1, L);
       var bearing = Math.atan2(r.x - car.x, r.z - car.z);
       var d = Math.abs(wrapPi(bearing - auto.psi)) / Math.PI;
-      var score = 3 * (r.free / L) - 1.2 * d - 0.8 * r.soft - 0.5 * Math.abs(k) / kMax - 0.5 * Math.abs(k - auto.kappa) / kMax;
+      var score = 3 * (r.free / L) - pull * d - 0.8 * r.soft - 0.5 * Math.abs(k) / kMax - 0.5 * Math.abs(k - auto.kappa) / kMax;
       if (score > bestScore) { bestScore = score; best = r; bk = k; }
     }
     auto.kappa = bk;
@@ -3227,7 +3546,7 @@
     auto.recK = bk; auto.recDn = bd;
     auto.rec = Math.max(1, Math.min(3.5, bestFree / 2.2));
     auto.psi = car.th + (Math.random() < 0.5 ? 1 : -1) * (1 + Math.random() * 0.8);
-    auto.wT = 8;
+    auto.wT = 8; auto.off = 3;
   }
 
   function autoInput(now) {
@@ -3588,7 +3907,7 @@
       var cl = clouds[i];
       var wx = ((((cl.ox + t * 3.5 - cxp) % 640) + 640 + 320) % 640) - 320;
       var wz = ((((cl.oz + t * 1.2 - czp) % 640) + 640 + 320) % 640) - 320;
-      cl.m.position.set(cxp + wx, cl.y, czp + wz);
+      cl.m.position.set(cxp + wx, cl.y + land.clouds, czp + wz);
     }
   }
 
@@ -3624,7 +3943,7 @@
     elSpeed.textContent = Math.round(car.speed * 3.6);
     elDist.textContent = car.dist.toFixed(1);
     elTod.textContent = todLabel(gameT);
-    elSurf.textContent = car.air ? 'Airborne' : SURF_NAMES[S.kind];
+    elSurf.textContent = car.air ? 'Airborne' : S.kind === 'dirt' ? land.dirt : SURF_NAMES[S.kind];
   }
   var introTimer = 0;
   function hideIntro() {
@@ -3678,14 +3997,19 @@
   /* Quiet while we are looking after the public room for the player: they should never see connection trouble there */
   function mpToast(msg) { if (!mp.auto && !mp.quick) toast(msg); }
   /* Public rooms: "public", then "public-2", "public-3"... when the earlier ones are full. Same permanent ids forever. */
-  function mpPublicCode(slot) { return slot <= 1 ? MP_PUBLIC_CODE : MP_PUBLIC_CODE + '-' + slot; }
-  function isPublic(code) { return code === MP_PUBLIC_CODE || /^public-\d+$/.test(code || ''); }
+  /* Everyone in a room must share the same land, so the room code says which one it is: "public-fuji", "public-fuji-2", "fuji-maple-fox-42". */
+  /* No terrain in the code means the rolling hills, as it always did. */
+  var LAND_CODE = new RegExp('^(?:' + MP_PUBLIC_CODE + '-)?(' + LAND_IDS.slice(1).join('|') + ')(?:-|$)');
+  function landOfCode(code) { var m = LAND_CODE.exec(code || ''); return m ? m[1] : 'hills'; }
+  function mpPublicCode(slot) { return MP_PUBLIC_CODE + (land.id === 'hills' ? '' : '-' + land.id) + (slot <= 1 ? '' : '-' + slot); }
+  var PUBLIC_RE = new RegExp('^' + MP_PUBLIC_CODE + '(?:-(?:' + LAND_IDS.slice(1).join('|') + '))?(?:-(\\d+))?$');
+  function isPublic(code) { return PUBLIC_RE.test(code || ''); }
   function mpCap() { return isPublic(mp.code) ? MP_PUBLIC_MAX : MP_MAX; }
   var MP_COLORS = ['#bf453c', '#d98a3d', '#6b9a5e', '#4f86a8', '#8a6bb8', '#c46a8f'];
   var MP_AUTO = MP_COLORS.concat(['#d4b23a', '#3aa6a0', '#e07a5f', '#7f9a3a', '#2f5fa8', '#a8642c']);
   var MP_WA = ['maple', 'amber', 'cedar', 'misty', 'quiet', 'cozy', 'velvet', 'golden', 'hazel', 'copper', 'mossy', 'silver'];
   var MP_WB = ['fox', 'owl', 'pine', 'brook', 'lantern', 'ember', 'hill', 'fern', 'wren', 'cabin', 'trail', 'stone'];
-  var mp = { peer: null, status: 'solo', host: false, code: '', myId: '', hostId: '', conns: {}, dialing: {}, players: {}, name: '', color: MP_COLORS[0], sendAcc: 0, tmAcc: 0, uiAcc: 0, placed: false, err: '', helloTimer: 0 };
+  var mp = { peer: null, status: 'solo', host: false, code: '', myId: '', hostId: '', conns: {}, dialing: {}, players: {}, name: '', color: MP_COLORS[0], sendAcc: 0, tmAcc: 0, uiAcc: 0, placed: false, err: '', helloTimer: 0, ep: 0 };
   try {
     mp.name = localStorage.getItem('bd-name') || '';
     var savedColor = localStorage.getItem('bd-color');
@@ -3816,12 +4140,17 @@
     }
   }
   function mpHello() { mpSend({ t: 'hi', name: mp.name, color: mp.color, man: mp.colorManual ? 1 : 0 }); }
+  var landBusy = '', landHold = false;   // terrain on its way in; game paused until the first one is there
   function mpPlaceNear(p) {
     var tg = p.tgt, s = Math.sin(tg.th), c = Math.cos(tg.th);
     car.x = tg.x - s * 8 + c * 4; car.z = tg.z - c * 8 - s * 4;
-    ensureChunks(car.x, car.z, 999);
+    carPut(tg.th);
+  }
+  /* Stand the car still on the ground where it is now */
+  function carPut(th) {
+    ensureChunks(car.x, car.z, 999); ensureFar(car.x, car.z, 999);
     car.y = H(car.x, car.z); car.prevGh = car.y;
-    car.th = tg.th; car.vx = 0; car.vz = 0; car.vy = 0; car.air = false; car.speed = 0;
+    car.th = th; car.vx = 0; car.vz = 0; car.vy = 0; car.air = false; car.speed = 0;
     car.pitch = 0; car.roll = 0; car.pitchV = 0; car.rollV = 0; car.str = 0; car.yawRate = 0; car.bob = 0; car.bobV = 0;
     cam.h = car.th; cam.y = car.y + 4;
   }
@@ -4022,18 +4351,18 @@
     });
   }
   function mpResetPeer() {
-    var p = mp.peer;
+    var p = mp.peer; mp.ep++;
     mp.peer = null; mp.myId = ''; mp.hostId = ''; mp.placed = false;
     Object.keys(mp.players).forEach(function (id) { dropVisuals(mp.players[id]); });
     mp.players = {}; mp.conns = {}; mp.dialing = {};
     if (p) { try { p.destroy(); } catch (err) {} }
   }
   function mpQuick() {
-    if (!mpOk || mp.status !== 'solo') return;
+    if (!mpOk || landBusy || mp.status !== 'solo') return;
     mpJoin(mpPublicCode(1), 1);
   }
   function mpLeave() {
-    var p = mp.peer;
+    var p = mp.peer; mp.ep++;
     clearTimeout(mp.claimTimer); clearTimeout(mp.claimNext); mp.claimActive = false; mp.claiming = -1; mp.auto = false;
     mp.quick = 0; mp.joinTries = 0; mp.quickTries = 0;
     mp.peer = null; mp.status = 'solo'; mp.host = false; mp.code = ''; mp.myId = ''; mp.hostId = ''; mp.placed = false;
@@ -4045,16 +4374,17 @@
   }
   function mpCreate(fixed, slot) {
     if (!mpOk || (!fixed && mp.status !== 'solo')) return;
+    if (landBusy) { setTimeout(function () { mpCreate(fixed, slot); }, 300); return; }
     mp.status = 'connecting'; mp.err = ''; mpRender();
-    var tries = 0;
+    var tries = 0, ep = ++mp.ep;   // ep: a slow answer meant for a room we already gave up on is ignored
     (function attempt() {
-      var code = fixed || (MP_WA[Math.floor(Math.random() * MP_WA.length)] + '-' + MP_WB[Math.floor(Math.random() * MP_WB.length)] + '-' + (10 + Math.floor(Math.random() * 90)));
+      var code = fixed || ((land.id === 'hills' ? '' : land.id + '-') + MP_WA[Math.floor(Math.random() * MP_WA.length)] + '-' + MP_WB[Math.floor(Math.random() * MP_WB.length)] + '-' + (10 + Math.floor(Math.random() * 90)));
       var p;
       try { p = new Peer(MP_PREFIX + code); } catch (err) { mpToast('Could not start multiplayer.'); mpLeave(); return; }
       var opened = false;
       p.on('open', function (id) {
         opened = true;
-        if (mp.status !== 'connecting') { try { p.destroy(); } catch (err) {} return; }
+        if (mp.status !== 'connecting' || ep !== mp.ep) { try { p.destroy(); } catch (err) {} return; }
         mp.peer = p; mp.myId = id; mp.hostId = id; mp.host = true; mp.code = code; mp.status = 'room'; mp.quick = 0; mp.quickTries = 0; mp.roomAt = performance.now();
         track(fixed ? 'public-room-hosted' : 'room-created');
         if (isPublic(fixed)) notify('opened', mp.name, 1);
@@ -4064,6 +4394,7 @@
       });
       p.on('error', function (err) {
         if (opened) return;
+        if (ep !== mp.ep) { try { p.destroy(); } catch (e) {} return; }
         if (err && err.type === 'unavailable-id' && fixed) { try { p.destroy(); } catch (e) {} mpJoin(fixed, slot); return; }
         if (err && err.type === 'unavailable-id' && tries++ < 6) { try { p.destroy(); } catch (e) {} attempt(); return; }
         try { p.destroy(); } catch (e) {}
@@ -4075,9 +4406,11 @@
     if (!mpOk || (mp.status !== 'solo' && !quickSlot)) return;
     var code = String(raw || '').toLowerCase().trim().replace(/^.*room=/, '').replace(MP_PREFIX, '');
     if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(code) || code.length < 3 || code.length > 40) { toast('That room code does not look right.'); return; }
+    var want = landOfCode(code);
+    if (want !== land.id || landBusy) { goLand(want, function (ok) { if (ok) mpJoin(code, quickSlot); else mpLeave(); }); return; }
     mp.quick = quickSlot || 0; mp.lastQuick = mp.quick; mp.joinTries = 0; mp.joinTracked = false;
     mp.status = 'connecting'; mp.err = ''; mpRender();
-    var p;
+    var p, ep = ++mp.ep;
     try { p = new Peer(); } catch (err) { mpToast('Could not start multiplayer.'); mpLeave(); return; }
     /* The public room: if the host's id is still registered at the broker but nobody answers (the host just closed), keep quietly retrying and take the room over once the stale id expires */
     var timer = setTimeout(function () {
@@ -4091,13 +4424,13 @@
       toast('Could not reach that room. Ask your friend to check it is still open.'); mpLeave();
     }, mp.quick ? 8000 : 15000);
     p.on('open', function (id) {
-      if (mp.status !== 'connecting') { try { p.destroy(); } catch (err) {} return; }
+      if (mp.status !== 'connecting' || ep !== mp.ep) { try { p.destroy(); } catch (err) {} return; }
       mp.peer = p; mp.myId = id; mp.host = false; mp.code = code; mp.hostId = MP_PREFIX + code;
       mpSetupPeer(p);
       mpDial(mp.hostId);
     });
     p.on('connection', function () {});
-    p.on('error', function () { if (mp.status === 'connecting' && !mp.peer) { track('connect-failed'); mpToast('Could not reach the connection service. Check your internet.'); mpLeave(); } });
+    p.on('error', function () { if (mp.status === 'connecting' && !mp.peer && ep === mp.ep) { track('connect-failed'); mpToast('Could not reach the connection service. Check your internet.'); mpLeave(); } });
     var stop = setInterval(function () { if (mp.status !== 'connecting') { clearTimeout(timer); clearInterval(stop); } }, 500);
   }
 
@@ -4259,7 +4592,7 @@
       }
       slot.appendChild(cr);
     } else {
-      slot.appendChild(mel('div', 'ep-status', (isPublic(mp.code) ? 'Public room' + (mp.code === MP_PUBLIC_CODE ? '' : ' ' + mp.code.slice(7)) : 'Room ' + mp.code) + (mp.host && !isPublic(mp.code) ? ' (you opened it)' : '')));
+      slot.appendChild(mel('div', 'ep-status', (isPublic(mp.code) ? 'Public room' + (PUBLIC_RE.exec(mp.code)[1] ? ' ' + PUBLIC_RE.exec(mp.code)[1] : '') : 'Room ' + mp.code) + (mp.host && !isPublic(mp.code) ? ' (you opened it)' : '') + ', ' + land.name));
       var ir = mel('div', 'mp-row');
       var link = mel('input', 'mp-input'); link.type = 'text'; link.readOnly = true; link.value = mpInviteLink(); link.setAttribute('aria-label', 'Invite link');
       link.addEventListener('focus', function () { link.select(); });
@@ -4322,22 +4655,142 @@
     mpRender();
     var m = /[?&]room=([A-Za-z0-9-]{3,40})/.exec(location.search);
     if (!mpOk) track('multiplayer-unavailable', true);
-    if (m && mpOk) { track('room-join-link'); mpJoin(m[1]); }
+    if (m && mpOk) { track('room-join-link'); mpJoin(m[1]); return; }
+    var saved = '';
+    try { saved = localStorage.getItem('bd-land') || ''; } catch (err) {}
+    if (LANDS.hasOwnProperty(saved) && saved !== 'hills') goLand(saved);
   }
 
-  ensureChunks(car.x, car.z, 999);
+  /* ------------------------------------------------------------------ */
+  /* Changing terrain: fetch its height file if it has one, fade out,    */
+  /* clear everything that belonged to the old land, build the new one.  */
+  /* ------------------------------------------------------------------ */
+  var fadeEl = $('fade'), landTok = 0;
+  /* cb(true) when the terrain is ready to use */
+  function loadLand(id, cb) {
+    var L = LANDS[id], over = false, ctl = window.AbortController ? new AbortController() : null;
+    if (!L.file || L.data) { cb(true); return; }
+    function end(ok) { if (over) return; over = true; clearTimeout(timer); cb(ok); }
+    var timer = setTimeout(function () { end(false); if (ctl) ctl.abort(); }, 20000);
+    fetch('terrain/' + L.file + '?v=' + L.v, ctl ? { signal: ctl.signal } : {}).then(function (r) {
+      if (!r.ok) throw new Error('status ' + r.status);
+      return r.arrayBuffer();
+    }).then(function (buf) {
+      L.data = readHeights(buf);
+      end(true);
+    }).catch(function () { end(false); });
+  }
+  /* See tools/blobdrive-terrain/make.mjs for the file layout */
+  function readHeights(buf) {
+    var a = new Int16Array(buf), n = a[2], nt = a[6], i, j, k;
+    if (a[0] !== 0x4442 || a[1] !== 1 || a.length !== 7 + nt * 2 + n * n) throw new Error('bad height file');
+    var d = { n: n, step: a[3] / 100, x0: a[4], z0: a[5], tour: [], h: a.subarray(7 + nt * 2), clear: new Float32Array(n * n).fill(1) };
+    d.half = (n - 1) / 2 * d.step; d.cx = d.x0 + d.half; d.cz = d.z0 + d.half;
+    for (k = 0; k < nt; k++) d.tour.push([a[7 + k * 2], a[8 + k * 2]]);
+    for (k = 0; k + 1 < nt; k++) {
+      for (var q = 0; q < 4; q++) {
+        var tx = mix(d.tour[k][0], d.tour[k + 1][0], q / 4), tz = mix(d.tour[k][1], d.tour[k + 1][1], q / 4), gi = Math.round((tx - d.x0) / d.step), gj = Math.round((tz - d.z0) / d.step);
+        for (j = Math.max(0, gj - 6); j <= Math.min(n - 1, gj + 6); j++) for (i = Math.max(0, gi - 6); i <= Math.min(n - 1, gi + 6); i++) {
+          var ex = d.x0 + i * d.step - tx, ez = d.z0 + j * d.step - tz, c = sstep(9, 22, Math.sqrt(ex * ex + ez * ez));
+          if (c < d.clear[j * n + i]) d.clear[j * n + i] = c;
+        }
+      }
+    }
+    return d;
+  }
+  function applyLand(id) {
+    land = LANDS[id]; WL = land.wl; FLOOR = WL - 1.4;
+    chunks.forEach(function (c, k) { disposeChunk(c); chunks.delete(k); });
+    farTiles.forEach(dropFar);
+    wild.herds.forEach(removeHerd); wild.herds.clear(); wild.spec.clear(); wildOwnNames();
+    wild.tl.forEach(function (tr) { scene.remove(tr.g); }); wild.tl.length = 0;
+    clearTracks();
+    dust.forEach(function (d) { d.life = 0; d.s.visible = false; });
+    snowAmt = snowTgt = 0; snowFrame = 0;
+    water.position.y = WL; waterTeal.set(land.water); TINT_DIRT.set(land.dust); TRK_DIRT.set(land.track);
+    scene.fog.far = land.far || fogFar; scene.fog.near = land.far ? 50 : fogFar * 0.18;
+    leaves.forEach(function (lf, i) { lf.m.material.color.set(land.air.cols[i % land.air.cols.length]); lf.m.scale.setScalar(land.air.size); });
+    var T = land.data && land.data.tour;
+    car.x = 0; car.z = 0;
+    carPut(T ? Math.atan2(T[2][0], T[2][1]) : 0);
+    auto.last = 0; auto.planAcc = 1; auto.kappa = 0; auto.steer = 0; auto.rec = 0; auto.stuck = 0; auto.wT = 0; auto.off = 0; auto.way = 1; auto.psi = car.th; auto.posT = 0; auto.px = 0; auto.pz = 0;
+    landCards();
+    mpRender();
+  }
+  /* Go to a terrain. done(ok) runs once it is on screen; without it, a started game joins that terrain's public room. */
+  function goLand(id, done) {
+    var tok = ++landTok, first = !chunks.size;
+    landBusy = id;
+    if (first) landHold = true;
+    if (LANDS[id].file && !LANDS[id].data) { if (first) fadeEl.classList.add('on'); fadeEl.textContent = 'Loading ' + LANDS[id].name + '...'; if (!first) toast('Loading ' + LANDS[id].name + '...'); }
+    landCards();
+    loadLand(id, function (ok) {
+      if (tok !== landTok) return;
+      if (!ok) { track('land-load-failed'); toast(LANDS[id].name + ' could not load, so here are the rolling hills. You can try it again from the terrain menu.'); }
+      var to = ok ? id : 'hills';
+      fadeEl.textContent = ''; fadeEl.classList.add('on');
+      setTimeout(function () {
+        if (tok !== landTok) return;
+        if (mp.status !== 'solo') mpLeave();
+        landBusy = ''; landHold = false;
+        applyLand(to);
+        requestAnimationFrame(function () { requestAnimationFrame(function () { if (tok === landTok) fadeEl.classList.remove('on'); }); });
+        if (done) done(ok);
+        else if (started && mpOk) { mp.auto = true; mpQuick(); }
+      }, first ? 0 : 420);
+    });
+  }
+  function pickLand(id) {
+    try { localStorage.setItem('bd-land', id); } catch (err) {}
+    if (id === (landBusy || land.id)) return;
+    track('land-' + id);
+    goLand(id);
+  }
+
+  /* Picture cards, on the welcome screen and in the in-game terrain panel */
+  function landCards() {
+    var now = landBusy || land.id, all = document.querySelectorAll('.land-card');
+    for (var i = 0; i < all.length; i++) all[i].setAttribute('aria-pressed', all[i].getAttribute('data-land') === now ? 'true' : 'false');
+    $('landBtn').title = 'Terrain: ' + LANDS[now].name + ' (L)';
+  }
+  function landPanel(on) {
+    var m = $('landModal');
+    if (on === undefined) on = m.hidden;
+    if (on === !m.hidden) return;
+    m.hidden = !on; $('landBtn').setAttribute('aria-expanded', on ? 'true' : 'false');
+    if (on) { track('land-open'); m.querySelector('[aria-pressed="true"]').focus(); } else $('landBtn').blur();
+  }
+  document.querySelectorAll('.land-slot').forEach(function (slot) {
+    LAND_IDS.forEach(function (id) {
+      var b = mel('button', 'land-card'), im = mel('img');
+      b.type = 'button'; b.setAttribute('data-land', id);
+      im.src = 'terrain/' + id + '.jpg'; im.alt = ''; im.width = 240; im.height = 150;
+      b.appendChild(im); b.appendChild(mel('span', '', LANDS[id].name));
+      b.addEventListener('click', function () { landPanel(false); pickLand(id); });
+      slot.appendChild(b);
+    });
+    /* Enter, space and the arrows belong to the cards here, not to the car */
+    slot.addEventListener('keydown', function (e) { if (e.key !== 'Escape') e.stopPropagation(); });
+    slot.addEventListener('keyup', function (e) { if (e.code === 'Space') e.stopPropagation(); });
+  });
+  $('landBtn').addEventListener('click', function () { landPanel(); });
+  $('landClose').addEventListener('click', function () { landPanel(false); });
+  $('landModal').addEventListener('click', function (e) { if (e.target === this) landPanel(false); });
+  window.addEventListener('keydown', function (e) { if (e.code === 'Escape') landPanel(false); });
+  landCards();
+
   var last = performance.now(), frame = 0, audioDt = 0;
   function tick(now) {
     requestAnimationFrame(tick);
     var dt = Math.min(0.05, (now - last) / 1000);
     last = now;
-    if (dt <= 0) return;
+    if (dt <= 0 || landHold) return;
     frame++;
     audioDt += dt;
     gameT = (gameT + dt / CYCLE) % 1;
     var inp = readInput(now);
     var vF = stepCar(dt, inp);
-    ensureChunks(car.x, car.z, 1);
+    ensureChunks(car.x, car.z, 1); ensureFar(car.x, car.z, 1);
     updateCar(dt, inp, vF);
     mpUpdate(dt, now * 0.001);
     updateCamera(dt, now);
@@ -4353,6 +4806,7 @@
   }
   updateHud();
   mpInit();
+  if (!landHold) ensureChunks(car.x, car.z, 999);
   requestAnimationFrame(tick);
 })();
 </script>
