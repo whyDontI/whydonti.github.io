@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1a1530">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BlobOrbit">
+<script data-goatcounter="https://nikhil-bhandarkar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<title>BlobOrbit: Live ISS Tracker for Kids and Space Fans</title>
+<meta name="description" content="See where the ISS is right now on a calm 3D Earth. A free live ISS tracker for kids and students, and a cozy screen to leave on while you study.">
+<meta name="author" content="Nikhil Bhandarkar">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://www.nikhilbuilds.xyz/products/bloborbit/">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nikhil Bhandarkar">
+<meta property="og:title" content="BlobOrbit: Live ISS Tracker for Kids and Space Fans">
+<meta property="og:description" content="See where the ISS is right now on a calm 3D Earth. A free live ISS tracker for kids and students, and a cozy screen to leave on while you study.">
+<meta property="og:url" content="https://www.nikhilbuilds.xyz/products/bloborbit/">
+<meta property="og:image" content="https://www.nikhilbuilds.xyz/products/bloborbit/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The space station gliding over a low-poly Earth in BlobOrbit">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="BlobOrbit: Live ISS Tracker for Kids and Space Fans">
+<meta name="twitter:description" content="See where the ISS is right now on a calm 3D Earth. A free live ISS tracker for kids and students, and a cozy screen to leave on while you study.">
+<meta name="twitter:image" content="https://www.nikhilbuilds.xyz/products/bloborbit/og.jpg">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "BlobOrbit", "url": "https://www.nikhilbuilds.xyz/products/bloborbit/", "description": "See where the ISS is right now on a calm 3D Earth. A free live ISS tracker for kids and students, and a cozy screen to leave on while you study.", "image": "https://www.nikhilbuilds.xyz/products/bloborbit/og.jpg", "applicationCategory": "EducationalApplication", "operatingSystem": "Any (web browser)", "inLanguage": "en", "isAccessibleForFree": true, "featureList": ["Live positions of the ISS, Hubble and Tiangong", "Flyover times for a chosen city", "Crew, photos and upcoming launches", "Ambient mode with full screen and hidden controls"], "audience": {"@type": "EducationalAudience", "educationalRole": "student"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Nikhil Bhandarkar", "url": "https://www.nikhilbuilds.xyz/"}}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet"></noscript>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<noscript><h1>BlobOrbit</h1><p>BlobOrbit shows the space station, Hubble and Tiangong moving over a low-poly Earth in real time. It needs JavaScript to run, so please turn it on and reload. The <a href="/products/bloborbit/learn/">space guide</a> works without it.</p></noscript>
+
+<main id="app">
+  <div id="scene" role="img" aria-label="A low-poly Earth with satellites moving around it"></div>
+
+  <section class="card" id="infoCard" aria-label="Orbit details" hidden inert>
+    <h2 id="iName">ISS</h2>
+    <dl>
+      <dt>Speed</dt><dd id="iSpeed"></dd>
+      <dt>Height</dt><dd id="iHeight"></dd>
+      <dt>Position</dt><dd id="iPlace"></dd>
+      <dt>One lap</dt><dd id="iLap"></dd>
+      <dt>Tilt</dt><dd id="iTilt"></dd>
+      <dt>Orbit data</dt><dd id="iData"></dd>
+      <dt>Source</dt><dd id="iFrom"></dd>
+    </dl>
+    <p>Models are drawn far larger than life.</p>
+  </section>
+
+  <section class="card" id="storyCard" aria-label="Story" hidden inert>
+    <div class="story-head"><h2 id="storyName">ISS</h2><button class="icon-btn" type="button" id="storyX" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6.500 6.500l11 11M17.500 6.500l-11 11"/></svg></button></div>
+    <div class="tabs" role="tablist" aria-label="Story">
+      <button type="button" role="tab" id="tab-about" aria-controls="storyBody">About</button>
+      <button type="button" role="tab" id="tab-crew" aria-controls="storyBody">On board</button>
+      <button type="button" role="tab" id="tab-photos" aria-controls="storyBody">Photos</button>
+      <button type="button" role="tab" id="tab-next" aria-controls="storyBody">What's next</button>
+    </div>
+    <div id="storyBody" role="tabpanel" tabindex="0"></div>
+  </section>
+
+  <button class="jeep-btn" type="button" id="jeepBtn" aria-label="Little red jeep" aria-expanded="false" aria-controls="jeepPanel" hidden inert></button>
+  <div class="name-tag" id="nameTag" inert><b id="nameText"></b><button class="pill small" type="button" id="nameFollow">Follow</button><button class="pill small" type="button" id="nameStory">Story</button></div>
+  <button class="pill ambient-btn" type="button" id="ambientBtn" aria-pressed="false" title="Full screen, no buttons, screen stays awake" inert>Ambient mode</button>
+  <div class="say" id="say" role="status"></div>
+
+  <div class="bar" id="bar" inert>
+    <div class="panel-spot">
+      <section class="card pop" id="datePanel" aria-label="Pick a date" hidden>
+        <h2>Pick a moment</h2>
+        <form id="dateForm" novalidate>
+          <input type="datetime-local" id="dateIn" min="0001-01-01T00:00" max="9999-12-31T23:59" aria-label="Date and time, in your time zone">
+          <p id="dateErr" class="err" role="alert" hidden>That date is not complete. Fill in the day, month, year and time.</p>
+          <p>Within a few days of now it is close. Further away it is a rough guess.</p>
+          <div class="row"><button class="go" type="submit">Show it</button><button class="pill" type="button" id="liveBtn2" hidden>Back to live</button></div>
+          <div class="row split"><button class="pill" type="button" id="earlier">10 min back</button><button class="pill" type="button" id="later">10 min forward</button></div>
+        </form>
+      </section>
+      <section class="card pop" id="spotPanel" aria-label="Flyovers of a place" hidden>
+        <h2>Flyovers</h2>
+        <form id="cityForm"><input type="text" id="cityIn" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="search" placeholder="Search for a city" aria-label="Search for a city"></form>
+        <ul id="cityList"></ul>
+        <p id="cityNone" role="status" hidden></p>
+        <p id="spotHint">Pick a city, or tap anywhere on the Earth, to see when it flies over.</p>
+        <div id="spotFound" hidden>
+          <div class="spot-head"><b id="spotName"></b><button class="pill small" type="button" id="spotClear">Clear</button></div>
+          <p id="spotText" role="status"></p>
+          <div class="row split"><button class="pill" type="button" id="prevFly">Previous</button><button class="pill" type="button" id="nextFly">Next</button></div>
+          <p class="aside">Seeing it for real also needs a dark, clear sky.</p>
+        </div>
+      </section>
+      <section class="card pop" id="trackPanel" aria-label="Choose what to track" hidden>
+        <h2>What to track</h2>
+        <ul id="trackList"></ul>
+      </section>
+      <section class="card pop" id="jeepPanel" role="dialog" aria-labelledby="jeepAsk" hidden>
+        <h2 id="jeepAsk">Want to drive this jeep?</h2>
+        <p>It comes from BlobDrive, a calm little driving game.</p>
+        <a class="go" id="jeepGo" href="/products/blobdrive/">Drive in BlobDrive</a>
+        <button class="pill" type="button" id="jeepStay">Stay here</button>
+      </section>
+      <section class="card pop" id="musicPanel" aria-label="Music" hidden>
+        <h2>Music</h2>
+        <div class="vol"><label for="vol">Volume</label><input type="range" id="vol" min="0" max="100"><output id="volOut" for="vol"></output></div>
+        <button class="pill" type="button" id="muteBtn">Turn off</button>
+      </section>
+    </div>
+
+    <div class="words">
+      <div class="place" id="place"></div>
+      <div class="sub"><span id="who"></span><span id="when"></span><span class="tag" id="tag" hidden></span><span id="note" hidden></span></div>
+    </div>
+    <div class="tools">
+      <button class="pill live-back" type="button" id="liveBtn" hidden>Back to live</button>
+      <button class="icon-btn" type="button" id="dateBtn" aria-label="Pick a date" title="Pick a date" aria-expanded="false" aria-controls="datePanel"><svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10.5h16M8.5 3.5v4M15.5 3.5v4"/></svg></button>
+      <button class="icon-btn" type="button" id="spotBtn" aria-label="Flyovers of a place" title="Flyovers of a place" aria-expanded="false" aria-controls="spotPanel"><svg viewBox="0 0 24 24"><path d="M12 20.500c4-4.300 6-7.500 6-10.200A6 6 0 0 0 6 10.300c0 2.700 2 5.900 6 10.200z"/><circle cx="12" cy="10.200" r="2.200"/></svg></button>
+      <button class="icon-btn" type="button" id="viewBtn"><svg viewBox="0 0 24 24"><path d="M4 8.500A2.500 2.500 0 0 1 6.500 6H8l1.300-2h5.400L16 6h1.500A2.500 2.500 0 0 1 20 8.500v8a2.500 2.500 0 0 1-2.500 2.500h-11A2.500 2.500 0 0 1 4 16.500z"/><circle cx="12" cy="12.300" r="3.300"/></svg></button>
+      <button class="icon-btn wide" type="button" id="trackBtn" title="Choose what to track" aria-expanded="false" aria-controls="trackPanel"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.6"/><path d="M4.2 16.5c-1.6 2-2 3.4-1.2 4 1.6 1.200 7.200-1.700 12.200-6.400s7.600-9.300 6-10.500c-.8-.6-2.500-.1-4.700 1.200"/></svg><span id="trackName">ISS</span></button>
+      <button class="icon-btn" type="button" id="storyBtn" aria-label="Story" title="Story" aria-expanded="false" aria-controls="storyCard"><svg viewBox="0 0 24 24"><path d="M12 7c-2-1.500-4.500-2-8-2v13c3.500 0 6 .5 8 2 2-1.500 4.500-2 8-2V5c-3.500 0-6 .5-8 2zM12 7v13"/></svg></button>
+      <button class="icon-btn muted" type="button" id="musicBtn" aria-label="Music" title="Music" aria-expanded="false" aria-controls="musicPanel"><svg viewBox="0 0 24 24"><path d="M9 17.500V6l10-2v11.500"/><circle cx="6.500" cy="17.500" r="2.500"/><circle cx="16.500" cy="15.500" r="2.500"/><path class="slash" d="M4 4l16 16"/></svg></button>
+      <button class="icon-btn" type="button" id="infoBtn" aria-label="Orbit details" title="Orbit details" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 11v5.500M12 7.700v.1"/></svg></button>
+      <button class="icon-btn" type="button" id="pinBtn" aria-label="Keep the bar visible" title="Keep the bar visible" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 4h6l-1 6 3 3.500H7L10 10zM12 13.500V20"/></svg></button>
+    </div>
+  </div>
+
+  <div class="intro" id="intro">
+    <div class="start">
+      <h1>BlobOrbit</h1>
+      <p id="introText">A little Earth to leave open. Follow the space station live as it drifts over the real day and night.</p>
+      <button class="go" type="button" id="go">Start with music</button>
+      <button class="pill" type="button" id="goQuiet">Start without sound</button>
+      <p class="fine">Orbits: <a href="https://celestrak.org/" target="_blank" rel="noopener">CelesTrak</a>. Map: <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a>.</p>
+      <p class="fine"><a href="/products/bloborbit/learn/">Space guide for kids</a></p>
+      <p class="fine"><a href="/products/">More by Nikhil</a></p>
+    </div>
+  </div>
+</main>
+
+<script defer src="vendor/three.min.js"></script>
+<script defer src="vendor/satellite.min.js"></script>
+<script defer src="data/earth-data.js"></script>
+<script defer src="data/orbit-snapshot.js"></script>
+<script defer src="js/time.js"></script>
+<script defer src="js/earth-map.js"></script>
+<script defer src="js/tracks.js"></script>
+<script defer src="js/globe.js"></script>
+<script defer src="js/models.js"></script>
+<script defer src="js/jeep.js"></script>
+<script defer src="js/camera.js"></script>
+<script defer src="js/flyovers.js"></script>
+<script defer src="js/music.js"></script>
+<script defer src="js/story-data.js"></script>
+<script defer src="js/story.js"></script>
+<script defer src="js/ambient.js"></script>
+<script defer src="js/ui.js"></script>
+<script defer src="js/main.js"></script>
+</body>
+</html>
