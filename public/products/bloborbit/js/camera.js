@@ -25,6 +25,7 @@ window.BO = window.BO || {};
     this.last = -1e9; this.time = 0; this.fly = null; this.pointers = {};
     this.pos = new THREE.Vector3(); this.target = new THREE.Vector3(); this.up = new THREE.Vector3(0, 1, 0);
     this.roam = null;               // { lat, lon, dist } and where they are heading, while the visitor turns the globe
+    this.other = null;              // whoever steers the camera on another world
     this.spin = 0;                  // how far the Earth has turned, set by whoever draws
     this.listen(el);
   };
@@ -49,8 +50,9 @@ window.BO = window.BO || {};
     var r = this.rest(); this.yaw = this.toYaw = r.yaw; this.pitch = this.toPitch = r.pitch; this.dist = this.toDist = r.dist;
   };
   P.touched = function () { this.last = this.time; };
-  P.moving = function () { return this.fly || this.roam && (this.roam.vx || this.roam.vy || Math.abs(this.roam.dist - this.roam.toDist) > 0.05) || this.time - this.last < 3 || Math.abs(this.dist - this.toDist) > 0.05 || Math.abs(this.yaw - this.toYaw) > 0.002; };
+  P.moving = function () { return this.fly || this.other && this.other.moving() || this.roam && (this.roam.vx || this.roam.vy || Math.abs(this.roam.dist - this.roam.toDist) > 0.05) || this.time - this.last < 3 || Math.abs(this.dist - this.toDist) > 0.05 || Math.abs(this.yaw - this.toYaw) > 0.002; };
   P.turn = function (dx, dy) {
+    if (this.other) { this.other.push(dx, dy); this.touched(); return; }
     if (this.wantsRoam()) { this.startRoam(); this.push(dx, dy); this.touched(); return; }
     this.toYaw -= dx * 0.0052;
     this.toPitch = Math.max(-1.3, Math.min(1.5, this.toPitch + dy * 0.0045));
@@ -58,6 +60,7 @@ window.BO = window.BO || {};
   };
   /* k below 1 goes closer. x and y: where on the screen, in pixels from the middle, so that spot stays put */
   P.zoom = function (k, x, y) {
+    if (this.other) { this.other.zoom(k); this.touched(); return; }
     if (this.wantsRoam() || this.guest && k > 1 && this.toDist * k > 14) {
       this.startRoam();
       var r = this.roam, to = Math.max(LOW, Math.min(this.far(), r.toDist * k)), real = to / r.toDist;
@@ -65,7 +68,7 @@ window.BO = window.BO || {};
       r.toDist = to; this.touched(); return;
     }
     this.toDist = Math.max(this.guest ? 5 : NEAR, Math.min(FAR, this.toDist * k)); this.touched(); };
-  P.reset = function () { if (this.roam) this.glide(); else this.last = -1e9; };
+  P.reset = function () { if (this.roam || this.other) this.glide(); else this.last = -1e9; };
 
   /* ---- Roaming ---- */
   P.wantsRoam = function () { return !!this.roam || !this.guest && !this.away && (this.view === 'earth' || this.toDist > HOLD); };
@@ -118,9 +121,16 @@ window.BO = window.BO || {};
     }
   };
 
+  /* Fly to another world. Its guide has step(dt), push(dx, dy), zoom(k), moving(), left(), vx and vy, and steers from now on */
+  P.travel = function (guide) {
+    this.stopRoam(); this.guest = null; this.other = guide; this.touched();
+    this.fly = this.reduce ? null : { t: 0, pos: this.pos.clone(), target: this.target.clone(), up: this.up.clone() };
+    if (this.onRoam) this.onRoam(true);
+  };
   /* Glide from the current view to wherever the camera should be next */
   P.glide = function () {
     this.last = -1e9; this.stopRoam();
+    if (this.other) { var o = this.other; this.other = null; o.left(); if (this.onRoam) this.onRoam(false); }
     if (this.reduce || !this.pos.lengthSq()) { this.snap(); return; }
     this.fly = { t: 0, pos: this.pos.clone(), target: this.target.clone(), up: this.up.clone() };
     this.snap();
@@ -155,7 +165,7 @@ window.BO = window.BO || {};
       } else if (n === 2) {
         var g = gap(), m = middle(), o = fromMiddle(m.x, m.y);
         if (pinch > 0 && g > 0) self.zoom(pinch / g, o[0], o[1]);
-        if (self.roam) self.turn(m.x - midX, m.y - midY);
+        if (self.roam || self.other) self.turn(m.x - midX, m.y - midY);
         pinch = g; midX = m.x; midY = m.y;
       }
     });
@@ -164,8 +174,9 @@ window.BO = window.BO || {};
       delete self.pointers[e.pointerId];
       if (list().length) return;
       el.classList.remove('dragging');
-      if (p && self.roam && e.type === 'pointerup' && e.timeStamp - p.at < 70) {
-        self.roam.vx = Math.max(-2500, Math.min(2500, p.vx)); self.roam.vy = Math.max(-2500, Math.min(2500, p.vy));
+      var held = self.other || self.roam;
+      if (p && held && e.type === 'pointerup' && e.timeStamp - p.at < 70) {
+        held.vx = Math.max(-2500, Math.min(2500, p.vx)); held.vy = Math.max(-2500, Math.min(2500, p.vy));
       }
     }
     /* A short press that did not move is a tap, not a drag */
@@ -185,6 +196,8 @@ window.BO = window.BO || {};
   P.update = function (dt, obj, vel) {
     this.time += dt;
     if (Object.keys(this.pointers).length) this.touched();
+    if (this.other) this.other.step(dt);
+    if (this.other) { this.flight(dt); this.place(); return; }
     if (this.roam) {
       if (this.time - this.last > ROAM_BACK) this.glide();
       else { this.roamStep(dt); this.place(); return; }
@@ -211,7 +224,9 @@ window.BO = window.BO || {};
     this.up.copy(U);
     var floor = BO.R + (this.guest ? 2.6 : 5), len = this.pos.length();
     if (len < floor) this.pos.multiplyScalar(floor / len);
-
+    this.flight(dt); this.place();
+  };
+  P.flight = function (dt) {
     if (this.fly) {
       var f = this.fly; f.t += dt / 4;
       var e = ease(Math.min(1, f.t)), a = f.pos.length(), b = this.pos.length();
@@ -224,7 +239,6 @@ window.BO = window.BO || {};
       this.up.normalize();
       if (f.t >= 1) this.fly = null;
     }
-    this.place();
   };
   P.place = function () { this.cam.position.copy(this.pos); this.cam.up.copy(this.up); this.cam.lookAt(this.target); };
 })();

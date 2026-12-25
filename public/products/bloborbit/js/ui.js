@@ -155,6 +155,7 @@ window.BO = window.BO || {};
     /* ---- Meet the maker ---- */
     $('makerDoing').textContent = app.makerWords;
     $('makerStay').addEventListener('click', function () { openPanel(null); if (!$('makerBtn').hidden) $('makerBtn').focus({ preventScroll: true }); });
+    $('moonBtn').addEventListener('click', function () { openPanel(null); app.visitMoon(true); });
     $('meetBtn').addEventListener('click', function () { openPanel(null); app.visitMaker(); });
     $('introMeet').addEventListener('click', function () { begin(false); app.visitMaker(); });
 
@@ -323,7 +324,8 @@ window.BO = window.BO || {};
       },
       wentLite: function () { $('liteBox').checked = true; say('Light mode is on, to keep things smooth', 4000); },
       /* Only there while the camera is away from the satellite */
-      offerBack: function (on) { $('backBtn').hidden = !on; $('backBtn').textContent = 'Back to ' + app.track().name; },
+      offerBack: function (on, to) { $('backBtn').hidden = !on; $('backBtn').textContent = 'Back to ' + (to || app.track().name); },
+      say: say,
       askJeep: function () { if (started) openPanel('jeep'); },
       askMaker: function () { if (started && !(ambient.isOn() && ignoreTap)) openPanel('maker'); },
       placeJeep: function (p) { place($('jeepBtn'), p); },

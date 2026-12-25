@@ -114,6 +114,7 @@
     /* The globe turns to Bengaluru, and the camera stays there until the visitor is done */
     visitMaker: function () { visiting = true; alone = 0; rig.guest = { yaw: maker.act.yaw }; rig.glide(); showBack(); dirty = true; },
     goBack: function () { if (visiting) leaveMaker(); else rig.reset(); showBack(); dirty = true; },
+    visitMoon: function (focus) { if (rig.other) return; visiting = false; layers.visitMoon(ui.say, focus); },
     talkToMaker: function (on) { if (on !== talking) { talking = on; alone = 0; maker.meet(on); dirty = true; } },
     makerWords: maker.words,
     holdJeep: function (on) { jeep.paused = on; dirty = true; },
@@ -125,7 +126,8 @@
   var layers = app.layers = BO.buildLayers({
     globe: globe, camera: camera, rig: rig, still: reduceMotion, now: now, state: state,
     live: function () { return state.live; }, project: function (p, size) { return projectAt(p, size); }, followed: function () { return project(track()); },
-    keepFun: function (on) { state.fun = on; save(); }, toldFun: function () { state.funTold = true; save(); }, wake: function () { dirty = true; }
+    keepFun: function (on) { state.fun = on; save(); }, toldFun: function () { state.funTold = true; save(); }, wake: function () { dirty = true; },
+    visitMoon: function () { app.visitMoon(); }, home: function () { app.goBack(); }, makeRoom: function (x, y) { app.makeRoom(x, y); }
   });
   var ui = BO.buildUi(app);
   function refreshText() {
@@ -148,11 +150,12 @@
     return { x: (onScreen.x + 1) / 2 * holder.clientWidth, y: (1 - onScreen.y) / 2 * h, r: size / len * h / (2 * Math.tan(camera.fov * BO.RAD / 2)) };
   }
   /* Turning the globe by hand also ends a visit to Nikhil */
-  rig.onRoam = function (on) { if (on) visiting = false; showBack(); dirty = true; };
-  function showBack() { ui.offerBack(visiting || !!rig.roam); }
+  rig.onRoam = function (on) { if (on) visiting = false; else layers.leftMoon(); showBack(); dirty = true; };
+  function showBack() { ui.offerBack(visiting || !!rig.roam || !!rig.other, rig.other && 'Earth'); }
   rig.onTap = function (x, y, finger) {
     var box = holder.getBoundingClientRect(), best = null, bestD = Infinity;
     x -= box.left; y -= box.top;
+    if (rig.other) { if (!layers.tapMoon(x, y, finger)) layers.tap(x, y, finger); return; }
     BO.TRACKS.forEach(function (t) {
       var p = project(t); if (!p) return;
       var d = Math.hypot(p.x - x, p.y - y);
