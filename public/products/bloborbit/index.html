@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="BlobOrbit">
 <script data-goatcounter="https://nikhil-bhandarkar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <title>BlobOrbit: Live ISS Tracker for Kids and Space Fans</title>
-<meta name="description" content="See where the ISS is right now on a calm 3D Earth. A free live ISS tracker for kids and students, with Hubble, Tiangong, crew, photos and flyovers.">
+<meta name="description" content="See where the ISS is right now on a calm 3D Earth. A free live ISS tracker for kids and students, and a cozy screen to leave on while you study.">
 <meta name="author" content="Nikhil Bhandarkar">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://www.nikhilbuilds.xyz/products/bloborbit/">
@@ -21,7 +21,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Nikhil Bhandarkar">
 <meta property="og:title" content="BlobOrbit: Live ISS Tracker for Kids and Space Fans">
-<meta property="og:description" content="See where the ISS is right now on a calm 3D Earth. A free live ISS tracker for kids and students, with Hubble, Tiangong, crew, photos and flyovers.">
+<meta property="og:description" content="See where the ISS is right now on a calm 3D Earth. A free live ISS tracker for kids and students, and a cozy screen to leave on while you study.">
 <meta property="og:url" content="https://www.nikhilbuilds.xyz/products/bloborbit/">
 <meta property="og:image" content="https://www.nikhilbuilds.xyz/products/bloborbit/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -29,9 +29,9 @@
 <meta property="og:image:alt" content="The space station gliding over a low-poly Earth in BlobOrbit">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="BlobOrbit: Live ISS Tracker for Kids and Space Fans">
-<meta name="twitter:description" content="See where the ISS is right now on a calm 3D Earth. A free live ISS tracker for kids and students, with Hubble, Tiangong, crew, photos and flyovers.">
+<meta name="twitter:description" content="See where the ISS is right now on a calm 3D Earth. A free live ISS tracker for kids and students, and a cozy screen to leave on while you study.">
 <meta name="twitter:image" content="https://www.nikhilbuilds.xyz/products/bloborbit/og.jpg">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "BlobOrbit", "url": "https://www.nikhilbuilds.xyz/products/bloborbit/", "description": "See where the ISS is right now on a calm 3D Earth. A free live ISS tracker for kids and students, with Hubble, Tiangong, crew, photos and flyovers.", "image": "https://www.nikhilbuilds.xyz/products/bloborbit/og.jpg", "applicationCategory": "EducationalApplication", "operatingSystem": "Any (web browser)", "inLanguage": "en", "isAccessibleForFree": true, "audience": {"@type": "EducationalAudience", "educationalRole": "student"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Nikhil Bhandarkar", "url": "https://www.nikhilbuilds.xyz/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "BlobOrbit", "url": "https://www.nikhilbuilds.xyz/products/bloborbit/", "description": "See where the ISS is right now on a calm 3D Earth. A free live ISS tracker for kids and students, and a cozy screen to leave on while you study.", "image": "https://www.nikhilbuilds.xyz/products/bloborbit/og.jpg", "applicationCategory": "EducationalApplication", "operatingSystem": "Any (web browser)", "inLanguage": "en", "isAccessibleForFree": true, "featureList": ["Live positions of the ISS, Hubble and Tiangong", "Flyover times for a chosen city", "Crew, photos and upcoming launches", "Ambient mode with full screen and hidden controls"], "audience": {"@type": "EducationalAudience", "educationalRole": "student"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Nikhil Bhandarkar", "url": "https://www.nikhilbuilds.xyz/"}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" media="print" onload="this.media='all'">
@@ -71,6 +71,7 @@
 
   <button class="jeep-btn" type="button" id="jeepBtn" aria-label="Little red jeep" aria-expanded="false" aria-controls="jeepPanel" hidden inert></button>
   <div class="name-tag" id="nameTag" inert><b id="nameText"></b><button class="pill small" type="button" id="nameFollow">Follow</button><button class="pill small" type="button" id="nameStory">Story</button></div>
+  <button class="pill ambient-btn" type="button" id="ambientBtn" aria-pressed="false" title="Full screen, no buttons, screen stays awake" inert>Ambient mode</button>
   <div class="say" id="say" role="status"></div>
 
   <div class="bar" id="bar" inert>
@@ -160,6 +161,7 @@
 <script defer src="js/music.js"></script>
 <script defer src="js/story-data.js"></script>
 <script defer src="js/story.js"></script>
+<script defer src="js/ambient.js"></script>
 <script defer src="js/ui.js"></script>
 <script defer src="js/main.js"></script>
 </body>

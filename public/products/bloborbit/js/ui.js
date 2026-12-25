@@ -2,6 +2,7 @@
 window.BO = window.BO || {};
 (function () {
   var QUIET_AFTER = 7000;           // ms without input before the bar fades
+  var AMBIENT_AFTER = 4000;         // the same in ambient mode
   var $ = function (id) { return document.getElementById(id); };
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function setText(el, text) { if (el.textContent !== text) el.textContent = text; }
@@ -26,7 +27,7 @@ window.BO = window.BO || {};
     function wake() {
       body.classList.remove('quiet');
       clearTimeout(quietTimer);
-      if (started && !S.pinned && !open) quietTimer = setTimeout(rest, QUIET_AFTER);
+      if (started && !open && (!S.pinned || ambient.isOn())) quietTimer = setTimeout(rest, ambient.isOn() ? AMBIENT_AFTER : QUIET_AFTER);
     }
     function rest() {
       /* Someone moving through the bar with the keyboard should not lose it */
@@ -34,7 +35,24 @@ window.BO = window.BO || {};
       if (f && $('bar').contains(f) && f.matches(':focus-visible')) { quietTimer = setTimeout(rest, QUIET_AFTER); return; }
       body.classList.add('quiet');
     }
-    ['pointermove', 'pointerdown', 'keydown', 'wheel', 'focusin'].forEach(function (n) { window.addEventListener(n, wake, { passive: true }); });
+    /* Browsers send a pointermove when only the page changed under a still mouse. That is not a person */
+    var mouse = '';
+    window.addEventListener('pointermove', function (e) {
+      var at = e.screenX + ',' + e.screenY;
+      if (at !== mouse) { mouse = at; wake(); }
+    }, { passive: true });
+    ['pointerdown', 'keydown', 'wheel', 'focusin'].forEach(function (n) { window.addEventListener(n, wake, { passive: true }); });
+
+    /* ---- Ambient mode ---- */
+    var ambient = BO.buildAmbient(function (on) {
+      if (on) { openPanel(null); story.close(); $('ambientBtn').blur(); }
+      body.classList.toggle('ambient', on);
+      $('ambientBtn').textContent = on ? 'Leave ambient mode' : 'Ambient mode';
+      $('ambientBtn').setAttribute('aria-pressed', on ? 'true' : 'false');
+      if (!on) $('say').classList.remove('on');
+      wake();
+    }, say);
+    $('ambientBtn').addEventListener('click', ambient.toggle);
 
     /* ---- Panels above the bar ---- */
     var story = BO.buildStory(app, { opened: function () { openPanel(null); if (S.info) { S.info = false; drawToggles(); app.save(); } } });
@@ -60,6 +78,7 @@ window.BO = window.BO || {};
     });
     window.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && open) { var b = buttons[open]; openPanel(null); b.focus(); }
+      else if (e.key === 'Escape') ambient.leave();
     });
 
     /* ---- Date ---- */
@@ -84,9 +103,9 @@ window.BO = window.BO || {};
 
     /* ---- Camera view ---- */
     var sayTimer = 0;
-    function say(text) {
+    function say(text, ms) {
       $('say').textContent = text; $('say').classList.add('on');
-      clearTimeout(sayTimer); sayTimer = setTimeout(function () { $('say').classList.remove('on'); }, 2200);
+      clearTimeout(sayTimer); sayTimer = setTimeout(function () { $('say').classList.remove('on'); }, ms || 2200);
     }
     function drawView() {
       var v = BO.VIEWS.filter(function (v) { return v.id === S.view; })[0];
@@ -252,7 +271,7 @@ window.BO = window.BO || {};
       started = true;
       $('intro').classList.add('gone'); $('intro').inert = true;
       setTimeout(function () { $('intro').hidden = true; }, 1200);
-      body.classList.add('started'); $('storyCard').inert = $('jeepBtn').inert = false; $('bar').inert = false; $('infoCard').inert = false;
+      body.classList.add('started'); $('storyCard').inert = $('jeepBtn').inert = false; $('bar').inert = $('ambientBtn').inert = false; $('infoCard').inert = false;
       drawMusic(); wake(); app.start();
     }
     $('go').addEventListener('click', function () { begin(true); });
