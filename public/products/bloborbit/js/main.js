@@ -8,17 +8,18 @@
   var small = Math.min(window.innerWidth, window.innerHeight) < 700;
 
   /* ---- Remembered choices ---- */
-  var state = { live: true, follow: 'iss', shown: { iss: true, hubble: true, tiangong: true }, info: false, pinned: false };
+  var state = { live: true, follow: 'iss', view: 'follow', spot: null, shown: { iss: true, hubble: true, tiangong: true }, info: false, pinned: false };
   try {
     var kept = JSON.parse(localStorage.getItem('bo-settings')) || {};
     if (BO.TRACKS.some(function (t) { return t.id === kept.follow; })) state.follow = kept.follow;
     BO.TRACKS.forEach(function (t) { if (kept.shown && kept.shown[t.id] === false) state.shown[t.id] = false; });
     state.shown[state.follow] = true;
     state.info = kept.info === true; state.pinned = kept.pinned === true;
+    if (BO.VIEWS.some(function (v) { return v.id === kept.view; })) state.view = kept.view;
     if (kept.volume >= 0 && kept.volume <= 1) BO.music.volume = kept.volume;
   } catch (err) {}
   function save() {
-    try { localStorage.setItem('bo-settings', JSON.stringify({ follow: state.follow, shown: state.shown, info: state.info, pinned: state.pinned, volume: BO.music.volume })); } catch (err) {}
+    try { localStorage.setItem('bo-settings', JSON.stringify({ follow: state.follow, view: state.view, shown: state.shown, info: state.info, pinned: state.pinned, volume: BO.music.volume })); } catch (err) {}
   }
 
   /* ---- Scene ---- */
@@ -38,6 +39,8 @@
     scene.add(t.model, t.line.mesh);
   });
   var spot = BO.buildSpot('#ffe2ae'); scene.add(spot);
+  var pin = BO.buildPin(); globe.add(pin);
+  rig.view = state.view;
 
   function resize() {
     var w = holder.clientWidth || window.innerWidth, h = holder.clientHeight || window.innerHeight;
@@ -74,6 +77,8 @@
       }
       save(); dirty = true;
     },
+    setView: function (id) { state.view = rig.view = id; save(); rig.glide(); dirty = true; },
+    setSpot: function (s) { state.spot = s; BO.placePin(pin, s); dirty = true; },
     refreshText: function () { refreshText(); },
     start: function () { rig.touched(); }
   };
@@ -82,6 +87,38 @@
     var t = track(), ms = now(), at = t.source.locate(t, ms);
     ui.update(t, at, t.source.details(t, ms, at), ms);
   }
+
+  /* ---- Taps on the scene ---- */
+  var toCam = new THREE.Vector3(), onScreen = new THREE.Vector3();
+  /* Screen position of a satellite, or null when it is off screen or behind the Earth */
+  function project(t) {
+    if (!t.model.visible) return null;
+    var p = t.model.position;
+    toCam.copy(p).sub(camera.position);
+    var len = toCam.length(); toCam.divideScalar(len);
+    var near = -toCam.dot(camera.position), miss = camera.position.lengthSq() - near * near;
+    if (near > 0 && near < len && miss < BO.R * BO.R) return null;
+    onScreen.copy(p).project(camera);
+    if (onScreen.z > 1 || Math.abs(onScreen.x) > 1 || Math.abs(onScreen.y) > 1) return null;
+    var h = holder.clientHeight;
+    return { x: (onScreen.x + 1) / 2 * holder.clientWidth, y: (1 - onScreen.y) / 2 * h, r: 2.6 * t.model.scale.x / len * h / (2 * Math.tan(camera.fov * BO.RAD / 2)) };
+  }
+  rig.onTap = function (x, y, finger) {
+    var box = holder.getBoundingClientRect(), best = null, bestD = Infinity;
+    x -= box.left; y -= box.top;
+    BO.TRACKS.forEach(function (t) {
+      var p = project(t); if (!p) return;
+      var d = Math.hypot(p.x - x, p.y - y);
+      if (d < Math.max(finger ? 34 : 24, p.r) && d < bestD) { best = t; bestD = d; }
+    });
+    if (best) return ui.showName(best);
+    /* Where does the tap meet the ground? */
+    var ray = onScreen.set(x / box.width * 2 - 1, 1 - y / box.height * 2, 0.5).unproject(camera).sub(camera.position).normalize();
+    var b = ray.dot(camera.position), c = camera.position.lengthSq() - BO.R * BO.R, q = b * b - c;
+    if (q < 0 || b > 0) return;
+    ray.multiplyScalar(-b - Math.sqrt(q)).add(camera.position);
+    ui.tapGround(BO.latLon(ray, now()));
+  };
 
   /* 1 in full sun, 0 in the Earth's shadow */
   function sunlight(p) {
@@ -113,13 +150,19 @@
 
     rig.update(dt, f.at.pos, f.at.vel);
     sky.position.copy(camera.position);
-    BO.TRACKS.forEach(function (t) { t.model.scale.setScalar(Math.max(1, camera.position.distanceTo(t.model.position) / 62)); });
+    BO.TRACKS.forEach(function (t) { t.model.scale.setScalar(Math.max(1, Math.min(6, camera.position.distanceTo(t.model.position) / 62))); });
+    if (pin.visible) pin.scale.setScalar(Math.max(1.5, Math.min(7, camera.position.distanceTo(pin.getWorldPosition(X)) / 26)));
+    camera.updateMatrixWorld();
+    ui.placeName(project);
 
     spot.visible = f.at.state === 'flying';
     spot.position.copy(f.at.pos).setLength(BO.R + 0.9);
     spot.lookAt(X.copy(spot.position).multiplyScalar(2));
     /* The ring draws over everything, so hide it once its patch of ground turns away */
     if (X.copy(camera.position).sub(spot.position).dot(spot.position) < BO.R * 4) spot.visible = false;
+    /* and when it would sit on top of the satellite itself, as in the view from straight above */
+    Y.copy(f.at.pos).sub(camera.position);
+    if (X.copy(spot.position).sub(camera.position).angleTo(Y) < 3.4 * f.model.scale.x / Y.length()) spot.visible = false;
     renderer.render(scene, camera);
   }
 

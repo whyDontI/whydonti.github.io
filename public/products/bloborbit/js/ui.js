@@ -19,8 +19,8 @@ window.BO = window.BO || {};
   /* app: { state, setDate(ms), goLive(), follow(id), show(id, on), setMusic(), save(), start() } */
   BO.buildUi = function (app) {
     var S = app.state, body = document.body, started = false, quietTimer = 0, open = null;
-    var panels = { date: $('datePanel'), track: $('trackPanel'), music: $('musicPanel') };
-    var buttons = { date: $('dateBtn'), track: $('trackBtn'), music: $('musicBtn') };
+    var panels = { date: $('datePanel'), spot: $('spotPanel'), track: $('trackPanel'), music: $('musicPanel') };
+    var buttons = { date: $('dateBtn'), spot: $('spotBtn'), track: $('trackBtn'), music: $('musicBtn') };
 
     /* ---- Fading ---- */
     function wake() {
@@ -44,10 +44,16 @@ window.BO = window.BO || {};
         buttons[k].setAttribute('aria-expanded', k === name ? 'true' : 'false');
       });
       if (name === 'date') fillDate();
+      if (name === 'spot') { BO.loadCities().catch(function () {}); lookAhead(); }
       wake();
     }
     Object.keys(buttons).forEach(function (k) { buttons[k].addEventListener('click', function () { openPanel(open === k ? null : k); }); });
-    $('scene').addEventListener('pointerdown', function () { if (open) openPanel(null); });
+    /* A tap that wakes the bar or closes a panel should not also pick a place */
+    var ignoreTap = false;
+    $('scene').addEventListener('pointerdown', function () {
+      ignoreTap = body.classList.contains('quiet') || !!(open && open !== 'spot');
+      if (open && open !== 'spot') openPanel(null);
+    });
     window.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && open) { var b = buttons[open]; openPanel(null); b.focus(); }
     });
@@ -68,6 +74,115 @@ window.BO = window.BO || {};
     });
     [$('liveBtn'), $('liveBtn2')].forEach(function (b) { b.addEventListener('click', function () { app.goLive(); openPanel(null); }); });
 
+    [['earlier', -1], ['later', 1]].forEach(function (b) {
+      $(b[0]).addEventListener('click', function () { app.setDate(app.now() + b[1] * 600000); fillDate(); });
+    });
+
+    /* ---- Camera view ---- */
+    var sayTimer = 0;
+    function say(text) {
+      $('say').textContent = text; $('say').classList.add('on');
+      clearTimeout(sayTimer); sayTimer = setTimeout(function () { $('say').classList.remove('on'); }, 2200);
+    }
+    function drawView() {
+      var v = BO.VIEWS.filter(function (v) { return v.id === S.view; })[0];
+      $('viewBtn').title = 'View: ' + v.name; $('viewBtn').setAttribute('aria-label', 'Change view, now ' + v.name);
+      return v;
+    }
+    $('viewBtn').addEventListener('click', function () {
+      var at = BO.VIEWS.map(function (v) { return v.id; }).indexOf(S.view);
+      app.setView(BO.VIEWS[(at + 1) % BO.VIEWS.length].id);
+      say(drawView().name);
+    });
+
+    /* ---- Name label ---- */
+    var named = null, nameTimer = 0;
+    function hideNameSoon() {
+      clearTimeout(nameTimer);
+      nameTimer = setTimeout(function () {
+        if ($('nameTag').matches(':hover, :focus-within')) return hideNameSoon();
+        $('nameTag').classList.remove('on'); $('nameTag').inert = true;
+      }, 5000);
+    }
+    function drawName() {
+      if (!named) return;
+      var on = S.follow === named.id;
+      $('nameText').textContent = named.name;
+      $('nameFollow').textContent = on ? 'Following' : 'Follow';
+      $('nameFollow').disabled = on;
+      $('nameFollow').setAttribute('aria-label', (on ? 'Following ' : 'Follow ') + named.name);
+    }
+    $('nameFollow').addEventListener('click', function () { app.follow(named.id); drawTracks(); drawName(); lookAhead(); $('nameFollow').blur(); hideNameSoon(); });
+
+    /* ---- Places and flyovers ---- */
+    var found = [], lastTop = 0, spotJob = 0;
+    function drawFound() {
+      var list = $('cityList'); list.textContent = '';
+      found.forEach(function (c) {
+        var li = document.createElement('li'), b = document.createElement('button'), s = document.createElement('small');
+        b.type = 'button'; b.textContent = c.name; s.textContent = c.area; b.appendChild(s);
+        b.addEventListener('click', function () { chooseSpot({ name: c.name, lat: c.lat, lon: c.lon }); });
+        li.appendChild(b); list.appendChild(li);
+      });
+      var typed = $('cityIn').value.trim();
+      $('cityNone').hidden = !typed || found.length > 0;
+      $('cityNone').textContent = 'No city by that name in the list. You can also tap the Earth.';
+    }
+    $('cityIn').addEventListener('input', function () {
+      BO.loadCities().then(function () { found = BO.findCities($('cityIn').value, 5); drawFound(); }, function () {
+        $('cityNone').hidden = false; $('cityNone').textContent = 'The city list could not load. You can still tap the Earth.';
+      });
+    });
+    $('cityForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (found[0]) chooseSpot({ name: found[0].name, lat: found[0].lat, lon: found[0].lon });
+    });
+    function chooseSpot(s) {
+      $('cityIn').value = ''; found = []; drawFound(); $('cityIn').blur();
+      lastTop = 0; app.setSpot(s); lookAhead();
+    }
+    $('spotClear').addEventListener('click', function () { BO.stopFlyoverSearch(); spotJob++; app.setSpot(null); drawSpot(''); $('cityIn').focus(); });
+    function drawSpot(text) {
+      $('spotFound').hidden = !S.spot; $('spotHint').hidden = !!S.spot;
+      if (S.spot) $('spotName').textContent = S.spot.name;
+      $('spotText').textContent = text;
+    }
+    function gapText(ms) {
+      var m = Math.round(Math.abs(ms) / 60000), h = Math.floor(m / 60), d = Math.floor(h / 24);
+      var t = d ? d + ' d ' + h % 24 + ' h' : h ? h + ' h ' + m % 60 + ' min' : m + ' min';
+      return m < 1 ? 'right now' : ms > 0 ? 'in ' + t : t + ' ago';
+    }
+    function reachText(t) { return Math.round(t.orbit.rec.inclo / BO.RAD) + '°'; }
+    function tell(t, r, dir, jumpedThere) {
+      var name = t.the;
+      if (r.none === 'never') return name + ' never flies over here. Its path only goes ' + reachText(t) + ' north and south of the equator.';
+      if (r.none === 'far') return 'This date is too far from the orbit data to work out flyovers. Go back to live first.';
+      if (r.none) return name + ' has no ' + (dir > 0 ? 'later' : 'earlier') + ' flyover here in the two weeks around the orbit data.';
+      var off = r.quality === 'good' ? '' : ' Estimate: the time may be off.';
+      return (jumpedThere ? name + ' flies over ' : 'Next: ' + name + ' flies over ') + gapText(r.ms - Date.now()) + ', on ' + dateText(r.ms) +
+        ' your local time. It climbs ' + Math.round(r.up) + '° above the horizon.' + off;
+    }
+    /* Says when the next flyover is, without moving the clock */
+    function lookAhead() {
+      if (!S.spot) { drawSpot(''); return; }
+      var t = app.track(), mine = ++spotJob;
+      drawSpot('Looking…');
+      BO.findFlyover(t, S.spot, app.now(), 1).then(function (r) { if (mine === spotJob) drawSpot(tell(t, r, 1, false)); });
+    }
+    [['prevFly', -1], ['nextFly', 1]].forEach(function (b) {
+      $(b[0]).addEventListener('click', function () {
+        var t = app.track(), dir = b[1], from = app.now(), mine = ++spotJob;
+        /* Still at the flyover we just jumped to? Then look past it. */
+        if (Math.abs(from - lastTop) < 900000) from = dir > 0 ? Math.max(from, lastTop) : Math.min(from, lastTop);
+        drawSpot('Looking…');
+        BO.findFlyover(t, S.spot, from + dir * 30000, dir).then(function (r) {
+          if (mine !== spotJob) return;
+          if (r.ms) { lastTop = r.ms; app.setDate(r.ms); }
+          drawSpot(tell(t, r, dir, true));
+        });
+      });
+    });
+
     /* ---- Tracking ---- */
     BO.TRACKS.forEach(function (t) {
       var li = document.createElement('li');
@@ -78,7 +193,7 @@ window.BO = window.BO || {};
       var box = li.querySelector('input'), btn = li.querySelector('button');
       box.setAttribute('aria-label', 'Show ' + t.name);
       box.addEventListener('change', function () { app.show(t.id, box.checked); drawTracks(); });
-      btn.addEventListener('click', function () { app.follow(t.id); drawTracks(); });
+      btn.addEventListener('click', function () { app.follow(t.id); drawTracks(); lastTop = 0; });
       t.row = { box: box, btn: btn };
       $('trackList').appendChild(li);
     });
@@ -132,10 +247,29 @@ window.BO = window.BO || {};
     $('go').addEventListener('click', function () { begin(true); });
     $('goQuiet').addEventListener('click', function () { begin(false); });
 
-    drawTracks(); drawToggles(); drawMusic();
+    drawTracks(); drawToggles(); drawMusic(); drawView(); drawSpot('');
 
     /* ---- Words ---- */
     return {
+      showName: function (t) {
+        named = t; drawName();
+        $('nameTag').inert = false; $('nameTag').classList.add('on'); hideNameSoon();
+      },
+      tapGround: function (ll) {
+        if (!started || ignoreTap) return;
+        function pick() { chooseSpot({ name: BO.nameSpot(ll.lat, ll.lon), lat: ll.lat, lon: ll.lon }); }
+        if (open !== 'spot') openPanel('spot');
+        BO.loadCities().then(pick, pick);
+      },
+      /* Keeps the label beside its satellite */
+      placeName: function (project) {
+        if (!named || !$('nameTag').classList.contains('on')) return;
+        var p = project(named);
+        $('nameTag').style.visibility = p ? '' : 'hidden';
+        if (!p) return;
+        var w = $('nameTag').offsetWidth / 2 + 10, x = Math.max(w, Math.min(window.innerWidth - w, p.x));
+        $('nameTag').style.transform = 'translate(' + x.toFixed(1) + 'px,' + Math.max(60, p.y - Math.min(110, p.r * 0.8) - 14).toFixed(1) + 'px) translate(-50%,-100%)';
+      },
       /* at: what locate() returned for the followed object */
       update: function (track, at, info, ms) {
         var live = S.live, place = BO.map.placeName(info.lat, info.lon), before = at.state === 'before-launch';
@@ -151,7 +285,7 @@ window.BO = window.BO || {};
           else if (saved) { tag = tag || 'Saved data'; note = 'Orbit data from ' + shortDate(info.epoch) + ', so a little off'; }
           if (!live && ms - Date.now() > 5 * 365 * BO.DAY) note = track.the + ' may not be in orbit by then';
         }
-        setText($('trackName'), track.name);
+        setText($('trackName'), track.name); setText($('who'), track.name);
         setText($('place'), main);
         setText($('when'), live ? 'Live, ' + clock(ms) : dateText(ms));
         setText($('note'), note); $('note').hidden = !note;

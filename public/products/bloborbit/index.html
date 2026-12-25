@@ -57,6 +57,9 @@
     <p>Models are drawn far larger than life.</p>
   </section>
 
+  <div class="name-tag" id="nameTag" inert><b id="nameText"></b><button class="pill small" type="button" id="nameFollow">Follow</button></div>
+  <div class="say" id="say" role="status"></div>
+
   <div class="bar" id="bar" inert>
     <div class="panel-spot">
       <section class="card pop" id="datePanel" aria-label="Pick a date" hidden>
@@ -66,7 +69,21 @@
           <p id="dateErr" class="err" role="alert" hidden>That date is not complete. Fill in the day, month, year and time.</p>
           <p>Within a few days of now it is close. Further away it is a rough guess.</p>
           <div class="row"><button class="go" type="submit">Show it</button><button class="pill" type="button" id="liveBtn2" hidden>Back to live</button></div>
+          <div class="row split"><button class="pill" type="button" id="earlier">10 min back</button><button class="pill" type="button" id="later">10 min forward</button></div>
         </form>
+      </section>
+      <section class="card pop" id="spotPanel" aria-label="Flyovers of a place" hidden>
+        <h2>Flyovers</h2>
+        <form id="cityForm"><input type="text" id="cityIn" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="search" placeholder="Search for a city" aria-label="Search for a city"></form>
+        <ul id="cityList"></ul>
+        <p id="cityNone" role="status" hidden></p>
+        <p id="spotHint">Pick a city, or tap anywhere on the Earth, to see when it flies over.</p>
+        <div id="spotFound" hidden>
+          <div class="spot-head"><b id="spotName"></b><button class="pill small" type="button" id="spotClear">Clear</button></div>
+          <p id="spotText" role="status"></p>
+          <div class="row split"><button class="pill" type="button" id="prevFly">Previous</button><button class="pill" type="button" id="nextFly">Next</button></div>
+          <p class="aside">Seeing it for real also needs a dark, clear sky.</p>
+        </div>
       </section>
       <section class="card pop" id="trackPanel" aria-label="Choose what to track" hidden>
         <h2>What to track</h2>
@@ -81,11 +98,13 @@
 
     <div class="words">
       <div class="place" id="place"></div>
-      <div class="sub"><span id="when"></span><span class="tag" id="tag" hidden></span><span id="note" hidden></span></div>
+      <div class="sub"><span id="who"></span><span id="when"></span><span class="tag" id="tag" hidden></span><span id="note" hidden></span></div>
     </div>
     <div class="tools">
       <button class="pill live-back" type="button" id="liveBtn" hidden>Back to live</button>
       <button class="icon-btn" type="button" id="dateBtn" aria-label="Pick a date" title="Pick a date" aria-expanded="false" aria-controls="datePanel"><svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10.5h16M8.5 3.5v4M15.5 3.5v4"/></svg></button>
+      <button class="icon-btn" type="button" id="spotBtn" aria-label="Flyovers of a place" title="Flyovers of a place" aria-expanded="false" aria-controls="spotPanel"><svg viewBox="0 0 24 24"><path d="M12 20.500c4-4.300 6-7.500 6-10.200A6 6 0 0 0 6 10.300c0 2.700 2 5.900 6 10.200z"/><circle cx="12" cy="10.200" r="2.200"/></svg></button>
+      <button class="icon-btn" type="button" id="viewBtn"><svg viewBox="0 0 24 24"><path d="M4 8.500A2.500 2.500 0 0 1 6.500 6H8l1.300-2h5.400L16 6h1.500A2.500 2.500 0 0 1 20 8.500v8a2.500 2.500 0 0 1-2.500 2.500h-11A2.500 2.500 0 0 1 4 16.500z"/><circle cx="12" cy="12.300" r="3.300"/></svg></button>
       <button class="icon-btn wide" type="button" id="trackBtn" title="Choose what to track" aria-expanded="false" aria-controls="trackPanel"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.6"/><path d="M4.2 16.5c-1.6 2-2 3.4-1.2 4 1.6 1.200 7.200-1.700 12.200-6.400s7.600-9.300 6-10.500c-.8-.6-2.500-.1-4.700 1.200"/></svg><span id="trackName">ISS</span></button>
       <button class="icon-btn muted" type="button" id="musicBtn" aria-label="Music" title="Music" aria-expanded="false" aria-controls="musicPanel"><svg viewBox="0 0 24 24"><path d="M9 17.500V6l10-2v11.500"/><circle cx="6.500" cy="17.500" r="2.500"/><circle cx="16.500" cy="15.500" r="2.500"/><path class="slash" d="M4 4l16 16"/></svg></button>
       <button class="icon-btn" type="button" id="infoBtn" aria-label="Orbit details" title="Orbit details" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 11v5.500M12 7.700v.1"/></svg></button>
@@ -115,6 +134,7 @@
 <script src="js/globe.js"></script>
 <script src="js/models.js"></script>
 <script src="js/camera.js"></script>
+<script src="js/flyovers.js"></script>
 <script src="js/music.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/main.js"></script>

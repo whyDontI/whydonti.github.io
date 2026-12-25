@@ -3,6 +3,7 @@
    To add a satellite: add an entry to BO.TRACKS, a model in models.js, and its line in data/orbit-snapshot.js.
    To add another kind of thing, such as a flight: give the entry its own `source` with
      locate(track, ms) -> { state, quality, pos, vel, ... }   (see `satellite` below)
+     range(track)      -> [from, to] in ms, where flyover times can be worked out
      refresh(track)    -> Promise, called now and then while the page is open.
    The globe, camera, picker and info card only use what locate() returns. */
 window.BO = window.BO || {};
@@ -139,6 +140,8 @@ window.BO = window.BO || {};
         speedKmS: Math.sqrt(v.x * v.x + v.y * v.y + v.z * v.z)
       };
     },
+    /* The stretch of time where flyovers can be worked out at all */
+    range: function (track) { return [track.orbit.epoch - FAR, track.orbit.epoch + FAR]; },
     /* One lap, centred on the object, for the soft orbit line */
     path: function (track, ms, steps) {
       var lap = this.periodMs(track), pts = [], guess = this.locate(track, ms).quality === 'guess';

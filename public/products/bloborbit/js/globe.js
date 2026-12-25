@@ -108,6 +108,8 @@ window.BO = window.BO || {};
     return h;
   }
 
+  BO.landHeight = function (lat, lon) { return Math.max(0, landHeight(lat, lon)); };
+
   function buildLand(detail) {
     var g = new THREE.IcosahedronGeometry(1, detail), p = g.attributes.position.array, n = p.length;
     var col = new Float32Array(n), glow = new Float32Array(n / 3), i, k;
