@@ -1,14 +1,19 @@
-/* BlobDrive's generated chords and plucks, with more air and echo, over a soft low hum. No recordings. */
+/* BlobDrive's generated chords and plucks, with a warmer echo, over a soft low hum. No recordings and no noise layers. */
 window.BO = window.BO || {};
 (function () {
   var CHORDS = [[48, 55, 59, 62, 64], [45, 52, 55, 59, 60], [41, 48, 52, 57, 60], [43, 50, 55, 59, 62]];
   var PLUCKS = [60, 62, 64, 67, 69, 72, 74, 76, 79, 81];
   function mtof(n) { return 440 * Math.pow(2, (n - 69) / 12); }
-  function makeImpulse(ctx, sec, decay) {
-    var len = Math.floor(ctx.sampleRate * sec), buf = ctx.createBuffer(2, len, ctx.sampleRate);
+  /* A short, warm echo. Raw noise here sounds like radio hiss, so it is filtered, and gets darker as it fades. */
+  function makeImpulse(ctx, sec) {
+    var rate = ctx.sampleRate, len = Math.floor(rate * sec), buf = ctx.createBuffer(2, len, rate);
     for (var c = 0; c < 2; c++) {
-      var d = buf.getChannelData(c);
-      for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
+      var d = buf.getChannelData(c), a = 0, b = 0;
+      for (var i = 0; i < len; i++) {
+        var t = i / len, k = 1 - Math.exp(-2 * Math.PI * (1500 - 1000 * t) / rate);
+        a += (Math.random() * 2 - 1 - a) * k; b += (a - b) * k;
+        d[i] = b * Math.min(1, i / (rate * 0.03)) * Math.pow(1 - t, 2.4);
+      }
     }
     return buf;
   }
@@ -21,14 +26,15 @@ window.BO = window.BO || {};
       if (this.ctx) { this.ctx.resume(); return; }
       var AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
-      var ctx = this.ctx = new AC(), self = this;
+      /* 'playback' asks for a bigger sound buffer, so a busy computer does not make the music crackle */
+      var ctx = this.ctx = new AC({ latencyHint: 'playback' }), self = this;
       var master = this.master = ctx.createGain();
       master.gain.value = 0; master.connect(ctx.destination);
       master.gain.setTargetAtTime(this.level(), ctx.currentTime, 1.4);
       var comp = ctx.createDynamicsCompressor(); comp.connect(master);
       var dry = ctx.createGain(); dry.gain.value = 0.5; dry.connect(comp);
-      var conv = ctx.createConvolver(); conv.buffer = makeImpulse(ctx, 7.5, 1.9);
-      var wet = ctx.createGain(); wet.gain.value = 0.85; conv.connect(wet); wet.connect(comp);
+      var conv = ctx.createConvolver(); conv.buffer = makeImpulse(ctx, 3.6);
+      var wet = ctx.createGain(); wet.gain.value = 0.32; conv.connect(wet); wet.connect(comp);
       this.out = ctx.createGain(); this.out.gain.value = 0.9; this.out.connect(dry); this.out.connect(conv);
 
       this.delay = ctx.createDelay(2); this.delay.delayTime.value = 0.86;
@@ -49,23 +55,19 @@ window.BO = window.BO || {};
         o.type = 'sine'; o.frequency.value = h[0]; o.detune.value = i * 3; v.gain.value = h[1];
         o.connect(v); v.connect(g); o.start();
       });
-      var len = ctx.sampleRate * 4, buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
-      for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
-      var air = ctx.createBufferSource(); air.buffer = buf; air.loop = true;
-      var f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 260;
-      var ag = ctx.createGain(); ag.gain.value = 0.5;
-      air.connect(f); f.connect(ag); ag.connect(g); air.start();
       var lfo = ctx.createOscillator(), depth = ctx.createGain();
       lfo.frequency.value = 0.07; depth.gain.value = 0.018; lfo.connect(depth); depth.connect(g.gain); lfo.start();
     },
     tick: function () {
       var ctx = this.ctx;
       if (ctx.state !== 'running') return;
+      /* If the page was too busy to be on time, start late rather than halfway through a note, which would click */
+      this.nextChord = Math.max(this.nextChord, ctx.currentTime + 0.05); this.nextPluck = Math.max(this.nextPluck, ctx.currentTime + 0.05);
       while (this.nextChord < ctx.currentTime + 1.5) {
         this.playChord(CHORDS[this.chordIdx++ % CHORDS.length], this.nextChord, 14);
         this.nextChord += 15;
       }
-      while (this.nextPluck < ctx.currentTime + 0.6) {
+      while (this.nextPluck < ctx.currentTime + 1.5) {
         this.pluck(this.nextPluck);
         this.nextPluck += 1.8 + Math.random() * 4.2 + (Math.random() < 0.25 ? 4 : 0);
       }
@@ -106,7 +108,17 @@ window.BO = window.BO || {};
       o1.connect(g); o2.connect(g2); g2.connect(g);
       o1.start(t); o2.start(t); o1.stop(t + 4.6); o2.stop(t + 4.6);
     },
-    apply: function () { if (this.ctx) this.master.gain.setTargetAtTime(this.level(), this.ctx.currentTime, 0.15); },
-    pause: function (on) { if (this.ctx) { if (on) this.ctx.suspend(); else this.ctx.resume(); } }
+    apply: function () { if (this.ctx && !this.held) this.master.gain.setTargetAtTime(this.level(), this.ctx.currentTime, 0.15); },
+    /* Fade before stopping and after starting again, so hiding the tab does not click */
+    pause: function (on) {
+      var self = this, ctx = this.ctx;
+      if (!ctx) return;
+      clearTimeout(this.holdTimer); this.held = on;
+      if (on) {
+        this.master.gain.cancelScheduledValues(ctx.currentTime);
+        this.master.gain.setTargetAtTime(0, ctx.currentTime, 0.05);
+        this.holdTimer = setTimeout(function () { if (self.held) ctx.suspend(); }, 400);
+      } else { ctx.resume(); this.apply(); }
+    }
   };
 })();
