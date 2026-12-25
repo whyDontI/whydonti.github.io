@@ -19,8 +19,8 @@ window.BO = window.BO || {};
   /* app: { state, setDate(ms), goLive(), follow(id), show(id, on), setMusic(), save(), start() } */
   BO.buildUi = function (app) {
     var S = app.state, body = document.body, started = false, quietTimer = 0, open = null;
-    var panels = { date: $('datePanel'), spot: $('spotPanel'), track: $('trackPanel'), music: $('musicPanel') };
-    var buttons = { date: $('dateBtn'), spot: $('spotBtn'), track: $('trackBtn'), music: $('musicBtn') };
+    var panels = { date: $('datePanel'), spot: $('spotPanel'), track: $('trackPanel'), music: $('musicPanel'), jeep: $('jeepPanel') };
+    var buttons = { date: $('dateBtn'), spot: $('spotBtn'), track: $('trackBtn'), music: $('musicBtn'), jeep: $('jeepBtn') };
 
     /* ---- Fading ---- */
     function wake() {
@@ -45,6 +45,8 @@ window.BO = window.BO || {};
         panels[k].hidden = k !== name;
         buttons[k].setAttribute('aria-expanded', k === name ? 'true' : 'false');
       });
+      app.holdJeep(name === 'jeep');
+      if (name === 'jeep') $('jeepGo').focus({ preventScroll: true });
       if (name === 'date') fillDate();
       if (name === 'spot') { BO.loadCities().catch(function () {}); lookAhead(); }
       wake();
@@ -120,6 +122,8 @@ window.BO = window.BO || {};
       if (S.follow !== named.id) { app.follow(named.id); drawTracks(); drawName(); }
       $('nameStory').blur(); hideNameSoon(); story.open();
     });
+
+    $('jeepStay').addEventListener('click', function () { openPanel(null); $('jeepBtn').focus({ preventScroll: true }); });
 
     /* ---- Places and flyovers ---- */
     var found = [], lastTop = 0, spotJob = 0;
@@ -248,7 +252,7 @@ window.BO = window.BO || {};
       started = true;
       $('intro').classList.add('gone'); $('intro').inert = true;
       setTimeout(function () { $('intro').hidden = true; }, 1200);
-      body.classList.add('started'); $('storyCard').inert = false; $('bar').inert = false; $('infoCard').inert = false;
+      body.classList.add('started'); $('storyCard').inert = $('jeepBtn').inert = false; $('bar').inert = false; $('infoCard').inert = false;
       drawMusic(); wake(); app.start();
     }
     $('go').addEventListener('click', function () { begin(true); });
@@ -267,6 +271,14 @@ window.BO = window.BO || {};
         function pick() { chooseSpot({ name: BO.nameSpot(ll.lat, ll.lon), lat: ll.lat, lon: ll.lon }); }
         if (open !== 'spot') openPanel('spot');
         BO.loadCities().then(pick, pick);
+      },
+      askJeep: function () { if (started) openPanel('jeep'); },
+      /* An invisible button rides on top of the jeep, so the keyboard and screen readers can reach it too */
+      placeJeep: function (p) {
+        var b = $('jeepBtn');
+        if (!p) { if (!b.hidden && document.activeElement !== b) b.hidden = true; return; }
+        b.hidden = false;
+        b.style.transform = 'translate(' + p.x.toFixed(1) + 'px,' + p.y.toFixed(1) + 'px) translate(-50%,-50%)';
       },
       /* Keeps the label beside its satellite */
       placeName: function (project) {

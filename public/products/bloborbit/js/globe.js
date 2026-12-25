@@ -294,8 +294,15 @@ window.BO = window.BO || {};
   BO.buildGlobe = function (small, pointScale) {
     var globe = new THREE.Group(), mat = BO.cozyMaterial();
     globe.add(new THREE.Mesh(buildSea(small ? 32 : 40), mat));
-    globe.add(new THREE.Mesh(buildLand(small ? 58 : 72), mat));
-    buildTrees(mat, small ? 11000 : 16000).concat(buildMountains(mat, 9000)).forEach(function (m) { globe.add(m); });
+    var land = buildLand(small ? 58 : 72), blocks = [];
+    globe.add(new THREE.Mesh(land, mat));
+    buildTrees(mat, small ? 11000 : 16000).concat(buildMountains(mat, 9000)).forEach(function (m, k) {
+      globe.add(m);
+      /* Where everything stands and how wide it is, for the jeep to steer around */
+      var e = m.instanceMatrix.array;
+      for (var i = 0; i < e.length; i += 16) blocks.push(e[i + 12], e[i + 13], e[i + 14], Math.hypot(e[i], e[i + 1], e[i + 2]) * (k < 2 ? 0.62 : 1));
+    });
+    globe.userData.ground = { tris: land.attributes.position.array, blocks: blocks };
     globe.add(buildCities(pointScale));
     var clouds = buildClouds(small ? 170 : 230);
     clouds.renderOrder = 3;

@@ -40,6 +40,7 @@
   });
   var spot = BO.buildSpot('#ffe2ae'); scene.add(spot);
   var pin = BO.buildPin(); globe.add(pin);
+  var jeep = BO.jeep = new BO.Jeep(globe, globe.userData.ground, reduceMotion);
   rig.view = state.view;
 
   function resize() {
@@ -71,6 +72,7 @@
     var t = track();
     rig.wide = t.source.locate(t, now()).state === 'before-launch';
     rig.glide(); refreshText(); dirty = true;
+    jeep.unseen = 99; jeep.seekAt = 0;
   }
 
   var app = {
@@ -92,6 +94,7 @@
     setView: function (id) { state.view = rig.view = id; save(); rig.glide(); dirty = true; },
     setSpot: function (s) { state.spot = s; BO.placePin(pin, s); dirty = true; },
     refreshText: function () { refreshText(); },
+    holdJeep: function (on) { jeep.paused = on; dirty = true; },
     makeRoom: function (x, y) { room.toX = x; room.toY = y; dirty = true; },
     start: function () { rig.touched(); }
   };
@@ -104,9 +107,8 @@
   /* ---- Taps on the scene ---- */
   var toCam = new THREE.Vector3(), onScreen = new THREE.Vector3();
   /* Screen position of a satellite, or null when it is off screen or behind the Earth */
-  function project(t) {
-    if (!t.model.visible) return null;
-    var p = t.model.position;
+  function project(t) { return t.model.visible ? projectAt(t.model.position, 2.6 * t.model.scale.x) : null; }
+  function projectAt(p, size) {
     toCam.copy(p).sub(camera.position);
     var len = toCam.length(); toCam.divideScalar(len);
     var near = -toCam.dot(camera.position), miss = camera.position.lengthSq() - near * near;
@@ -114,7 +116,7 @@
     onScreen.copy(p).project(camera);
     if (onScreen.z > 1 || Math.abs(onScreen.x) > 1 || Math.abs(onScreen.y) > 1) return null;
     var h = holder.clientHeight;
-    return { x: (onScreen.x + 1) / 2 * holder.clientWidth, y: (1 - onScreen.y) / 2 * h, r: 2.6 * t.model.scale.x / len * h / (2 * Math.tan(camera.fov * BO.RAD / 2)) };
+    return { x: (onScreen.x + 1) / 2 * holder.clientWidth, y: (1 - onScreen.y) / 2 * h, r: size / len * h / (2 * Math.tan(camera.fov * BO.RAD / 2)) };
   }
   rig.onTap = function (x, y, finger) {
     var box = holder.getBoundingClientRect(), best = null, bestD = Infinity;
@@ -125,6 +127,8 @@
       if (d < Math.max(finger ? 34 : 24, p.r) && d < bestD) { best = t; bestD = d; }
     });
     if (best) return ui.showName(best);
+    var j = jeepOnScreen();
+    if (j && Math.hypot(j.x - x, j.y - y) < Math.max(finger ? 32 : 22, j.r)) return ui.askJeep();
     /* Where does the tap meet the ground? */
     var ray = onScreen.set(x / box.width * 2 - 1, 1 - y / box.height * 2, 0.5).unproject(camera).sub(camera.position).normalize();
     var b = ray.dot(camera.position), c = camera.position.lengthSq() - BO.R * BO.R, q = b * b - c;
@@ -132,6 +136,19 @@
     ray.multiplyScalar(-b - Math.sqrt(q)).add(camera.position);
     ui.tapGround(BO.latLon(ray, now()));
   };
+
+  var jeepAt = new THREE.Vector3(), path = new THREE.Vector3();
+  /* Null as well when it is only a speck, so it never steals taps meant for the ground */
+  function jeepOnScreen() {
+    if (!jeep.placed) return null;
+    var p = projectAt(globe.localToWorld(jeepAt.copy(jeep.car.position)), 0.75);
+    return p && p.r > 4 ? p : null;
+  }
+  function inView(p) { return !!projectAt(globe.localToWorld(jeepAt.copy(p)), 1); }
+  function pathBelow(minutes) {
+    var t = track(), ms = now() + minutes * 60000, ll = BO.latLon(t.source.locate(t, ms).pos, ms);
+    return BO.onGlobe(ll.lat, ll.lon, 1, path);
+  }
 
   /* 1 in full sun, 0 in the Earth's shadow */
   function sunlight(p) {
@@ -166,7 +183,9 @@
     BO.TRACKS.forEach(function (t) { t.model.scale.setScalar(Math.max(1, Math.min(6, camera.position.distanceTo(t.model.position) / 62))); });
     if (pin.visible) pin.scale.setScalar(Math.max(1.5, Math.min(7, camera.position.distanceTo(pin.getWorldPosition(X)) / 26)));
     camera.updateMatrixWorld();
+    jeep.update(dt, inView, pathBelow);
     ui.placeName(project);
+    ui.placeJeep(jeepOnScreen());
 
     spot.visible = f.at.state === 'flying';
     spot.position.copy(f.at.pos).setLength(BO.R + 0.9);

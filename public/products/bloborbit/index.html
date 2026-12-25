@@ -68,6 +68,7 @@
     <div id="storyBody" role="tabpanel" tabindex="0"></div>
   </section>
 
+  <button class="jeep-btn" type="button" id="jeepBtn" aria-label="Little red jeep" aria-expanded="false" aria-controls="jeepPanel" hidden inert></button>
   <div class="name-tag" id="nameTag" inert><b id="nameText"></b><button class="pill small" type="button" id="nameFollow">Follow</button><button class="pill small" type="button" id="nameStory">Story</button></div>
   <div class="say" id="say" role="status"></div>
 
@@ -99,6 +100,12 @@
       <section class="card pop" id="trackPanel" aria-label="Choose what to track" hidden>
         <h2>What to track</h2>
         <ul id="trackList"></ul>
+      </section>
+      <section class="card pop" id="jeepPanel" role="dialog" aria-labelledby="jeepAsk" hidden>
+        <h2 id="jeepAsk">Want to drive this jeep?</h2>
+        <p>It comes from BlobDrive, a calm little driving game.</p>
+        <a class="go" id="jeepGo" href="/products/blobdrive/">Drive in BlobDrive</a>
+        <button class="pill" type="button" id="jeepStay">Stay here</button>
       </section>
       <section class="card pop" id="musicPanel" aria-label="Music" hidden>
         <h2>Music</h2>
@@ -145,6 +152,7 @@
 <script src="js/tracks.js"></script>
 <script src="js/globe.js"></script>
 <script src="js/models.js"></script>
+<script src="js/jeep.js"></script>
 <script src="js/camera.js"></script>
 <script src="js/flyovers.js"></script>
 <script src="js/music.js"></script>

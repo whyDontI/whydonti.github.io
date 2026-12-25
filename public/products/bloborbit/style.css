@@ -144,6 +144,10 @@ a { color: inherit; }
 .say { position: absolute; left: 50%; bottom: calc(100px + env(safe-area-inset-bottom, 0px)); z-index: 2; transform: translateX(-50%); padding: 7px 18px; border-radius: 999px; background: var(--glass-solid); border: 1px solid var(--glass-edge); font-weight: 700; opacity: 0; pointer-events: none; transition: opacity 0.5s ease; }
 .say.on { opacity: 1; }
 
+.jeep-btn { position: absolute; left: 0; top: 0; z-index: 1; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: none; pointer-events: none; }
+#jeepPanel .go { display: flex; align-items: center; justify-content: center; width: 100%; margin-top: 16px; text-decoration: none; }
+#jeepPanel .pill { width: 100%; min-height: 44px; margin-top: 10px; }
+
 /* ---- Start panel ---- */
 .intro { position: absolute; inset: 0; z-index: 5; display: flex; overflow-y: auto; padding: 16px; background: radial-gradient(ellipse at center, rgba(26, 21, 48, 0.05), rgba(26, 21, 48, 0.5)); transition: opacity 1.1s ease; }
 .intro.gone { opacity: 0; pointer-events: none; }
