@@ -1,4 +1,4 @@
-/* Just for fun: pretend planes, balloons, UFOs, asteroids and little spaceships. None of it is real data.
+/* Just for fun: pretend planes, balloons, UFOs, asteroids, little spaceships and one flying cottage. None of it is real data.
    Everything lives in the globe's own turning frame. `s` is a size that grows with distance, so far things can still be seen. */
 window.BO = window.BO || {};
 (function () {
@@ -73,6 +73,20 @@ window.BO = window.BO || {};
     [-1, 1].forEach(function (s) { p.push(box(0.14, 0.07, 0.07, '#5b4658', s * 0.22, 0.82, 0.52), box(0.05, 0.05, 0.03, '#2b2440', s * 0.09, 0.75, 0.76)); [-1, 1].forEach(function (z) { p.push(box(0.12, 0.28, 0.12, '#5b4658', s * 0.17, 0.12, z * 0.32)); }); });
     return p;
   }
+  /* A round cottage on a wooden deck, held up by a dome of balloons. The balloons are drawn on their own, so some can float off */
+  function house() {
+    var p = [drum(0.76, 0.6, 0.15, '#8a5f45', 0, -1.5, 0), drum(0.5, 0.55, 0.62, '#f8e6c8', 0, -1.12, 0, 0, 8), drum(0.05, 0.86, 0.62, '#eeb04e', 0, -0.52, 0, 0, 8), drum(0.8, 0.88, 0.09, '#cf8138', 0, -0.83, 0, 0, 8),
+      box(0.24, 0.42, 0.06, '#4fa39c', -0.19, -1.21, 0.5), ball(0.05, '#ffe2ae', -0.19, -1.1, 0.53, 1, 0.6, 1), box(0.34, 0.34, 0.05, '#8a5f45', 0.2, -1.1, 0.49), box(0.26, 0.26, 0.06, '#ffe2ae', 0.2, -1.1, 0.5, 0, 1), box(0.36, 0.09, 0.1, '#f29ab5', 0.2, -1.31, 0.54),
+      box(0.06, 0.26, 0.26, '#ffe2ae', 0.52, -1.08, -0.05, 0, 1), box(0.06, 0.26, 0.26, '#ffe2ae', -0.52, -1.08, -0.05, 0, 1), box(0.26, 0.26, 0.06, '#ffe2ae', 0, -1.08, -0.52, 0, 1), ball(0.08, '#ffd98a', -0.6, -1.32, 0.34, 1.2, 1, 1)];
+    for (var i = 0; i < 5; i++) { p.push(box(0.2, 0.03, 0.03, '#d9b48a', 0.45, -1.66 - i * 0.12, 0.45)); var g = new THREE.BoxGeometry(0.018, 0.95, 0.018); g.translate(0, 0.42, 0); g.rotateZ(0.42); g.rotateY(i * PI * 0.4); p.push(put(g, '#e9d3b4', 0, -0.26, 0)); }
+    return p;
+  }
+  function puff() { return [ball(0.27, [1, 1, 1], 0, 0, 0, 1.16, 1, 0.14), drum(0.02, 0.06, 0.07, [0.8, 0.8, 0.8], 0, -0.33, 0, 0, 5)]; }
+  function dog() {
+    var p = [ball(0.12, '#c98a55', 0, 0, 0), ball(0.07, '#f8e6c8', 0, -0.03, 0.1), ball(0.028, '#2b2440', 0, -0.005, 0.17)];
+    [-1, 1].forEach(function (x) { p.push(ball(0.06, '#8a5a3a', x * 0.115, 0.02, 0, 1.6), ball(0.02, '#2b2440', x * 0.05, 0.04, 0.105)); });
+    return p;
+  }
   function heart() {
     var tip = new THREE.ConeGeometry(0.52, 0.8, 8); tip.rotateX(PI); tip.scale(1, 1, 0.5);
     return [ball(0.3, [1, 1, 1], -0.23, 0.2, 0, 1, 0.55), ball(0.3, [1, 1, 1], 0.23, 0.2, 0, 1, 0.55), put(tip, [1, 1, 1], 0, -0.34, 0)];
@@ -98,6 +112,7 @@ window.BO = window.BO || {};
     }
     kind('plane', plane, ground, 14); kind('balloon', balloon, cloth, 40, true); kind('ufo', ufo, ground, 4); kind('rock', rock, space, 3);
     kind('whale', whale, space, 2); kind('bud', bud, space, 2); kind('cow', cow, space, 1); kind('heart', heart, plain, 40, true); kind('star', star, plain, 90, true);
+    kind('house', house, ground, 1); kind('puff', puff, cloth, 24, true); kind('dog', dog, ground, 1);
     var beam = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.75, 1, 12, 1, true), beamMat); beam.visible = false; beam.renderOrder = 5; group.add(beam);
 
     /* ---- Who is out there ---- */
@@ -116,6 +131,12 @@ window.BO = window.BO || {};
       var a = V(rand(-1, 1), rand(-0.4, 0.4), rand(-1, 1)).normalize(), b = V(rand(-1, 1), rand(0.4, 1), rand(-1, 1)).cross(a).normalize(), lead = add(d[0], { a: a, b: b, high: d[1], go: d[2], big: 1.5 });
       lead.pal = add(d[0], { a: a, b: b, high: d[1] + 2, go: d[2] - 0.07, big: 0.8 }); lead.pal.pal = lead;
     });
+    /* One house, on a slow lap that never comes near Bengaluru but starts on that side of the world */
+    var axis = V(); do { axis.set(rand(-1, 1), rand(-1, 1), rand(-1, 1)).normalize(); } while (Math.abs(Math.abs(axis.dot(HOME)) - 0.5) > 0.15);
+    var near = V().copy(HOME).addScaledVector(axis, -axis.dot(HOME)).normalize();
+    add('house', { a: near, b: V().crossVectors(axis, near), go: rand(-0.5, 0.3), wide: 1.6, big: 1.35, off: 0 });
+    var DOME = [];
+    for (var n = 0; n < 17; n++) { var far = 0.86 * Math.sqrt(n / 16), way = n * 2.4; DOME.push(V(Math.cos(way) * far, 1.12 - far * far * 0.62 + (n % 3) * 0.05, Math.sin(way) * far)); }
     var rocks = toys.filter(function (t) { return t.kind === 'rock'; }), pass = { wait: 6, u: 1, p: V(0, 145, 0), d: V(1, 0, 0) };
 
     /* ---- Sparkles, hearts and tiny balloons ---- */
@@ -139,10 +160,10 @@ window.BO = window.BO || {};
        with their feet towards the bottom of the screen.
        most: how directly they may point at the camera, from 0 to 1 */
     function lean(t, most, out) {
-      out.copy(t.up); if (t.s < 0.8) return out;
+      out.copy(t.up); if (t.s < 0.8 && !t.wide) return out;
       var to = W.copy(eye).sub(t.pos).normalize(), c = out.dot(to); if (c <= most) return out;
       out.addScaledVector(to, -c).addScaledVector(over, 1.4 * smooth((c - most) * 3)).addScaledVector(to, -out.dot(to)).normalize().multiplyScalar(Math.sqrt(1 - most * most)).addScaledVector(to, most);
-      return out.lerp(t.up, 1 - smooth((t.s - 0.8) / 0.8)).normalize();
+      return t.wide ? out : out.lerp(t.up, 1 - smooth((t.s - 0.8) / 0.8)).normalize();
     }
     function drift(t, wide, slow) {
       var a = t.seed + (still ? 0 : time * slow), lat = t.spot[0] + Math.sin(a) * wide, lon = t.spot[1] + Math.cos(a) * wide / Math.cos(t.spot[0] * BO.RAD);
@@ -198,6 +219,19 @@ window.BO = window.BO || {};
         var a = still ? t.seed : time * (0.25 + t.n * 0.1) + t.seed; t.up.set(Math.sin(a), Math.cos(a), 0.4).normalize(); t.f.crossVectors(t.up, W.set(0.3, 0.1, 1)).normalize();
         if (t.act >= 0) { if (still) t.puff = 1; else { t.puff = 1 + t.act * 1.5; if (t.act > 0.22) { t.gone = true; t.act = -1; t.puff = 1; burst(t.pos, W.copy(t.pos).normalize(), 26, t.s * Math.max(0.9, t.big) * 1.7); } } if (t.act > 3) t.act = -1; }
       },
+      house: function (t, dt) {
+        if (!still) t.go += dt * 0.006;
+        t.up.copy(t.a).multiplyScalar(Math.cos(t.go)).addScaledVector(t.b, Math.sin(t.go)); t.pos.copy(t.up).multiplyScalar(R + 4.6); lean(t, 0.24, L); t.up.copy(L);
+        /* Mostly turned towards you, so the door and the lit window can be seen */
+        t.f.copy(eye).sub(t.pos).normalize().addScaledVector(X.crossVectors(t.up, t.f.copy(eye).normalize()), 0.45); t.f.addScaledVector(t.up, -t.f.dot(t.up)).normalize();
+        var a = t.act, bob = still ? 0 : Math.sin(time * 0.6 + t.seed) * 0.1 + (a >= 0 ? Math.sin(a * 5) * 0.22 * smooth(a * 2) * smooth((3.4 - a) * 0.8) : 0);
+        t.pos.addScaledVector(t.up, (2.5 + bob) * t.s);
+        if (a >= 0) {
+          while (!still && t.off < 5 && a > t.next) { t.next += 0.22; inside(t, DOME[16 - t.off], t.s * t.big, W); bit('puff', W, V(1, 0, 0).applyQuaternion(face).multiplyScalar(rand(-0.6, 0.6) * t.s).addScaledVector(t.up, rand(0.5, 0.8) * t.s), 3.6, t.s * t.big, TINTS[(16 - t.off) % 6], null, t.up.clone()); t.off++; }
+          if (a > 4.6) { t.act = -1; t.off = 0; t.back = 0; }
+        }
+        if (t.back < 1) t.back += dt * 0.8;
+      },
       whale: ship, bud: ship
     };
     function ship(t, dt) {
@@ -218,6 +252,17 @@ window.BO = window.BO || {};
         if (a > 3.4) t.act = -1;
       }
     }
+    /* A spot given in a thing's own shape, out in the globe's frame */
+    function inside(t, v, s, out) { X.crossVectors(t.up, t.f); return out.copy(t.pos).addScaledVector(X, v.x * s).addScaledVector(t.up, v.y * s).addScaledVector(t.f, v.z * s); }
+    var WINDOW = V();
+    function dress(t, s) {
+      DOME.forEach(function (d, i) {
+        if (i > 16 - t.off) return;
+        var k = s * (i > 11 && t.back < 1 ? smooth(t.back) : 1); if (k > 0.02) stamp('puff', inside(t, d, s, W), t.f, t.up, k, k, k, TINTS[i % 6]);
+      });
+      /* Someone wants to see who knocked */
+      if (t.act >= 0) { var out = smooth((t.act - 0.3) * 2.5) * smooth((4.4 - t.act) * 2.5), nod = still ? 0 : Math.sin(t.act * 7) * 0.025; if (out > 0.05) stamp('dog', inside(t, WINDOW.set(0.2, -1.2 + out * 0.12 + nod, 0.46 + out * 0.14), s, W), t.f, t.up, s * out * 1.25, s * out * 1.25, s * out * 1.25); }
+    }
     var herd = { pos: V(), up: V(), f: V(), s: 0, on: null };
 
     /* A new pass, well clear of the Earth: beside it on a wide screen, above it on a tall one, so it never looks like it is falling */
@@ -237,7 +282,7 @@ window.BO = window.BO || {};
       m.setMatrixAt(i, M2.makeBasis(X, Y, Z).scale(S.set(sx, sy, sz)).setPosition(pos)); if (m.tint) m.setColorAt(i, color);
       count[name] = i + 1;
     }
-    function onScreen(t) { return ctx.project(ctx.globe.localToWorld(P.copy(t.pos)), 0.95 * t.s * t.big); }
+    function onScreen(t) { return ctx.project(ctx.globe.localToWorld(P.copy(t.pos)), 0.95 * t.s * t.big * (t.wide || 1)); }
     /* Step aside rather than sit in front of the followed satellite, the camera or Bengaluru */
     function mayShow(t) {
       var away = t.pos.distanceTo(eye); if (away < 9) return false;
@@ -248,19 +293,20 @@ window.BO = window.BO || {};
       return P.copy(HOME).multiplyScalar(R).distanceTo(eye) > 75 || clear(ctx.project(ctx.globe.localToWorld(P), 2.6));
     }
     function drawTag() {
-      var p = chosen && chosenFor > 0 && !document.body.classList.contains('ambient') && ctx.project(ctx.globe.localToWorld(P.copy(chosen.tagAt || chosen.pos)), (chosen.kind === 'plane' ? 3.4 : chosen.kind === 'ufo' ? 1.1 : 1.5) * chosen.s * chosen.big);
+      var p = chosen && chosenFor > 0 && !document.body.classList.contains('ambient') && ctx.project(ctx.globe.localToWorld(P.copy(chosen.tagAt || chosen.pos)), (chosen.kind === 'plane' ? 3.4 : chosen.kind === 'ufo' ? 1.1 : chosen.wide || 1.5) * chosen.s * chosen.big);
       tag.hidden = !p; if (!p) return;
       var w = tag.offsetWidth / 2 + 10, x = Math.max(w, Math.min(window.innerWidth - w, p.x)), above = p.y - p.r > tag.offsetHeight + 80;
       tag.style.transform = 'translate(' + x.toFixed(1) + 'px,' + (above ? p.y - p.r - 8 : Math.max(70, p.y + p.r + 8)).toFixed(1) + 'px) translate(-50%,' + (above ? '-100%' : '0') + ')';
     }
 
     /* How long each act is, and how much bigger it gets meanwhile */
-    var ENDS = { plane: [2.7, 0.3], balloon: [4, 0.35], ufo: [5.2, 0.7] };
+    var ENDS = { plane: [2.7, 0.3], balloon: [4, 0.35], ufo: [5.2, 0.7], house: [4.6, 0.45] };
     var SAY = {
       plane: function (t) { return [t.from[0] + ' to ' + t.to[0], 'A pretend flight']; }, balloon: function () { return ['Up, up and away!']; }, ufo: function () { return ['Moo?', 'The cow gets home safely']; },
-      rock: function () { return ['Make a wish!']; }, whale: function () { return ['Whoosh!', 'Back in a blink']; }, bud: function () { return ['Whoosh!', 'Back in a blink']; }
+      rock: function () { return ['Make a wish!']; }, whale: function () { return ['Whoosh!', 'Back in a blink']; }, bud: function () { return ['Whoosh!', 'Back in a blink']; },
+      house: function () { return ['Woof! Nice view up here', 'A cottage on the breeze']; }
     };
-    var NOTES = { plane: [72, 76, 79], balloon: [67, 72, 74], ufo: [64, 71, 64], rock: [84, 81, 79, 76], whale: [60, 67, 76], bud: [64, 71, 79] };
+    var NOTES = { plane: [72, 76, 79], balloon: [67, 72, 74], ufo: [64, 71, 64], rock: [84, 81, 79, 76], whale: [60, 67, 76], bud: [64, 71, 79], house: [65, 69, 72, 77] };
     function play(t) {
       if (t.kind === 'ufo') { if (herd.on) herd.on.act = -1; var n = t.foot.clone().normalize(), la = Math.asin(Math.max(-1, Math.min(1, n.y))) / BO.RAD; t.hold = [la, Math.atan2(-n.z, n.x) / BO.RAD]; }
       t.act = 0; t.next = 0; t.tagAt = t.kind === 'rock' || t.pal ? t.pos.clone() : null;
@@ -293,6 +339,7 @@ window.BO = window.BO || {};
           t.show += ((t.may ? 1 : 0) - t.show) * (still ? 1 : 1 - Math.exp(-4 * dt));
           var s = t.s * t.big * t.show * (t.grow === undefined ? 1 : t.grow) * (t.puff || 1); t.seen = s > 0.12;
           if (t.seen) stamp(t.kind, t.pos, t.f, t.up, s / Math.sqrt(t.long || 1), s / Math.sqrt(t.long || 1), s * (t.long || 1), t.tint);
+          if (t.seen && t.wide) dress(t, s);
         });
         if (herd.on && herd.s > 0.02) stamp('cow', herd.pos, herd.f, herd.up, herd.s, herd.s, herd.s);
         bits = bits.filter(function (b) { return (b.age += dt) < b.life; });
@@ -300,7 +347,7 @@ window.BO = window.BO || {};
         bits.forEach(function (b) {
           if (!still) { b.p.addScaledVector(b.v, dt); if (b.k === 'star' && !b.long) b.v.multiplyScalar(1 - 1.2 * dt); }
           var s = b.s * smooth(b.age * 6) * smooth((b.life - b.age) * 2);
-          if (b.k === 'balloon') stamp('balloon', b.p, W.set(-b.p.z, 0, b.p.x).normalize(), b.up, s, s, s, b.c);
+          if (b.up) stamp(b.k, b.p, W.set(-b.p.z, 0, b.p.x).normalize(), b.up, s, s, s, b.c);
           else if (b.long) stamp('star', b.p, b.long, over, s * 0.5, s * 0.5, s * 14, b.c);
           else stamp(b.k, b.p, toEye, over, s, s, s, b.c);
         });
