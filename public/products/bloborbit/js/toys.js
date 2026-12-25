@@ -78,6 +78,7 @@ window.BO = window.BO || {};
     var p = [drum(0.76, 0.6, 0.15, '#8a5f45', 0, -1.5, 0), drum(0.5, 0.55, 0.62, '#f8e6c8', 0, -1.12, 0, 0, 8), drum(0.05, 0.86, 0.62, '#eeb04e', 0, -0.52, 0, 0, 8), drum(0.8, 0.88, 0.09, '#cf8138', 0, -0.83, 0, 0, 8),
       box(0.24, 0.42, 0.06, '#4fa39c', -0.19, -1.21, 0.5), ball(0.05, '#ffe2ae', -0.19, -1.1, 0.53, 1, 0.6, 1), box(0.34, 0.34, 0.05, '#8a5f45', 0.2, -1.1, 0.49), box(0.26, 0.26, 0.06, '#ffe2ae', 0.2, -1.1, 0.5, 0, 1), box(0.36, 0.09, 0.1, '#f29ab5', 0.2, -1.31, 0.54),
       box(0.06, 0.26, 0.26, '#ffe2ae', 0.52, -1.08, -0.05, 0, 1), box(0.06, 0.26, 0.26, '#ffe2ae', -0.52, -1.08, -0.05, 0, 1), box(0.26, 0.26, 0.06, '#ffe2ae', 0, -1.08, -0.52, 0, 1), ball(0.08, '#ffd98a', -0.6, -1.32, 0.34, 1.2, 1, 1)];
+    [0.35, 0.55].forEach(function (x) { p.push(box(0.02, 0.64, 0.02, '#e9d3b4', x, -1.86, 0.45)); });
     for (var i = 0; i < 5; i++) { p.push(box(0.2, 0.03, 0.03, '#d9b48a', 0.45, -1.66 - i * 0.12, 0.45)); var g = new THREE.BoxGeometry(0.018, 0.95, 0.018); g.translate(0, 0.42, 0); g.rotateZ(0.42); g.rotateY(i * PI * 0.4); p.push(put(g, '#e9d3b4', 0, -0.26, 0)); }
     return p;
   }
@@ -162,7 +163,7 @@ window.BO = window.BO || {};
     function lean(t, most, out) {
       out.copy(t.up); if (t.s < 0.8 && !t.wide) return out;
       var to = W.copy(eye).sub(t.pos).normalize(), c = out.dot(to); if (c <= most) return out;
-      out.addScaledVector(to, -c).addScaledVector(over, 1.4 * smooth((c - most) * 3)).addScaledVector(to, -out.dot(to)).normalize().multiplyScalar(Math.sqrt(1 - most * most)).addScaledVector(to, most);
+      out.addScaledVector(to, -c).addScaledVector(over, (t.wide ? 6 : 1.4) * smooth((c - most) * 3)).addScaledVector(to, -out.dot(to)).normalize().multiplyScalar(Math.sqrt(1 - most * most)).addScaledVector(to, most);
       return t.wide ? out : out.lerp(t.up, 1 - smooth((t.s - 0.8) / 0.8)).normalize();
     }
     function drift(t, wide, slow) {
@@ -221,11 +222,11 @@ window.BO = window.BO || {};
       },
       house: function (t, dt) {
         if (!still) t.go += dt * 0.006;
-        t.up.copy(t.a).multiplyScalar(Math.cos(t.go)).addScaledVector(t.b, Math.sin(t.go)); t.pos.copy(t.up).multiplyScalar(R + 4.6); lean(t, 0.24, L); t.up.copy(L);
+        t.up.copy(t.a).multiplyScalar(Math.cos(t.go)).addScaledVector(t.b, Math.sin(t.go)); t.pos.copy(t.up).multiplyScalar(R + 4.6); lean(t, 0.24, L); P.copy(t.up); t.up.copy(L);
         /* Mostly turned towards you, so the door and the lit window can be seen */
         t.f.copy(eye).sub(t.pos).normalize().addScaledVector(X.crossVectors(t.up, t.f.copy(eye).normalize()), 0.45); t.f.addScaledVector(t.up, -t.f.dot(t.up)).normalize();
         var a = t.act, bob = still ? 0 : Math.sin(time * 0.6 + t.seed) * 0.1 + (a >= 0 ? Math.sin(a * 5) * 0.22 * smooth(a * 2) * smooth((3.4 - a) * 0.8) : 0);
-        t.pos.addScaledVector(t.up, (2.5 + bob) * t.s);
+        t.pos.addScaledVector(P, 1.7 * t.s).addScaledVector(t.up, bob * t.s);   // straight up from the ground, however it leans
         if (a >= 0) {
           while (!still && t.off < 5 && a > t.next) { t.next += 0.22; inside(t, DOME[16 - t.off], t.s * t.big, W); bit('puff', W, V(1, 0, 0).applyQuaternion(face).multiplyScalar(rand(-0.6, 0.6) * t.s).addScaledVector(t.up, rand(0.5, 0.8) * t.s), 3.6, t.s * t.big, TINTS[(16 - t.off) % 6], null, t.up.clone()); t.off++; }
           if (a > 4.6) { t.act = -1; t.off = 0; t.back = 0; }
