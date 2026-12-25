@@ -1,13 +1,12 @@
-/* Switches for the extra layers. Each one is its own small file that is fetched the first time someone turns it on.
+/* Switches for the extra layers. Each one is its own small file, fetched the first time it is turned on.
+   One marked `auto` turns itself on once the globe is running, unless someone switched it off or Light mode is on.
    A layer has: group (added to the turning globe), start(status), stop(), frame(dt, ms), and maybe tap(x, y, finger). */
 window.BO = window.BO || {};
 (function () {
-  /* Set to false to hide the Flights switch, for example if its helper has to be turned off. See workers/bloborbit-flights/README.md */
-  var FLIGHTS = true;
   var LIST = [
     { id: 'weather', name: 'Weather now', about: 'Rain, snow, wind and cyclones', file: 'js/weather.js', kb: 12 },
-    { id: 'flights', name: 'Flights now', about: 'Planes around a few big cities', file: 'js/flights.js', kb: 10 }
-  ].filter(function (l) { return l.id !== 'flights' || FLIGHTS; });
+    { id: 'toys', name: 'Just for fun', about: 'Pretend planes, balloons and visitors', file: 'js/toys.js', kb: 9, auto: true }
+  ];
   BO.buildLayers = function (ctx) {
     var running = [];
     function script(src) {
@@ -17,7 +16,7 @@ window.BO = window.BO || {};
         document.head.appendChild(s);
       });
     }
-    function buildUi(list) {
+    function buildUi(list, say) {
       LIST.forEach(function (l) {
         var li = document.createElement('li'), box, text, ask;
         li.innerHTML = '<label class="show"><input type="checkbox"><span class="who"><b></b><small></small></span></label><p role="status" hidden></p><button type="button" class="pill small" hidden></button>';
@@ -38,25 +37,33 @@ window.BO = window.BO || {};
           if (l.on) { l.on.stop(); ctx.globe.remove(l.on.group); running.splice(running.indexOf(l.on), 1); l.on = null; }
           ctx.wake();
         }
-        function on() {
+        function on(then) {
           ask.hidden = true; status('Loading…');
           (BO[l.id] ? Promise.resolve() : script(l.file)).then(function () {
             if (!box.checked || l.on) return;
             l.on = BO[l.id](ctx); ctx.globe.add(l.on.group); running.push(l.on);
-            l.on.start(status); ctx.wake();
+            l.on.start(status); ctx.wake(); if (then) then();
           }).catch(function () { box.checked = false; status('This could not load. Check your connection and try again.'); });
         }
         box.addEventListener('change', function () {
-          if (!box.checked) return off();
+          if (l.auto) ctx.keepFun(box.checked);
+          if (!box.checked) { l.agreed = false; return off(); }
           if (!BO.lite || l.agreed) return on();
           status('This downloads about ' + l.kb + ' KB, and a little more while it stays on.');
           ask.textContent = 'Load it'; ask.hidden = false;
         });
         ask.addEventListener('click', function () { l.agreed = true; on(); box.focus(); });
+        /* Follows Light mode, but leaves alone what someone asked for by hand */
+        if (l.auto) l.settle = function () {
+          if (BO.lite) { if (box.checked && !l.agreed) { box.checked = false; off(); } return; }
+          if (ctx.state.fun === false || box.checked) return;
+          box.checked = true; on(ctx.state.funTold ? null : function () { ctx.toldFun(); say('Tap the little planes and balloons', 5000); });
+        };
       });
     }
     return {
       buildUi: buildUi,
+      settle: function () { LIST.forEach(function (l) { if (l.settle) l.settle(); }); },
       frame: function (dt, ms) { for (var i = 0; i < running.length; i++) running[i].frame(dt, ms); },
       tap: function (x, y, finger) { return running.some(function (l) { return l.tap && l.tap(x, y, finger); }); }
     };

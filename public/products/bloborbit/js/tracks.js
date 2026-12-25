@@ -1,7 +1,7 @@
 /* The things people can follow, and where they are at a given moment.
 
    To add a satellite: add an entry to BO.TRACKS, a model in models.js, and its line in data/orbit-snapshot.js.
-   To add another kind of thing, such as a flight: give the entry its own `source` with
+   To add another kind of thing, such as a comet: give the entry its own `source` with
      locate(track, ms) -> { state, quality, pos, vel, ... }   (see `satellite` below)
      range(track)      -> [from, to] in ms, where flyover times can be worked out
      refresh(track)    -> Promise, called now and then while the page is open.
@@ -175,13 +175,26 @@ window.BO = window.BO || {};
     {
       id: 'tiangong', name: 'Tiangong', the: 'Tiangong', norad: 48274, color: '#f79ab0', source: satelliteSource,
       about: 'Space station', launch: Date.UTC(2021, 3, 29, 3, 23), launchText: '29 Apr 2021'
+    },
+    /* The rest stay hidden until someone picks them */
+    {
+      id: 'astrosat', name: 'AstroSat', the: 'AstroSat', norad: 40930, color: '#c9a6f0', source: satelliteSource, extra: true,
+      about: 'Indian space telescope', launch: Date.UTC(2015, 8, 28, 4, 30), launchText: '28 Sep 2015'
+    },
+    {
+      id: 'nisar', name: 'NISAR', the: 'NISAR', norad: 65053, color: '#ffd66b', source: satelliteSource, extra: true,
+      about: 'Indian and US Earth radar', launch: Date.UTC(2025, 6, 30, 12, 10), launchText: '30 Jul 2025'
+    },
+    {
+      id: 'cartosat', name: 'Cartosat-3', the: 'Cartosat-3', norad: 44804, color: '#9fe0b0', source: satelliteSource, extra: true,
+      about: 'Indian mapping satellite', launch: Date.UTC(2019, 10, 27, 3, 58), launchText: '27 Nov 2019'
     }
   ];
 
   BO.loadTracks = function () { BO.TRACKS.forEach(function (t) { t.source.load(t); }); };
-  /* One after another, so a refusal for the first stops the rest */
-  BO.refreshTracks = function () {
+  /* One after another, so a refusal for the first stops the rest. Only what is showing: hidden ones never ask. */
+  BO.refreshTracks = function (shown) {
     if (document.hidden || navigator.onLine === false) return Promise.resolve();
-    return BO.TRACKS.reduce(function (p, t) { return p.then(function () { return t.source.refresh(t); }); }, Promise.resolve());
+    return BO.TRACKS.filter(function (t) { return shown[t.id]; }).reduce(function (p, t) { return p.then(function () { return t.source.refresh(t); }); }, Promise.resolve());
   };
 })();

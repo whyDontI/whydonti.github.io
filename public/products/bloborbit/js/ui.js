@@ -239,7 +239,7 @@ window.BO = window.BO || {};
       setText($('trackName'), app.track().name);
     }
 
-    /* ---- Weather, flights and light mode ---- */
+    /* ---- Weather, fun things and light mode ---- */
     app.layers.buildUi($('layerList'), say);
     BO.liteBuilt = BO.lite;
     $('liteBox').checked = BO.lite;
