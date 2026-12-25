@@ -219,3 +219,10 @@ a { color: inherit; }
 .toy-tag { left: 0; top: 0; right: auto; bottom: auto; width: max-content; max-width: 250px; padding: 7px 14px; font-size: 13px; text-align: center; pointer-events: none; }
 .toy-tag b, .toy-tag span { display: block; }
 .toy-tag b { font-size: 15px; }
+/* Two speech bubbles, each on the side of whoever says it */
+.toy-tag.talk { display: flex; flex-direction: column; gap: 5px; width: 235px; padding: 0; background: none; border: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.toy-tag.talk[hidden] { display: none; }
+.toy-tag.talk b { align-self: flex-end; padding: 6px 13px; border-radius: 16px 16px 4px 16px; background: #fff6ea; color: #33254f; }
+.toy-tag.talk b + b { align-self: flex-start; border-radius: 16px 16px 16px 4px; background: #ffd9ae; }
+.toy-tag.flip b { align-self: flex-start; }
+.toy-tag.flip b + b { align-self: flex-end; }
