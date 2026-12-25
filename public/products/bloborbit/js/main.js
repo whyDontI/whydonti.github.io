@@ -8,18 +8,19 @@
   var small = Math.min(window.innerWidth, window.innerHeight) < 700;
 
   /* ---- Remembered choices ---- */
-  var state = { live: true, follow: 'iss', view: 'follow', spot: null, shown: { iss: true, hubble: true, tiangong: true }, info: false, pinned: false };
+  var state = { live: true, follow: 'iss', view: 'earth', viewPicked: false, spot: null, shown: { iss: true, hubble: true, tiangong: true }, info: false, pinned: false };
   try {
     var kept = JSON.parse(localStorage.getItem('bo-settings')) || {};
     if (BO.TRACKS.some(function (t) { return t.id === kept.follow; })) state.follow = kept.follow;
     BO.TRACKS.forEach(function (t) { if (kept.shown && kept.shown[t.id] === false) state.shown[t.id] = false; });
     state.shown[state.follow] = true;
     state.info = kept.info === true; state.pinned = kept.pinned === true;
-    if (BO.VIEWS.some(function (v) { return v.id === kept.view; })) state.view = kept.view;
+    /* Older saves hold a view nobody chose, so only trust one picked with the camera button */
+    if (kept.viewPicked === true && BO.VIEWS.some(function (v) { return v.id === kept.view; })) { state.view = kept.view; state.viewPicked = true; }
     if (kept.volume >= 0 && kept.volume <= 1) BO.music.volume = kept.volume;
   } catch (err) {}
   function save() {
-    try { localStorage.setItem('bo-settings', JSON.stringify({ follow: state.follow, view: state.view, shown: state.shown, info: state.info, pinned: state.pinned, volume: BO.music.volume })); } catch (err) {}
+    try { localStorage.setItem('bo-settings', JSON.stringify({ follow: state.follow, view: state.view, viewPicked: state.viewPicked, shown: state.shown, info: state.info, pinned: state.pinned, volume: BO.music.volume })); } catch (err) {}
   }
 
   /* ---- Scene ---- */
@@ -41,7 +42,7 @@
   var spot = BO.buildSpot('#ffe2ae'); scene.add(spot);
   var pin = BO.buildPin(); globe.add(pin);
   var jeep = BO.jeep = new BO.Jeep(globe, globe.userData.ground, reduceMotion);
-  rig.view = state.view;
+  rig.view = state.view; rig.away = !reduceMotion;
 
   function resize() {
     var w = holder.clientWidth || window.innerWidth, h = holder.clientHeight || window.innerHeight;
@@ -91,12 +92,12 @@
       }
       save(); dirty = true;
     },
-    setView: function (id) { state.view = rig.view = id; save(); rig.glide(); dirty = true; },
+    setView: function (id) { state.view = rig.view = id; state.viewPicked = true; save(); rig.glide(); dirty = true; },
     setSpot: function (s) { state.spot = s; BO.placePin(pin, s); dirty = true; },
     refreshText: function () { refreshText(); },
     holdJeep: function (on) { jeep.paused = on; dirty = true; },
     makeRoom: function (x, y) { room.toX = x; room.toY = y; dirty = true; },
-    start: function () { rig.touched(); }
+    start: function () { if (rig.away) { rig.away = false; rig.glide(); } rig.touched(); }
   };
   var ui = BO.buildUi(app);
   function refreshText() {

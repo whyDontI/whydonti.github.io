@@ -4,6 +4,7 @@ window.BO = window.BO || {};
 (function () {
   var IDLE_BACK = 25;               // seconds before easing back
   var NEAR = 9, FAR = 720;
+  var BAR = 68;                     // bottom bar height in pixels, with a little air
   BO.VIEWS = [
     { id: 'follow', name: 'Follow' }, { id: 'close', name: 'Close-up' },
     { id: 'down', name: 'Look down' }, { id: 'earth', name: 'Whole Earth' }
@@ -12,9 +13,10 @@ window.BO = window.BO || {};
   function step(a, b, x) { var t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
 
   BO.CameraRig = function (camera, el, reduceMotion) {
-    this.cam = camera; this.reduce = reduceMotion;
+    this.cam = camera; this.el = el; this.reduce = reduceMotion;
     this.yaw = this.toYaw = 0.5; this.pitch = this.toPitch = 0.8; this.dist = this.toDist = 40;
-    this.view = 'follow'; this.onTap = null;
+    this.view = 'earth'; this.onTap = null;
+    this.away = false;              // still on the welcome screen: wait a little further out, so Start can glide in
     this.last = -1e9; this.time = 0; this.fly = null; this.pointers = {};
     this.pos = new THREE.Vector3(); this.target = new THREE.Vector3(); this.up = new THREE.Vector3(0, 1, 0);
     this.listen(el);
@@ -26,7 +28,10 @@ window.BO = window.BO || {};
     if (view === 'earth') {
       /* Far enough back for the whole globe to fit the narrower side of the screen */
       var half = Math.atan(Math.tan(this.cam.fov * BO.RAD / 2) * Math.min(1, this.cam.aspect));
-      return { yaw: 0.55, pitch: 0.75, dist: Math.min(FAR, BO.R * 1.16 / Math.sin(half)) };
+      /* On a wide, short screen, also clear the bar along the bottom edge */
+      var mid = this.el.clientHeight / 2, room = this.cam.aspect > 1 && mid > BAR * 2 ? Math.max(1.16, mid / (mid - BAR)) : 1.16;
+      var dist = Math.min(FAR, BO.R * room / Math.sin(half));
+      return this.away ? { yaw: -0.25, pitch: 0.55, dist: dist * 1.4 } : { yaw: 0.55, pitch: 0.75, dist: dist };
     }
     if (view === 'close') return { yaw: 0.42, pitch: 0.3, dist: tall ? 21 : 13 };
     if (view === 'down') return { yaw: 0, pitch: 1.5, dist: tall ? 40 : 30 };
