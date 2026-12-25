@@ -16,6 +16,7 @@ window.BO = window.BO || {};
     this.cam = camera; this.el = el; this.reduce = reduceMotion;
     this.yaw = this.toYaw = 0.5; this.pitch = this.toPitch = 0.8; this.dist = this.toDist = 40;
     this.view = 'earth'; this.onTap = null;
+    this.guest = null;              // { yaw } while visiting something on the ground instead of a satellite
     this.away = false;              // still on the welcome screen: wait a little further out, so Start can glide in
     this.last = -1e9; this.time = 0; this.fly = null; this.pointers = {};
     this.pos = new THREE.Vector3(); this.target = new THREE.Vector3(); this.up = new THREE.Vector3(0, 1, 0);
@@ -24,6 +25,7 @@ window.BO = window.BO || {};
   var P = BO.CameraRig.prototype;
 
   P.rest = function () {
+    if (this.guest) return { yaw: this.guest.yaw, pitch: 0.5, dist: this.cam.aspect < 0.8 ? 10 : 6.3 };
     var tall = this.cam.aspect < 0.8, view = this.wide ? 'earth' : this.view;
     if (view === 'earth') {
       /* Far enough back for the whole globe to fit the narrower side of the screen */
@@ -47,7 +49,7 @@ window.BO = window.BO || {};
     this.toPitch = Math.max(-1.3, Math.min(1.5, this.toPitch + dy * 0.0045));
     this.touched();
   };
-  P.zoom = function (k) { this.toDist = Math.max(NEAR, Math.min(FAR, this.toDist * k)); this.touched(); };
+  P.zoom = function (k) { this.toDist = Math.max(this.guest ? 5 : NEAR, Math.min(FAR, this.toDist * k)); this.touched(); };
   P.reset = function () { this.last = -1e9; };
 
   /* Glide from the current view to wherever the camera should be next */
@@ -116,7 +118,7 @@ window.BO = window.BO || {};
     this.target.copy(obj).multiplyScalar(1 - step(60, 300, this.dist));
     this.pos.copy(this.target).addScaledVector(D, this.dist);
     this.up.copy(U);
-    var floor = BO.R + 5, len = this.pos.length();
+    var floor = BO.R + (this.guest ? 2.6 : 5), len = this.pos.length();
     if (len < floor) this.pos.multiplyScalar(floor / len);
 
     if (this.fly) {
