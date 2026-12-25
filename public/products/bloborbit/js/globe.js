@@ -187,8 +187,11 @@ window.BO = window.BO || {};
   }
 
   /* Evenly spread spots over the globe */
+  /* The spots come in a well mixed order, so drawing only the first part thins them out evenly */
+  var MIX = 7919, THIN = 0.45;
   function eachSpot(n, fn) {
-    for (var i = 0; i < n; i++) {
+    for (var j = 0, end = BO.lite ? n * THIN : n; j < end; j++) {
+      var i = j * MIX % n;
       var lat = Math.asin(1 - 2 * (i + 0.5) / n) / BO.RAD + (hash(i, 1) - 0.5) * 2;
       var lon = (i * 137.50776 + (hash(i, 2) - 0.5) * 2) % 360 - 180;
       if (Math.abs(lat) < 88) fn(lat, lon, i);
@@ -293,11 +296,11 @@ window.BO = window.BO || {};
 
   BO.buildGlobe = function (small, pointScale) {
     var globe = new THREE.Group(), mat = BO.cozyMaterial();
-    globe.add(new THREE.Mesh(buildSea(small ? 32 : 40), mat));
-    var land = buildLand(small ? 58 : 72), blocks = [];
+    globe.add(new THREE.Mesh(buildSea(BO.lite ? 24 : small ? 32 : 40), mat));
+    var land = buildLand(BO.lite ? 46 : small ? 58 : 72), blocks = [], many = [];
     globe.add(new THREE.Mesh(land, mat));
     buildTrees(mat, small ? 11000 : 16000).concat(buildMountains(mat, 9000)).forEach(function (m, k) {
-      globe.add(m);
+      globe.add(m); if (k < 2) many.push(m);
       /* Where everything stands and how wide it is, for the jeep to steer around */
       var e = m.instanceMatrix.array;
       for (var i = 0; i < e.length; i += 16) blocks.push(e[i + 12], e[i + 13], e[i + 14], Math.hypot(e[i], e[i + 1], e[i + 2]) * (k < 2 ? 0.62 : 1));
@@ -307,7 +310,10 @@ window.BO = window.BO || {};
     var clouds = buildClouds(small ? 170 : 230);
     clouds.renderOrder = 3;
     globe.add(clouds);
-    globe.userData.clouds = clouds;
+    globe.userData.clouds = clouds; many.push(clouds);
+    /* Light mode while running: draw fewer of what is already there */
+    var builtThin = BO.lite, full = many.map(function (m) { return m.count; });
+    globe.userData.thin = function (on) { many.forEach(function (m, i) { m.count = on && !builtThin ? Math.ceil(full[i] * THIN) : full[i]; }); };
     return globe;
   };
 
@@ -368,7 +374,7 @@ window.BO = window.BO || {};
     var dot = roundDot();
     [[900, 1.4, 0.5], [260, 2.2, 0.8], [40, 3.4, 0.95]].forEach(function (s, k) {
       var p = [], c = [], tints = ['#ffffff', '#ffe6c9', '#d9ccff', '#ffd3c2'].map(rgb);
-      for (var i = 0; i < s[0]; i++) {
+      for (var i = 0, end = BO.lite ? s[0] * 0.5 : s[0]; i < end; i++) {
         var y = hash(i, k + 70) * 2 - 1, a = hash(i, k + 80) * Math.PI * 2, r = Math.sqrt(1 - y * y), t = tints[i % 4];
         p.push(Math.cos(a) * r * 1400, y * 1400, Math.sin(a) * r * 1400); c.push(t[0], t[1], t[2]);
       }

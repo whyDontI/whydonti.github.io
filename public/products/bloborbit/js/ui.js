@@ -239,6 +239,15 @@ window.BO = window.BO || {};
       setText($('trackName'), app.track().name);
     }
 
+    /* ---- Weather, flights and light mode ---- */
+    app.layers.buildUi($('layerList'), say);
+    BO.liteBuilt = BO.lite;
+    $('liteBox').checked = BO.lite;
+    $('liteBox').addEventListener('change', function () {
+      var thin = BO.liteBuilt; app.setLite($('liteBox').checked ? 'on' : 'off');
+      say(BO.lite ? 'Light mode is on' : thin ? 'Light mode is off. All the trees come back on your next visit' : 'Light mode is off', 3500);
+    });
+
     /* ---- Music, info, pin ---- */
     function drawMusic() {
       var off = BO.music.muted || !BO.music.ctx;
@@ -291,6 +300,7 @@ window.BO = window.BO || {};
         if (open !== 'spot') openPanel('spot');
         BO.loadCities().then(pick, pick);
       },
+      wentLite: function () { $('liteBox').checked = true; say('Light mode is on, to keep things smooth', 4000); },
       askJeep: function () { if (started) openPanel('jeep'); },
       /* An invisible button rides on top of the jeep, so the keyboard and screen readers can reach it too */
       placeJeep: function (p) {
