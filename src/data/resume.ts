@@ -3,16 +3,25 @@
 // and <em class="emph"> for lines worth calling out.
 export const summaryParagraphs = [
   `Senior full-stack engineer with 7 years shipping production software across two full backend stacks: <strong class="kw">Python/Django</strong> and <strong class="kw">Node.js/TypeScript</strong>, plus <strong class="kw">Rust</strong> for performance-critical services.`,
-  `At Vividly I've built or contributed to nearly every layer of a multi-tenant B2B SaaS platform: an internal developer platform (<strong class="kw">Python</strong> CLI, <strong class="kw">MCP server</strong>, CI/CD), a production <strong class="kw">LLM</strong> pipeline, a <strong class="kw">Rust</strong> forecast engine (<strong class="kw">axum</strong>, <strong class="kw">Rayon</strong>, <strong class="kw">SQLx</strong>), <strong class="kw">Django</strong> REST APIs, <strong class="kw">Strawberry GraphQL</strong>, <strong class="kw">Celery</strong> async jobs, and <strong class="kw">React/TypeScript</strong> interfaces on top of all of it.`,
+  `At Vividly I built or contributed to nearly every layer of a multi-tenant B2B SaaS platform: an internal developer platform (<strong class="kw">Python</strong> CLI, <strong class="kw">MCP server</strong>, CI/CD), a production <strong class="kw">LLM</strong> pipeline, a <strong class="kw">Rust</strong> forecast engine (<strong class="kw">axum</strong>, <strong class="kw">Rayon</strong>, <strong class="kw">SQLx</strong>), <strong class="kw">Django</strong> REST APIs, <strong class="kw">Strawberry GraphQL</strong>, <strong class="kw">Celery</strong> async jobs, and <strong class="kw">React/TypeScript</strong> interfaces on top of all of it.`,
   `I write tests at every layer, instrument what I ship with <strong class="kw">Sentry</strong> and <strong class="kw">GCP Cloud Trace</strong> rather than finding out about problems from customers, and <em class="emph">design for the failure case first</em>.`,
   `<strong class="kw">Node.js</strong> has been my primary backend since 2019, including a founding-engineer build that scaled to <em class="emph">100K+ daily active users</em>, but I move between stacks based on what the problem needs, not habit.`,
 ];
 
 export const work = [
   {
+    title: "Senior Software Engineer",
+    org: "Xometry",
+    dates: "Nov 2026 – Present",
+    location: "",
+    context: "",
+    bullets: [],
+    tags: [],
+  },
+  {
     title: "Full-Stack Engineer",
     org: "Vividly",
-    dates: "Oct 2023 – Present",
+    dates: "Oct 2023 – Jun 2026",
     location: "Remote",
     context:
       "B2B SaaS platform for enterprise trade promotion management · 2,500+ professional users · $63M raised · 20-person engineering team",
@@ -21,13 +30,13 @@ export const work = [
       `Designed and shipped a full-stack AI Contract Generation Engine on <strong class="kw">Django</strong>: template analysis, field extraction, and a verification pipeline built on <strong class="kw">LLMs</strong>, with a <strong class="kw">React</strong> and <strong class="kw">TypeScript</strong> interface. <em class="emph">Cut contract creation from roughly 2 hours to under 5 minutes, a 95% cut in manual effort</em> for 2,500+ enterprise users. Also built AI Scenario Planning for trade promotion simulation.`,
       `Designed and implemented an ERP Integration framework on <strong class="kw">Django</strong> and <strong class="kw">PostgreSQL</strong>, with URL allowlisting and SSRF guardrails derived from a written threat model. Built the Integrations Trigger Page (<strong class="kw">React</strong>, <strong class="kw">TypeScript</strong>, <strong class="kw">GraphQL</strong>) so business administrators configure and trigger third-party connections themselves, no engineering involvement needed.`,
       `Architected the Promotion Email Generation system end to end on <strong class="kw">Django</strong> and <strong class="kw">Strawberry GraphQL</strong>: database schema, email templates backend, a SendPromotionEmail mutation, <strong class="kw">Celery</strong> async delivery, and the full <strong class="kw">React</strong> and <strong class="kw">TypeScript</strong> interface.`,
-      `Own the <strong class="kw">Rust</strong> forecast microservice (<strong class="kw">axum</strong>, <strong class="kw">Rayon</strong>, <strong class="kw">SQLx</strong>), updated to respect user-configurable lift preferences across millions of rows. Built the companion Forecast Version Comparison UI (<strong class="kw">React</strong>, <strong class="kw">TypeScript</strong>, <strong class="kw">GraphQL</strong>) with weekly drill-down.`,
+      `Owned the <strong class="kw">Rust</strong> forecast microservice (<strong class="kw">axum</strong>, <strong class="kw">Rayon</strong>, <strong class="kw">SQLx</strong>), updated to respect user-configurable lift preferences across millions of rows. Built the companion Forecast Version Comparison UI (<strong class="kw">React</strong>, <strong class="kw">TypeScript</strong>, <strong class="kw">GraphQL</strong>) with weekly drill-down.`,
       `Built the Budget 2.0 filter system (<strong class="kw">React</strong>, <strong class="kw">TypeScript</strong>, <strong class="kw">GraphQL</strong>): fund type filters, a date-pivot table, and clear-filters UX. Optimized the underlying GraphQL query performance in <strong class="kw">Django</strong>, and used <strong class="kw">BigQuery</strong> to fix budgeting and forecast revenue alignment discrepancies.`,
       `Built the backend validation framework for the Promotions model in <strong class="kw">Django</strong> and <strong class="kw">PostgreSQL</strong>, covering 7+ field validators. Implemented the Promotion Submission and Approval workflow and Advanced Promotion Duplication.`,
       `Built the IFM (Indirect Financial Model) Updater as a scheduled <strong class="kw">GCP Cloud Run</strong> job in <strong class="kw">Python</strong> for automated financial recalculations, and restructured the underlying IFM data model. Added ROI, revenue, and margin columns to promotion tables.`,
-      `Own around 10 production API endpoints across REST and <strong class="kw">GraphQL</strong>. The three highest-traffic hold p95 latency under 100ms; <em class="emph">cut query latency on the biggest datasets from ~3s to 500ms (6x)</em> by profiling with <strong class="kw">GCP Query Insights</strong> and cleaning up N+1 patterns.`,
+      `Owned around 10 production API endpoints across REST and <strong class="kw">GraphQL</strong>. The three highest-traffic held p95 latency under 100ms; <em class="emph">cut query latency on the biggest datasets from ~3s to 500ms (6x)</em> by profiling with <strong class="kw">GCP Query Insights</strong> and cleaning up N+1 patterns.`,
       `Wrote tests at every layer: <strong class="kw">Vitest</strong> for the frontend with a configurable mock data factory, <strong class="kw">pytest</strong> for the backend with coverage-exclusion paths configured so the number means something, and integration tests for the <strong class="kw">Rust</strong> services. Built a custom <strong class="kw">ESLint</strong> plugin for test conventions and maintained <strong class="kw">Storybook</strong>.`,
-      `<em class="emph">Led a live migration of a production financial calculation system without downtime</em>: ran the old and new versions in parallel with automated output comparison, then flipped traffic over with feature flags once the numbers matched. That approach is now the team's playbook for anything similarly risky.`,
+      `<em class="emph">Led a live migration of a production financial calculation system without downtime</em>: ran the old and new versions in parallel with automated output comparison, then flipped traffic over with feature flags once the numbers matched. That approach became the team's playbook for anything similarly risky.`,
       `Led project teams of 4-5 engineers and worked directly with product managers, designers, and business analysts. Interviewed, helped hire, and onboarded 5 engineers, held regular 1:1s.`,
     ],
     tags: ["Django", "Python", "React", "TypeScript", "GraphQL", "Rust", "GCP"],
