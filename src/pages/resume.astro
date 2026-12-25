@@ -44,12 +44,12 @@ const VISIBLE_BULLETS = 3;
                 <div>
                   <strong>{job.title}</strong>
                   <p class="muted org">
-                    {job.org} · {job.location}
+                    {[job.org, job.location].filter(Boolean).join(" · ")}
                   </p>
                 </div>
                 <span class="muted mono dates">{job.dates}</span>
               </div>
-              <p class="muted context">{job.context}</p>
+              {job.context && <p class="muted context">{job.context}</p>}
               {job.tags.length > 0 && (
                 <div class="tags">
                   {job.tags.map((tag) => (
@@ -57,21 +57,23 @@ const VISIBLE_BULLETS = 3;
                   ))}
                 </div>
               )}
-              <div class="job-bullets">
-                <ul class="bullets">
-                  {visible.map((bullet) => (
-                    <li set:html={bullet} />
-                  ))}
-                  {rest.map((bullet) => (
-                    <li class="extra" set:html={bullet} />
-                  ))}
-                </ul>
-                {rest.length > 0 && (
-                  <button class="more-toggle" type="button" data-more-count={rest.length}>
-                    Show {rest.length} more
-                  </button>
-                )}
-              </div>
+              {job.bullets.length > 0 && (
+                <div class="job-bullets">
+                  <ul class="bullets">
+                    {visible.map((bullet) => (
+                      <li set:html={bullet} />
+                    ))}
+                    {rest.map((bullet) => (
+                      <li class="extra" set:html={bullet} />
+                    ))}
+                  </ul>
+                  {rest.length > 0 && (
+                    <button class="more-toggle" type="button" data-more-count={rest.length}>
+                      Show {rest.length} more
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
           );
         })
