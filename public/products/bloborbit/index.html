@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1a1530">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BlobOrbit">
+<script data-goatcounter="https://nikhil-bhandarkar.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<title>BlobOrbit: A Cozy Live Space Station Tracker</title>
+<meta name="description" content="A calm low-poly Earth to leave open. Follow the ISS, Hubble and Tiangong in real time, with real day and night and soft music. Free, no signup.">
+<meta name="author" content="Nikhil Bhandarkar">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://www.nikhilbuilds.xyz/products/bloborbit/">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nikhil Bhandarkar">
+<meta property="og:title" content="BlobOrbit: A Cozy Live Space Station Tracker">
+<meta property="og:description" content="A calm low-poly Earth to leave open. Follow the ISS, Hubble and Tiangong in real time, with real day and night and soft music. Free, no signup.">
+<meta property="og:url" content="https://www.nikhilbuilds.xyz/products/bloborbit/">
+<meta property="og:image" content="https://www.nikhilbuilds.xyz/products/bloborbit/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The space station gliding over a low-poly Earth in BlobOrbit">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="BlobOrbit: A Cozy Live Space Station Tracker">
+<meta name="twitter:description" content="A calm low-poly Earth to leave open. Follow the ISS, Hubble and Tiangong in real time, with real day and night and soft music. Free, no signup.">
+<meta name="twitter:image" content="https://www.nikhilbuilds.xyz/products/bloborbit/og.jpg">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "BlobOrbit", "url": "https://www.nikhilbuilds.xyz/products/bloborbit/", "description": "A calm low-poly Earth to leave open. Follow the ISS, Hubble and Tiangong in real time, with real day and night and soft music. Free, no signup.", "image": "https://www.nikhilbuilds.xyz/products/bloborbit/og.jpg", "applicationCategory": "EducationalApplication", "operatingSystem": "Any (web browser)", "inLanguage": "en", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Nikhil Bhandarkar", "url": "https://www.nikhilbuilds.xyz/"}}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<noscript><h1>BlobOrbit</h1><p>BlobOrbit shows the space station, Hubble and Tiangong moving over a low-poly Earth in real time. It needs JavaScript to run, so please turn it on and reload.</p></noscript>
+
+<main id="app">
+  <div id="scene" role="img" aria-label="A low-poly Earth with satellites moving around it"></div>
+
+  <section class="card" id="infoCard" aria-label="Orbit details" hidden inert>
+    <h2 id="iName">ISS</h2>
+    <dl>
+      <dt>Speed</dt><dd id="iSpeed"></dd>
+      <dt>Height</dt><dd id="iHeight"></dd>
+      <dt>Position</dt><dd id="iPlace"></dd>
+      <dt>One lap</dt><dd id="iLap"></dd>
+      <dt>Tilt</dt><dd id="iTilt"></dd>
+      <dt>Orbit data</dt><dd id="iData"></dd>
+      <dt>Source</dt><dd id="iFrom"></dd>
+    </dl>
+    <p>Models are drawn far larger than life.</p>
+  </section>
+
+  <div class="bar" id="bar" inert>
+    <div class="panel-spot">
+      <section class="card pop" id="datePanel" aria-label="Pick a date" hidden>
+        <h2>Pick a moment</h2>
+        <form id="dateForm" novalidate>
+          <input type="datetime-local" id="dateIn" min="0001-01-01T00:00" max="9999-12-31T23:59" aria-label="Date and time, in your time zone">
+          <p id="dateErr" class="err" role="alert" hidden>That date is not complete. Fill in the day, month, year and time.</p>
+          <p>Within a few days of now it is close. Further away it is a rough guess.</p>
+          <div class="row"><button class="go" type="submit">Show it</button><button class="pill" type="button" id="liveBtn2" hidden>Back to live</button></div>
+        </form>
+      </section>
+      <section class="card pop" id="trackPanel" aria-label="Choose what to track" hidden>
+        <h2>What to track</h2>
+        <ul id="trackList"></ul>
+      </section>
+      <section class="card pop" id="musicPanel" aria-label="Music" hidden>
+        <h2>Music</h2>
+        <div class="vol"><label for="vol">Volume</label><input type="range" id="vol" min="0" max="100"><output id="volOut" for="vol"></output></div>
+        <button class="pill" type="button" id="muteBtn">Turn off</button>
+      </section>
+    </div>
+
+    <div class="words">
+      <div class="place" id="place"></div>
+      <div class="sub"><span id="when"></span><span class="tag" id="tag" hidden></span><span id="note" hidden></span></div>
+    </div>
+    <div class="tools">
+      <button class="pill live-back" type="button" id="liveBtn" hidden>Back to live</button>
+      <button class="icon-btn" type="button" id="dateBtn" aria-label="Pick a date" title="Pick a date" aria-expanded="false" aria-controls="datePanel"><svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10.5h16M8.5 3.5v4M15.5 3.5v4"/></svg></button>
+      <button class="icon-btn wide" type="button" id="trackBtn" title="Choose what to track" aria-expanded="false" aria-controls="trackPanel"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.6"/><path d="M4.2 16.5c-1.6 2-2 3.4-1.2 4 1.6 1.200 7.200-1.700 12.200-6.400s7.600-9.300 6-10.500c-.8-.6-2.500-.1-4.700 1.200"/></svg><span id="trackName">ISS</span></button>
+      <button class="icon-btn muted" type="button" id="musicBtn" aria-label="Music" title="Music" aria-expanded="false" aria-controls="musicPanel"><svg viewBox="0 0 24 24"><path d="M9 17.500V6l10-2v11.500"/><circle cx="6.500" cy="17.500" r="2.500"/><circle cx="16.500" cy="15.500" r="2.500"/><path class="slash" d="M4 4l16 16"/></svg></button>
+      <button class="icon-btn" type="button" id="infoBtn" aria-label="Orbit details" title="Orbit details" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 11v5.500M12 7.700v.1"/></svg></button>
+      <button class="icon-btn" type="button" id="pinBtn" aria-label="Keep the bar visible" title="Keep the bar visible" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 4h6l-1 6 3 3.500H7L10 10zM12 13.500V20"/></svg></button>
+    </div>
+  </div>
+
+  <div class="intro" id="intro">
+    <div class="start">
+      <h1>BlobOrbit</h1>
+      <p id="introText">A little Earth to leave open. Follow the space station as it drifts over the real day and night.</p>
+      <button class="go" type="button" id="go">Start with music</button>
+      <button class="pill" type="button" id="goQuiet">Start without sound</button>
+      <p class="fine">Orbits: <a href="https://celestrak.org/" target="_blank" rel="noopener">CelesTrak</a>. Map: <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a>.</p>
+      <p class="fine"><a href="/products/">More by Nikhil</a></p>
+    </div>
+  </div>
+</main>
+
+<script src="vendor/three.min.js"></script>
+<script src="vendor/satellite.min.js"></script>
+<script src="data/earth-data.js"></script>
+<script src="data/orbit-snapshot.js"></script>
+<script src="js/time.js"></script>
+<script src="js/earth-map.js"></script>
+<script src="js/tracks.js"></script>
+<script src="js/globe.js"></script>
+<script src="js/models.js"></script>
+<script src="js/camera.js"></script>
+<script src="js/music.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
