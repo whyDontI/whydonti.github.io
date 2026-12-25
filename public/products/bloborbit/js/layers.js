@@ -2,10 +2,12 @@
    A layer has: group (added to the turning globe), start(status), stop(), frame(dt, ms), and maybe tap(x, y, finger). */
 window.BO = window.BO || {};
 (function () {
+  /* Flights stay hidden on the live site until adsb.lol accepts requests from our helper. See workers/bloborbit-flights/README.md */
+  var FLIGHTS = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   var LIST = [
     { id: 'weather', name: 'Weather now', about: 'Rain, snow, wind and cyclones', file: 'js/weather.js', kb: 12 },
     { id: 'flights', name: 'Flights now', about: 'Planes around a few big cities', file: 'js/flights.js', kb: 10 }
-  ];
+  ].filter(function (l) { return l.id !== 'flights' || FLIGHTS; });
   BO.buildLayers = function (ctx) {
     var running = [];
     function script(src) {

@@ -9,6 +9,14 @@ adsb.lol, keeps one shared copy per area, and passes on a much smaller version.
 - Only airline style flights are passed on. Private, military and privacy-listed aircraft are left out.
 - Only this site's own pages may read it. No visitor data is stored or logged.
 
+## Status
+
+Online since 25 December 2026 at `https://bloborbit-flights.nikhilbuilds.workers.dev`, but adsb.lol answered its first request with
+429 (too many requests), most likely because Cloudflare's addresses are shared. A 503 from the helper says what the source answered.
+Until it works, the Flights switch only appears on localhost. To show it on the site, set `FLIGHTS` to `true` in
+`public/products/bloborbit/js/layers.js`, and add to "What the site collects" on the Learn page that Flights uses this helper, which gets
+its data from adsb.lol, and that the page asks it for the nearest listed cities.
+
 ## Data licence
 
 Flight data is from [adsb.lol](https://www.adsb.lol/), under the [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
@@ -29,3 +37,8 @@ BlobOrbit on localhost looks for the helper on port 8787.
 If adsb.lol's limit is ever a problem, request a free key from adsb.lol and store it as a secret (never in this repository):
 
     npx wrangler secret put ADSBLOL_KEY
+
+Go back to an earlier version, or remove the helper completely:
+
+    npx wrangler rollback
+    npx wrangler delete

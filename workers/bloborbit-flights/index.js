@@ -93,7 +93,9 @@ export class FlightStore {
       const fresh = await this.busy.get(area);
       if (fresh) return new Response(fresh);
     }
-    return age < KEEP_MS ? new Response(kept.body) : new Response("unavailable", { status: 503 });
+    if (age < KEEP_MS) return new Response(kept.body);
+    const now = await this.budget(), rest = Date.now() < (now.waitUntil || 0) ? ", asked to wait until " + new Date(now.waitUntil).toISOString() : "";
+    return new Response(`unavailable (source: ${(await this.store.get("problem")) || "none"}${rest}; asked ${now.used} times today)`, { status: 503 });
   }
 
   async budget() {
@@ -123,7 +125,8 @@ export class FlightStore {
       const body = JSON.stringify(shrink(area, await readSome(res)));
       await this.store.put("area:" + area, { got: Date.now(), body });
       return body;
-    } catch {
+    } catch (err) {
+      await this.store.put("problem", String((err && err.message) || err).slice(0, 80));
       await this.store.put("wait:" + area, Date.now() + RETRY_MS);
       return null;
     }
@@ -143,7 +146,7 @@ export default {
     if (!m || !Object.hasOwn(AREAS, m[1])) return new Response("not found", { status: 404, headers });
     try {
       const res = await env.STORE.get(env.STORE.idFromName("all")).fetch("https://store/" + m[1]);
-      if (!res.ok) return new Response("unavailable", { status: 503, headers: { ...headers, "Cache-Control": "no-store" } });
+      if (!res.ok) return new Response(res.body, { status: 503, headers: { ...headers, "Cache-Control": "no-store" } });
       return new Response(res.body, { headers: { ...headers, "Content-Type": "application/json", "Cache-Control": "public, max-age=120" } });
     } catch {
       return new Response("unavailable", { status: 503, headers: { ...headers, "Cache-Control": "no-store" } });
