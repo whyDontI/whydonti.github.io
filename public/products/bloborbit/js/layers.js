@@ -5,7 +5,7 @@ window.BO = window.BO || {};
 (function () {
   var LIST = [
     { id: 'weather', name: 'Weather now', about: 'Rain, snow, wind and cyclones', file: 'js/weather.js', kb: 12 },
-    { id: 'toys', name: 'Just for fun', about: 'Pretend planes, balloons and visitors', file: 'js/toys.js', kb: 11, auto: true }
+    { id: 'toys', name: 'Just for fun', about: 'Pretend planes, balloons and visitors', file: 'js/toys.js', kb: 13, auto: true }
   ];
   BO.buildLayers = function (ctx) {
     var running = [];

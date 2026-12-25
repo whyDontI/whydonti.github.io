@@ -1,4 +1,5 @@
-/* Just for fun: pretend planes, balloons, UFOs, asteroids, little spaceships and one flying cottage. None of it is real data.
+/* Just for fun: pretend planes, balloons, UFOs, asteroids, little spaceships, one flying cottage and two astronauts. None of it is real data,
+   except that the Moon they stand on is in its true direction (and much too close).
    Everything lives in the globe's own turning frame. `s` is a size that grows with distance, so far things can still be seen. */
 window.BO = window.BO || {};
 (function () {
@@ -40,6 +41,11 @@ window.BO = window.BO || {};
     for (var i = 0; i < 8; i++) p.push(ball(0.12, i % 2 ? '#ffb36b' : '#fff1c4', Math.cos(i * PI / 4) * 0.86, 0, Math.sin(i * PI / 4) * 0.86, 1, 1, 0.9));
     return p;
   }
+  /* A flat patch on a ball of about size 1 */
+  function crater(p, c, out, color) {
+    var d = new THREE.CylinderGeometry(c[3] * 0.8, c[3] * 1.15, 0.12, 7);
+    d.translate(0, out, 0); d.applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), V(c[0], c[1], c[2]).normalize()))); p.push(put(d, color));
+  }
   function rock() {
     var g = new THREE.IcosahedronGeometry(1, 1), a = g.attributes.position.array, i, p;
     for (i = 0; i < a.length; i += 3) {
@@ -47,10 +53,7 @@ window.BO = window.BO || {};
       a[i] *= k * 1.15; a[i + 1] *= k * 0.9; a[i + 2] *= k;
     }
     p = [put(g, '#a893b0')];
-    [[0.4, 0.7, 0.45, 0.34], [-0.7, 0.1, 0.65, 0.26], [0.75, -0.2, 0.3, 0.2], [0.6, -0.5, -0.6, 0.36], [-0.3, 0.5, -0.8, 0.24]].forEach(function (c) {
-      var n = V(c[0], c[1], c[2]).normalize(), d = new THREE.CylinderGeometry(c[3] * 0.8, c[3] * 1.15, 0.12, 7);
-      d.translate(0, 0.9, 0); d.applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), n))); p.push(put(d, '#7d6a8c'));
-    });
+    [[0.4, 0.7, 0.45, 0.34], [-0.7, 0.1, 0.65, 0.26], [0.75, -0.2, 0.3, 0.2], [0.6, -0.5, -0.6, 0.36], [-0.3, 0.5, -0.8, 0.24]].forEach(function (c) { crater(p, c, 0.9, '#7d6a8c'); });
     return p;
   }
   /* A chubby sky whale of a ship with a hoop for a wing */
@@ -82,6 +85,24 @@ window.BO = window.BO || {};
     for (var i = 0; i < 5; i++) { p.push(box(0.2, 0.03, 0.03, '#d9b48a', 0.45, -1.66 - i * 0.12, 0.45)); var g = new THREE.BoxGeometry(0.018, 0.95, 0.018); g.translate(0, 0.42, 0); g.rotateZ(0.42); g.rotateY(i * PI * 0.4); p.push(put(g, '#e9d3b4', 0, -0.26, 0)); }
     return p;
   }
+  function moon() {
+    var p = [put(new THREE.IcosahedronGeometry(1, 2), '#f3e8d8')], i, a, y;
+    for (i = 0; i < 15; i++) {
+      y = 1 - (i + 0.5) / 7.5; a = i * 2.4; var c = [Math.cos(a) * Math.sqrt(1 - y * y), y, Math.sin(a) * Math.sqrt(1 - y * y), 0.09 + BO.hash(i, 3) * 0.17]; crater(p, c, 0.93, '#d5c5cb');
+    }
+    return p;
+  }
+  /* A chunky little astronaut. One of the two holds a water pistol */
+  function astro(wet) {
+    var W1 = '#fff9ef', W2 = '#dcd3e6', p = [ball(0.42, W1, 0, 0.56, 0), ball(0.33, '#8a5a1e', 0, 0.57, 0.16, 0.86, 1), ball(0.07, '#ffe2ae', 0.12, 0.7, 0.43, 1, 0.5, 0.6), ball(0.38, W1, 0, -0.08, 0, 1.12, 0.9), box(0.5, 0.62, 0.26, W2, 0, 0.02, -0.42), box(0.34, 0.1, 0.06, '#7cc4c0', 0, -0.02, 0.34), ball(0.05, '#e8746a', 0.16, 0.38, -0.44, 1, 1, 1)];
+    [-1, 1].forEach(function (x) {
+      p.push(drum(0.17, 0.19, 0.42, W1, x * 0.19, -0.58, 0, 0, 7), box(0.3, 0.16, 0.42, '#b9a9cf', x * 0.2, -0.86, 0.05));
+      if (x < 0 && wet) p.push(drum(0.12, 0.14, 0.62, W1, -0.36, 0.14, 0.42, 0, 7, true), ball(0.14, '#ffb36b', -0.36, 0.14, 0.78),
+        box(0.13, 0.17, 0.52, '#ff9a3d', -0.36, 0.3, 0.98), ball(0.17, '#46c9c0', -0.36, 0.49, 0.9, 0.9, 1.25, 0.2), drum(0.05, 0.09, 0.14, '#46c9c0', -0.36, 0.31, 1.3, 0, 7, true));
+      else p.push(ball(0.15, W1, x * 0.42, -0.08, 0.03, 2), ball(0.12, '#ffb36b', x * 0.46, -0.38, 0.06));
+    });
+    return p;
+  }
   function puff() { return [ball(0.27, [1, 1, 1], 0, 0, 0, 1.16, 1, 0.14), drum(0.02, 0.06, 0.07, [0.8, 0.8, 0.8], 0, -0.33, 0, 0, 5)]; }
   function dog() {
     var p = [ball(0.12, '#c98a55', 0, 0, 0), ball(0.07, '#f8e6c8', 0, -0.03, 0.1), ball(0.028, '#2b2440', 0, -0.005, 0.17)];
@@ -97,10 +118,22 @@ window.BO = window.BO || {};
   function smooth(t) { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); }
   function rand(a, b) { return a + Math.random() * (b - a); }
 
+  /* Direction from the Earth to the Moon (Astronomical Almanac's short formula, good to about a third of a degree) */
+  function moonDirection(ms, out) {
+    var c = (ms / BO.DAY - 10957.5) / 36525, S = function (a, b) { return Math.sin((a + b * c) % 360 * BO.RAD); };
+    var lon = (218.32 + 481267.881 * c) % 360 + 6.29 * S(135, 477198.87) - 1.27 * S(259.3, -413335.36) + 0.66 * S(235.7, 890534.22) + 0.21 * S(269.9, 954397.74) - 0.19 * S(357.5, 35999.05) - 0.11 * S(186.5, 966404.03);
+    var lat = (5.13 * S(93.3, 483202.02) + 0.28 * S(228.2, 960400.89) - 0.28 * S(318.3, 6003.15) - 0.17 * S(217.6, -407332.21)) * BO.RAD, tilt = (23.4393 - 0.013 * c) * BO.RAD;
+    var x = Math.cos(lat) * Math.cos(lon * BO.RAD), y = Math.cos(lat) * Math.sin(lon * BO.RAD), z = Math.sin(lat);
+    return BO.toScene(x, Math.cos(tilt) * y - Math.sin(tilt) * z, Math.sin(tilt) * y + Math.cos(tilt) * z, out);
+  }
+
   BO.toys = function (ctx) {
     var group = new THREE.Group(), still = ctx.still, time = 0, checkAt = 0, toys = [], bits = [], owner = null, K = {}, chosen = null, chosenFor = 0;
     /* At night these keep their own colours, as if softly lit from where you are looking */
     var night = { value: V() }, ground = BO.cozyMaterial({ lamp: night }), cloth = BO.cozyMaterial({ lamp: night }), space = BO.cozyMaterial({ model: true }), plain = new THREE.MeshBasicMaterial({ color: '#ffffff' });
+    /* On the Moon the sunny side depends only on where the sun is, not on day and night down here */
+    function lunar(m) { m.fragmentShader = m.fragmentShader.replace('day = lit, dusk = lit', 'day = smoothstep(-0.2, 0.3, dot(n, sunDir)), dusk = 0.0'); return m; }
+    var dusty = lunar(BO.cozyMaterial({ model: true })), suit = lunar(BO.cozyMaterial({ model: true, lamp: night })); suit.defines.LAMP = '';
     var beamMat = new THREE.MeshBasicMaterial({ color: '#fff0b0', transparent: true, opacity: 0.3, depthWrite: false, side: THREE.DoubleSide });
     var tag = document.createElement('div'), eye = V(), face = new THREE.Quaternion(), M = new THREE.Matrix4(), M2 = new THREE.Matrix4(), X = V(), Y = V(), Z = V(), W = V(), P = V(), S = V(), L = V(), over = V(0, 1, 0);
     tag.className = 'card toy-tag'; tag.hidden = true; tag.setAttribute('role', 'status');
@@ -114,6 +147,7 @@ window.BO = window.BO || {};
     kind('plane', plane, ground, 14); kind('balloon', balloon, cloth, 40, true); kind('ufo', ufo, ground, 4); kind('rock', rock, space, 3);
     kind('whale', whale, space, 2); kind('bud', bud, space, 2); kind('cow', cow, space, 1); kind('heart', heart, plain, 40, true); kind('star', star, plain, 90, true);
     kind('house', house, ground, 1); kind('puff', puff, cloth, 24, true); kind('dog', dog, ground, 1);
+    kind('moon', moon, dusty, 1); kind('astro', astro, suit, 1); kind('wet', function () { return astro(true); }, suit, 1); kind('drop', function () { return [ball(0.5, [1, 1, 1], 0, 0, 0, 1.5)]; }, plain, 40, true);
     var beam = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.75, 1, 12, 1, true), beamMat); beam.visible = false; beam.renderOrder = 5; group.add(beam);
 
     /* ---- Who is out there ---- */
@@ -136,6 +170,7 @@ window.BO = window.BO || {};
     var axis = V(); do { axis.set(rand(-1, 1), rand(-1, 1), rand(-1, 1)).normalize(); } while (Math.abs(Math.abs(axis.dot(HOME)) - 0.5) > 0.15);
     var near = V().copy(HOME).addScaledVector(axis, -axis.dot(HOME)).normalize();
     add('house', { a: near, b: V().crossVectors(axis, near), go: rand(-0.5, 0.3), wide: 1.6, big: 1.35, off: 0 });
+    var luna = add('moon', { big: 3.4, cap: 7 }), duo = add('duo', { big: 1.7, turn: 1, side: 1, front: { pos: V(), up: V(), f: V() }, back: { pos: V(), up: V(), f: V() } }), WATER = new THREE.Color('#8fdcf5');
     var DOME = [];
     for (var n = 0; n < 17; n++) { var far = 0.86 * Math.sqrt(n / 16), way = n * 2.4; DOME.push(V(Math.cos(way) * far, 1.12 - far * far * 0.62 + (n % 3) * 0.05, Math.sin(way) * far)); }
     var rocks = toys.filter(function (t) { return t.kind === 'rock'; }), pass = { wait: 6, u: 1, p: V(0, 145, 0), d: V(1, 0, 0) };
@@ -171,6 +206,7 @@ window.BO = window.BO || {};
       BO.onGlobe(lat, lon, 1, t.up); t.land = R + BO.landHeight(lat, lon);
       t.f.set(-t.up.z, 0, t.up.x).normalize();
     }
+    var A = V(), B = V(), Q = V(), MOON_AT = 164, clock = 0;
     var MOVE = {
       plane: function (t, dt) {
         if (!still) t.go += dt * 0.0085 / t.ang;
@@ -233,6 +269,43 @@ window.BO = window.BO || {};
         }
         if (t.back < 1) t.back += dt * 0.8;
       },
+      moon: function (t) {
+        ctx.globe.worldToLocal(moonDirection(clock, t.up)).normalize(); t.pos.copy(t.up).multiplyScalar(MOON_AT);
+        t.f.copy(t.up).negate(); t.up.set(0, 1, 0).addScaledVector(t.f, -t.f.y).normalize();
+        t.s = t.base; if (still) { if (t.act > 3) t.act = -1; return; }
+        if (duo.act >= 0) t.s *= 1 + 0.3 * smooth(duo.act * 2.5) * smooth((5.6 - duo.act) * 2.5);
+        if (t.act >= 0) { t.s *= 1 + 0.07 * Math.exp(-t.act * 1.5) * Math.sin(t.act * 9); if (t.act > 3) t.act = -1; }
+      },
+      /* "Wait, it's all blobs?" Both stand on top of the Moon as you see it, side on, looking towards the Earth */
+      duo: function (t, dt) {
+        var a = t.act, r = luna.s * luna.big, k, s = r * 0.33;
+        t.s = luna.s; Q.copy(eye).sub(luna.pos).normalize(); A.crossVectors(over, Q).normalize(); B.crossVectors(Q, A);
+        k = -luna.pos.dot(A); if (Math.abs(k) > 14) t.side = k < 0 ? -1 : 1;
+        t.turn += (t.side - t.turn) * (still ? 1 : 1 - Math.exp(-3 * dt)); k = Math.max(-1, Math.min(1, t.turn));
+        A.multiplyScalar(k).addScaledVector(Q, -Math.sqrt(1 - k * k));
+        var hop = a >= 0 && !still, shake = hop ? smooth((a - 2.7) * 4) * smooth((4.9 - a) * 0.8) : 0;
+        [[t.front, 0.4, 1, hop ? Math.max(0, Math.sin(a * 8)) * 0.14 * (a < 0.78 ? 1 : 0) : 0], [t.back, -0.5, 1.28, hop && a > 1.5 && a < 1.9 ? Math.sin((a - 1.5) * 7.8) * 0.1 : 0]].forEach(function (d, i) {
+          var o = d[0], bob = still ? 0 : Math.sin(time * 0.9 + i * 2) * 0.03, way = d[1] * 0.4 + bob + (i ? 0 : shake * (0.25 + Math.sin(a * 13) * 0.12));
+          o.s = s * d[2];
+          o.pos.copy(luna.pos).addScaledVector(W.copy(B).multiplyScalar(Math.cos(d[1])).addScaledVector(A, Math.sin(d[1])).addScaledVector(Q, 0.3).normalize(), r * 0.97);
+          o.up.copy(B).multiplyScalar(Math.cos(way)).addScaledVector(A, Math.sin(way)).addScaledVector(Q, 0.1).normalize();
+          o.f.copy(A).addScaledVector(Q, 0.25 + (i ? 0 : shake * Math.sin(a * 24) * 0.7)); o.f.addScaledVector(o.up, -o.f.dot(o.up)).normalize();
+          o.pos.addScaledVector(o.up, o.s * (0.92 + d[3]));
+        });
+        t.pos.copy(t.front.pos).lerp(t.back.pos, 0.5);
+        if (a < 0) return;
+        if (t.next < 1 && a > 1.5) { t.next = 2.4; if (chosen === t) { say('Always has been.'); chime([67, 60]); } }
+        /* Squirt! And a splash where it lands */
+        if (t.next > 1 && a > t.next && a < 3.3) {
+          inside(t.back, L.set(-0.36, 0.31, 1.4), t.back.s, P); inside(t.front, L.set(0, 0.5, -0.4), s, S.set(0, 0, 0)); L.copy(S).sub(P);
+          if (still) { t.next = 9; for (var i = 1; i < 5; i++) bit('drop', W.copy(P).addScaledVector(L, i / 5), V(), 1.8, s * 0.22, WATER, null, L.clone().normalize()); }
+          else {
+            t.next += 0.07; bit('drop', P, L.clone().multiplyScalar(2.6).addScaledVector(B, rand(-0.4, 0.4) * s), 0.4, s * 0.34, WATER, null, L.clone().normalize());
+            if (a > 2.7) bit('drop', S, V().copy(L).multiplyScalar(rand(-0.8, 0.5)).addScaledVector(B, rand(0.6, 2) * s).addScaledVector(Q, rand(-0.5, 1) * s), 0.9, s * 0.17, WATER, null, B.clone());
+          }
+        }
+        if (a > 5.6) t.act = -1;
+      },
       whale: ship, bud: ship
     };
     function ship(t, dt) {
@@ -287,7 +360,15 @@ window.BO = window.BO || {};
     /* Step aside rather than sit in front of the followed satellite, the camera or Bengaluru.
        In the middle of its act a thing stays by the satellite, and steps aside once its label has gone. */
     function mayShow(t) {
+      if (t === duo) return luna.may;
       var away = t.pos.distanceTo(eye); if (away < 9) return false;
+      /* The Moon never passes in front of the Earth. Behind it is fine, and so is rising from behind it */
+      if (t === luna) {
+        if (duo.act >= 0 || chosenFor > 0 && (chosen === t || chosen === duo)) return true;
+        var far = eye.length(); W.copy(t.pos).sub(eye);
+        if (away < 45 || away < far && W.angleTo(P.copy(eye).negate()) < Math.asin(Math.min(1, R / far)) + 1.5 * t.s * t.big / away) return false;
+        if (away > far) return true;
+      }
       if (away < 75 && t.kind !== 'rock' && W.copy(t.pos).normalize().angleTo(HOME) < 0.075) return false;
       var p = onScreen(t); if (!p) return true;
       function clear(o) { return !o || Math.hypot(p.x - o.x, p.y - o.y) > o.r * 0.85 + p.r; }
@@ -295,37 +376,39 @@ window.BO = window.BO || {};
       return P.copy(HOME).multiplyScalar(R).distanceTo(eye) > 75 || clear(ctx.project(ctx.globe.localToWorld(P), 2.6));
     }
     function drawTag() {
-      var p = chosen && chosenFor > 0 && chosen.show > 0.3 && !document.body.classList.contains('ambient') && ctx.project(ctx.globe.localToWorld(P.copy(chosen.tagAt || chosen.pos)), (chosen.kind === 'plane' ? 3.4 : chosen.kind === 'ufo' ? 1.1 : chosen.wide || 1.5) * chosen.s * chosen.big);
+      var p = chosen && chosenFor > 0 && chosen.show > 0.3 && !document.body.classList.contains('ambient') && ctx.project(ctx.globe.localToWorld(P.copy(chosen.tagAt || chosen.pos)), (chosen.kind === 'plane' ? 3.4 : chosen.kind === 'ufo' || chosen === duo ? 1.1 : chosen.wide || 1.5) * chosen.s * chosen.big);
       tag.hidden = !p; if (!p) return;
       var w = tag.offsetWidth / 2 + 10, x = Math.max(w, Math.min(window.innerWidth - w, p.x)), above = p.y - p.r > tag.offsetHeight + 80;
       tag.style.transform = 'translate(' + x.toFixed(1) + 'px,' + (above ? p.y - p.r - 8 : Math.max(70, p.y + p.r + 8)).toFixed(1) + 'px) translate(-50%,' + (above ? '-100%' : '0') + ')';
     }
 
     /* How long each act is, and how much bigger it gets meanwhile */
-    var ENDS = { plane: [2.7, 0.3], balloon: [4, 0.35], ufo: [5.2, 0.7], house: [4.6, 0.45] };
+    var ENDS = { plane: [2.7, 0.3], balloon: [4, 0.35], ufo: [5.2, 0.7], house: [4.6, 0.45], moon: [3, 0] };
     var SAY = {
       plane: function (t) { return [t.from[0] + ' to ' + t.to[0], 'A pretend flight']; }, balloon: function () { return ['Up, up and away!']; }, ufo: function () { return ['Moo?', 'The cow gets home safely']; },
       rock: function () { return ['Make a wish!']; }, whale: function () { return ['Whoosh!', 'Back in a blink']; }, bud: function () { return ['Whoosh!', 'Back in a blink']; },
-      house: function () { return ['Woof! Nice view up here', 'A cottage on the breeze']; }
+      house: function () { return ['Woof! Nice view up here', 'A cottage on the breeze']; },
+      moon: function () { return ['The Moon', 'Much closer than in real life']; }, duo: function () { return ['Wait, it\u2019s all blobs?']; }
     };
-    var NOTES = { plane: [72, 76, 79], balloon: [67, 72, 74], ufo: [64, 71, 64], rock: [84, 81, 79, 76], whale: [60, 67, 76], bud: [64, 71, 79], house: [65, 69, 72, 77] };
+    var NOTES = { plane: [72, 76, 79], balloon: [67, 72, 74], ufo: [64, 71, 64], rock: [84, 81, 79, 76], whale: [60, 67, 76], bud: [64, 71, 79], house: [65, 69, 72, 77], moon: [60, 67, 72], duo: [72, 74, 79] };
+    function say(s, small) { var e = document.createElement(small ? 'span' : 'b'); e.textContent = s; tag.appendChild(e); }
     function play(t) {
       if (t.kind === 'ufo') { if (herd.on) herd.on.act = -1; var n = t.foot.clone().normalize(), la = Math.asin(Math.max(-1, Math.min(1, n.y))) / BO.RAD; t.hold = [la, Math.atan2(-n.z, n.x) / BO.RAD]; }
       t.act = 0; t.next = 0; t.tagAt = t.kind === 'rock' || t.pal ? t.pos.clone() : null;
       if (t.pal && t.pal.act < 0) { t.pal.act = 0; t.pal.next = 0; }
-      owner = t; if (still && t.kind !== 'ufo') burst(t.pos, t.up, 6, t.s * 0.6);
-      chosen = t; chosenFor = t.kind === 'ufo' ? 5 : 4;
-      tag.textContent = ''; SAY[t.kind](t).forEach(function (s, i) { var e = document.createElement(i ? 'span' : 'b'); e.textContent = s; tag.appendChild(e); });
+      owner = t; if (still && t.kind !== 'ufo' && t !== duo) burst(t.pos, t.up, 6, t.s * 0.6);
+      chosen = t; chosenFor = t === duo ? 5.6 : t.kind === 'ufo' ? 5 : 4;
+      tag.hidden = false; tag.textContent = ''; tag.classList.toggle('talk', t === duo); tag.classList.toggle('flip', duo.side < 0); SAY[t.kind](t).forEach(say);
       chime(NOTES[t.kind]); ctx.wake();
     }
 
     return {
       group: group,
-      start: function (status) { document.getElementById('scene').after(tag); status('All pretend. Tap one and see what happens.'); },
-      stop: function () { tag.remove(); group.traverse(function (o) { if (o.geometry) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); }); [ground, cloth, space, plain, beamMat].forEach(function (m) { m.dispose(); }); },
-      frame: function (dt) {
-        time += dt; count = {};
-        night.value.copy(ctx.camera.position); ground.uniforms.reach.value = cloth.uniforms.reach.value = ctx.camera.position.length();
+      start: function (status) { document.getElementById('scene').after(tag); status('All pretend, except where the Moon is. Tap one and see what happens.'); },
+      stop: function () { tag.remove(); group.traverse(function (o) { if (o.geometry) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); }); [ground, cloth, space, plain, beamMat, dusty, suit].forEach(function (m) { m.dispose(); }); },
+      frame: function (dt, ms) {
+        time += dt; clock = ms; count = {};
+        night.value.copy(ctx.camera.position); ground.uniforms.reach.value = cloth.uniforms.reach.value = suit.uniforms.reach.value = ctx.camera.position.length();
         ctx.globe.worldToLocal(eye.copy(ctx.camera.position)); face.copy(ctx.globe.quaternion).conjugate().multiply(ctx.camera.quaternion); over.set(0, 1, 0).applyQuaternion(face);
         if (pass.wait > 0) { pass.wait -= dt; if (pass.wait <= 0) newPass(); }
         else if (!still) { pass.u += dt / 32; if (pass.u > 1 || rocks[0].gone && !bits.length) pass.wait = rand(14, 30); }
@@ -334,13 +417,14 @@ window.BO = window.BO || {};
         toys.forEach(function (t) {
           if (t.act >= 0) { t.act += dt; busy = true; }
           /* Hold the size while it performs, so the act stays smooth */
-          if (t.act < 0) t.base = t.s = Math.max(0.42, Math.min(3.4, t.pos.distanceTo(eye) / 72));
+          if (t.act < 0) t.base = t.s = Math.max(0.42, Math.min(t.cap || 3.4, t.pos.distanceTo(eye) / 72));
           else if (!still && ENDS[t.kind]) t.s = t.base * (1 + ENDS[t.kind][1] * smooth(t.act * 2.5) * smooth((ENDS[t.kind][0] - t.act) * 2.5));
           owner = t; MOVE[t.kind](t, dt);
           if (check) t.may = mayShow(t);
           t.show += ((t.may ? 1 : 0) - t.show) * (still ? 1 : 1 - Math.exp(-4 * dt));
           var s = t.s * t.big * t.show * (t.grow === undefined ? 1 : t.grow) * (t.puff || 1); t.seen = s > 0.12;
-          if (t.seen) stamp(t.kind, t.pos, t.f, t.up, s / Math.sqrt(t.long || 1), s / Math.sqrt(t.long || 1), s * (t.long || 1), t.tint);
+          if (t.seen && t === duo) [t.front, t.back].forEach(function (o, i) { var z = o.s * t.show; stamp(i ? 'wet' : 'astro', o.pos, o.f, o.up, z, z, z); });
+          else if (t.seen) stamp(t.kind, t.pos, t.f, t.up, s / Math.sqrt(t.long || 1), s / Math.sqrt(t.long || 1), s * (t.long || 1), t.tint);
           if (t.seen && t.wide) dress(t, s);
         });
         if (herd.on && herd.s > 0.02) stamp('cow', herd.pos, herd.f, herd.up, herd.s, herd.s, herd.s);
