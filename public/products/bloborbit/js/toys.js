@@ -357,10 +357,16 @@ window.BO = window.BO || {};
       count[name] = i + 1;
     }
     function onScreen(t) { return ctx.project(ctx.globe.localToWorld(P.copy(t.pos)), 0.95 * t.s * t.big * (t.wide || 1)); }
+    /* Is all of this astronaut free of the Earth's edge? Both must be, or neither shows. Before the act there has to be room for the Moon to grow too */
+    function clearOfEarth(o) {
+      var far = eye.length(), acting = duo.act >= 0;
+      W.copy(o.pos).sub(luna.pos).multiplyScalar(acting ? 1 : 1.3).add(luna.pos).sub(eye); var d = W.length();
+      return d * d < far * far - R * R || W.angleTo(P.copy(eye).negate()) > Math.asin(Math.min(1, (R + 2) / far)) + o.s * (acting ? 0.5 : 1.7) / d;
+    }
     /* Step aside rather than sit in front of the followed satellite, the camera or Bengaluru.
        In the middle of its act a thing stays by the satellite, and steps aside once its label has gone. */
     function mayShow(t) {
-      if (t === duo) return luna.may;
+      if (t === duo) return luna.may && clearOfEarth(t.front) && clearOfEarth(t.back);
       var away = t.pos.distanceTo(eye); if (away < 9) return false;
       /* The Moon never passes in front of the Earth. Behind it is fine, and so is rising from behind it */
       if (t === luna) {
