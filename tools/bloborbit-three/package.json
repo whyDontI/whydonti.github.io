@@ -1,0 +1,9 @@
+{
+  "name": "bloborbit-three",
+  "private": true,
+  "description": "Builds BlobOrbit's smaller three.js (same release, unused parts left out)",
+  "scripts": {
+    "build": "esbuild entry.js --bundle --minify --format=iife --global-name=THREE --legal-comments=none \"--banner:js=/* three.js r128, MIT license, Copyright 2010-2021 Three.js Authors. Trimmed: see tools/bloborbit-three */\" --outfile=../../public/products/bloborbit/vendor/three.min.js"
+  },
+  "devDependencies": { "esbuild": "0.21.5", "three": "0.128.0" }
+}

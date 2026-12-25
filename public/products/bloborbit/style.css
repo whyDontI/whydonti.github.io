@@ -77,7 +77,11 @@ a { color: inherit; }
 .card p.err { margin-bottom: 8px; color: var(--alert); font-weight: 600; }
 .row { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
 .row .go { min-height: 44px; }
-#trackList { list-style: none; }
+#trackList, #layerList { list-style: none; }
+#trackPanel h3 { margin: 12px 0 2px; font-size: 15px; font-weight: 700; }
+#layerList p { margin: 0 0 8px 31px; color: var(--ink-dim); font-size: 13px; }
+#layerList p a { color: inherit; }
+#layerList .pill { margin: 0 0 10px 31px; }
 #trackList li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 7px 0; }
 .show { display: flex; align-items: center; gap: 11px; min-height: 44px; cursor: pointer; }
 .show input { width: 20px; height: 20px; margin: 0; accent-color: var(--amber); }
@@ -197,3 +201,9 @@ a { color: inherit; }
   #infoCard { bottom: auto; top: 12px; max-height: calc(100dvh - 90px); overflow-y: auto; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+/* Names of tropical cyclones, only there while the weather layer is on */
+.storm-tag { position: absolute; left: 0; top: 0; pointer-events: none; padding: 2px 9px; border-radius: 999px; background: rgba(26, 18, 46, 0.62); color: var(--ink); font-size: 13px; font-weight: 600; white-space: nowrap; }
+.storm-tag[hidden] { display: none; }
+.plane-card { left: 0; top: 0; right: auto; bottom: auto; width: max-content; max-width: 250px; padding: 10px 14px; font-size: 13px; pointer-events: none; }
+.plane-card b, .plane-card span { display: block; }
+.plane-card b { font-size: 15px; }

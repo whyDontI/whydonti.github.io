@@ -8,7 +8,7 @@
   var small = Math.min(window.innerWidth, window.innerHeight) < 700;
 
   /* ---- Remembered choices ---- */
-  var state = { live: true, follow: 'iss', view: 'earth', viewPicked: false, spot: null, shown: { iss: true, hubble: true, tiangong: true }, info: false, pinned: false };
+  var state = { live: true, follow: 'iss', view: 'earth', viewPicked: false, spot: null, shown: { iss: true, hubble: true, tiangong: true }, info: false, pinned: false, lite: 'auto', slow: false };
   try {
     var kept = JSON.parse(localStorage.getItem('bo-settings')) || {};
     if (BO.TRACKS.some(function (t) { return t.id === kept.follow; })) state.follow = kept.follow;
@@ -17,17 +17,20 @@
     state.info = kept.info === true; state.pinned = kept.pinned === true;
     /* Older saves hold a view nobody chose, so only trust one picked with the camera button */
     if (kept.viewPicked === true && BO.VIEWS.some(function (v) { return v.id === kept.view; })) { state.view = kept.view; state.viewPicked = true; }
+    if (kept.lite === 'on' || kept.lite === 'off') state.lite = kept.lite;
+    state.slow = kept.slow === true;
     if (kept.volume >= 0 && kept.volume <= 1) BO.music.volume = kept.volume;
   } catch (err) {}
   function save() {
-    try { localStorage.setItem('bo-settings', JSON.stringify({ follow: state.follow, view: state.view, viewPicked: state.viewPicked, shown: state.shown, info: state.info, pinned: state.pinned, volume: BO.music.volume })); } catch (err) {}
+    try { localStorage.setItem('bo-settings', JSON.stringify({ follow: state.follow, view: state.view, viewPicked: state.viewPicked, shown: state.shown, info: state.info, pinned: state.pinned, lite: state.lite, slow: state.slow, volume: BO.music.volume })); } catch (err) {}
   }
 
   /* ---- Scene ---- */
   var renderer;
-  try { renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'low-power' }); }
+  try { renderer = new THREE.WebGLRenderer({ antialias: !BO.lite, powerPreference: 'low-power' }); }
   catch (err) { return fail('This browser cannot draw 3D right now. Try another browser, or turn on hardware acceleration.'); }
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, small ? 2 : 1.5));
+  function sharpness() { renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, BO.lite ? 1.25 : small ? 2 : 1.5)); }
+  sharpness();
   var holder = $('scene'); holder.appendChild(renderer.domElement);
   var scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(42, 1, 0.5, 3200), pointScale = { value: 1 };
   var globe = BO.buildGlobe(small, pointScale), sky = BO.buildSky();
@@ -93,12 +96,24 @@
       save(); dirty = true;
     },
     setView: function (id) { state.view = rig.view = id; state.viewPicked = true; save(); rig.glide(); dirty = true; },
+    /* why: 'on' or 'off' by hand, 'slow' when the page measured itself */
+    setLite: function (why) {
+      if (why === 'slow') state.slow = true; else state.lite = why;
+      if (why === 'off') state.slow = false;
+      BO.lite = why !== 'off';
+      sharpness(); globe.userData.thin(BO.lite); resize(); save();
+    },
     setSpot: function (s) { state.spot = s; BO.placePin(pin, s); dirty = true; },
     refreshText: function () { refreshText(); },
     holdJeep: function (on) { jeep.paused = on; dirty = true; },
     makeRoom: function (x, y) { room.toX = x; room.toY = y; dirty = true; },
-    start: function () { if (rig.away) { rig.away = false; rig.glide(); } rig.touched(); }
+    start: function () { if (rig.away) { rig.away = false; rig.glide(); } rig.touched(); setTimeout(watchSpeed, 5000); }
   };
+  /* What the weather and flight layers may use. They are separate files, loaded only when someone turns them on */
+  var layers = app.layers = BO.buildLayers({
+    globe: globe, camera: camera, rig: rig, still: reduceMotion, now: now, state: state,
+    live: function () { return state.live; }, project: function (p, size) { return projectAt(p, size); }, wake: function () { dirty = true; }
+  });
   var ui = BO.buildUi(app);
   function refreshText() {
     var t = track(), ms = now(), at = t.source.locate(t, ms);
@@ -128,6 +143,7 @@
       if (d < Math.max(finger ? 34 : 24, p.r) && d < bestD) { best = t; bestD = d; }
     });
     if (best) return ui.showName(best);
+    if (layers.tap(x, y, finger)) return;
     var j = jeepOnScreen();
     if (j && Math.hypot(j.x - x, j.y - y) < Math.max(finger ? 32 : 22, j.r)) return ui.askJeep();
     /* Where does the tap meet the ground? */
@@ -185,6 +201,7 @@
     if (pin.visible) pin.scale.setScalar(Math.max(1.5, Math.min(7, camera.position.distanceTo(pin.getWorldPosition(X)) / 26)));
     camera.updateMatrixWorld();
     jeep.update(dt, inView, pathBelow);
+    layers.frame(dt, ms);
     ui.placeName(project);
     ui.placeJeep(jeepOnScreen());
 
@@ -203,10 +220,22 @@
   var last = 0, raf = 0, textAt = 0;
   function frame(t) {
     raf = requestAnimationFrame(frame);
-    if (!dirty && !rig.moving() && t - last < 31) return;
+    if (t - last < (BO.lite ? (dirty || rig.moving() ? 31 : 47) : dirty || rig.moving() ? 0 : 31)) return;
     var dt = Math.min(0.1, (t - last) / 1000); last = t; dirty = false;
     slide(dt); draw(dt);
     if (t - textAt > 1000) { textAt = t; refreshText(); }
+  }
+
+  /* Struggling? Count frames for four seconds and go light by itself, unless Light mode was turned off by hand */
+  function watchSpeed() {
+    if (BO.lite || state.lite === 'off' || document.hidden) return;
+    var from = performance.now(), n = 0;
+    (function count() {
+      if (document.hidden || BO.lite || state.lite === 'off') return;
+      var gone = performance.now() - from; n++;
+      if (gone < 4000) { requestAnimationFrame(count); return; }
+      if (n / gone * 1000 < 24) { app.setLite('slow'); ui.wentLite(); }
+    })();
   }
 
   window.addEventListener('keydown', function (e) {

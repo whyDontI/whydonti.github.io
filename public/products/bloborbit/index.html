@@ -34,7 +34,19 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "BlobOrbit", "url": "https://www.nikhilbuilds.xyz/products/bloborbit/", "description": "See where the ISS is right now on a calm 3D Earth. A free live ISS tracker for kids and students, and a cozy screen to leave on while you study.", "image": "https://www.nikhilbuilds.xyz/products/bloborbit/og.jpg", "applicationCategory": "EducationalApplication", "operatingSystem": "Any (web browser)", "inLanguage": "en", "isAccessibleForFree": true, "featureList": ["Live positions of the ISS, Hubble and Tiangong", "Flyover times for a chosen city", "Crew, photos and upcoming launches", "Ambient mode with full screen and hidden controls"], "audience": {"@type": "EducationalAudience", "educationalRole": "student"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Nikhil Bhandarkar", "url": "https://www.nikhilbuilds.xyz/"}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" media="print" onload="this.media='all'">
+<script>
+/* Light mode: chosen by hand, or automatic on data saver, a slow connection, little memory or a slow last visit. Decided first, so a slow phone never asks for the web font. */
+window.BO = {};
+(function () {
+  var c = navigator.connection || {}, kept = {};
+  try { kept = JSON.parse(localStorage.getItem('bo-settings')) || {}; } catch (err) {}
+  BO.liteAuto = !!c.saveData || /2g|3g/.test(c.effectiveType || '') || navigator.deviceMemory <= 2 || kept.slow === true;
+  BO.lite = kept.lite === 'on' || (kept.lite !== 'off' && BO.liteAuto);
+  if (BO.lite) return;
+  var l = document.createElement('link'); l.rel = 'stylesheet'; l.media = 'print'; l.onload = function () { l.media = 'all'; };
+  l.href = 'https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap'; document.head.appendChild(l);
+})();
+</script>
 <noscript><link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="style.css">
 </head>
@@ -99,9 +111,12 @@
           <p class="aside">Seeing it for real also needs a dark, clear sky.</p>
         </div>
       </section>
-      <section class="card pop" id="trackPanel" aria-label="Choose what to track" hidden>
+      <section class="card pop" id="trackPanel" aria-label="Choose what to show" hidden>
         <h2>What to track</h2>
         <ul id="trackList"></ul>
+        <h3>Also show</h3>
+        <ul id="layerList"></ul>
+        <label class="show"><input type="checkbox" id="liteBox"><span class="who"><b>Light mode</b><small>Less detail, kinder to slow phones</small></span></label>
       </section>
       <section class="card pop" id="jeepPanel" role="dialog" aria-labelledby="jeepAsk" hidden>
         <h2 id="jeepAsk">Want to drive this jeep?</h2>
@@ -125,7 +140,7 @@
       <button class="icon-btn" type="button" id="dateBtn" aria-label="Pick a date" title="Pick a date" aria-expanded="false" aria-controls="datePanel"><svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10.5h16M8.5 3.5v4M15.5 3.5v4"/></svg></button>
       <button class="icon-btn" type="button" id="spotBtn" aria-label="Flyovers of a place" title="Flyovers of a place" aria-expanded="false" aria-controls="spotPanel"><svg viewBox="0 0 24 24"><path d="M12 20.500c4-4.300 6-7.500 6-10.200A6 6 0 0 0 6 10.300c0 2.700 2 5.900 6 10.200z"/><circle cx="12" cy="10.200" r="2.200"/></svg></button>
       <button class="icon-btn" type="button" id="viewBtn"><svg viewBox="0 0 24 24"><path d="M4 8.500A2.500 2.500 0 0 1 6.500 6H8l1.300-2h5.400L16 6h1.500A2.500 2.500 0 0 1 20 8.500v8a2.500 2.500 0 0 1-2.500 2.500h-11A2.500 2.500 0 0 1 4 16.500z"/><circle cx="12" cy="12.300" r="3.300"/></svg></button>
-      <button class="icon-btn wide" type="button" id="trackBtn" title="Choose what to track" aria-expanded="false" aria-controls="trackPanel"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.6"/><path d="M4.2 16.5c-1.6 2-2 3.4-1.2 4 1.6 1.200 7.200-1.700 12.200-6.400s7.600-9.300 6-10.500c-.8-.6-2.500-.1-4.700 1.200"/></svg><span id="trackName">ISS</span></button>
+      <button class="icon-btn wide" type="button" id="trackBtn" title="Choose what to show" aria-expanded="false" aria-controls="trackPanel"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.6"/><path d="M4.2 16.5c-1.6 2-2 3.4-1.2 4 1.6 1.200 7.200-1.700 12.200-6.400s7.600-9.300 6-10.500c-.8-.6-2.500-.1-4.700 1.200"/></svg><span id="trackName">ISS</span></button>
       <button class="icon-btn" type="button" id="storyBtn" aria-label="Story" title="Story" aria-expanded="false" aria-controls="storyCard"><svg viewBox="0 0 24 24"><path d="M12 7c-2-1.500-4.500-2-8-2v13c3.500 0 6 .5 8 2 2-1.500 4.500-2 8-2V5c-3.500 0-6 .5-8 2zM12 7v13"/></svg></button>
       <button class="icon-btn muted" type="button" id="musicBtn" aria-label="Music" title="Music" aria-expanded="false" aria-controls="musicPanel"><svg viewBox="0 0 24 24"><path d="M9 17.500V6l10-2v11.500"/><circle cx="6.500" cy="17.500" r="2.500"/><circle cx="16.500" cy="15.500" r="2.500"/><path class="slash" d="M4 4l16 16"/></svg></button>
       <button class="icon-btn" type="button" id="infoBtn" aria-label="Orbit details" title="Orbit details" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 11v5.500M12 7.700v.1"/></svg></button>
@@ -162,6 +177,7 @@
 <script defer src="js/story-data.js"></script>
 <script defer src="js/story.js"></script>
 <script defer src="js/ambient.js"></script>
+<script defer src="js/layers.js"></script>
 <script defer src="js/ui.js"></script>
 <script defer src="js/main.js"></script>
 </body>
