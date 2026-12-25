@@ -40,10 +40,10 @@ window.BO = window.BO || {};
         function on(then) {
           ask.hidden = true; status('Loading…');
           (BO[l.id] ? Promise.resolve() : script(l.file)).then(function () {
-            if (!box.checked || l.on) return;
-            l.on = BO[l.id](ctx); ctx.globe.add(l.on.group); running.push(l.on);
-            l.on.start(status); ctx.wake(); if (then) then();
-          }).catch(function () { box.checked = false; status('This could not load. Check your connection and try again.'); });
+            if (!box.checked) return;
+            if (!l.on) { l.on = BO[l.id](ctx); ctx.globe.add(l.on.group); running.push(l.on); l.on.start(status); ctx.wake(); }
+            if (then) then();
+          }).catch(function () { if (l.on) return; box.checked = false; status('This could not load. Check your connection and try again.'); });
         }
         box.addEventListener('change', function () {
           if (l.auto) ctx.keepFun(box.checked);
@@ -53,6 +53,7 @@ window.BO = window.BO || {};
           ask.textContent = 'Load it'; ask.hidden = false;
         });
         ask.addEventListener('click', function () { l.agreed = true; on(); box.focus(); });
+        l.turn = function (to, then) { l.agreed = box.checked = to; if (to) on(then); else off(); };
         /* Follows Light mode, but leaves alone what someone asked for by hand */
         if (l.auto) l.settle = function () {
           if (BO.lite) { if (box.checked && !l.agreed) { box.checked = false; off(); } return; }
@@ -61,7 +62,19 @@ window.BO = window.BO || {};
         };
       });
     }
+    /* The Moon stands among the fun things, so a visit borrows them if they are off. The visit itself is one more small file */
+    var fun = LIST[1], lent = false, visit = null;
     return {
+      visitMoon: function (say, focus) {
+        lent = lent || !fun.on;
+        fun.turn(true, function () {
+          (BO.moonVisit ? Promise.resolve() : script('js/moon.js')).then(function () {
+            visit = fun.on.visit = fun.on.visit || BO.moonVisit(ctx, fun.on.moon, ctx.home, ctx.makeRoom); visit.open(focus);
+          }).catch(function () { say('The Moon could not load. Check your connection and try again', 4000); });
+        });
+      },
+      leftMoon: function () { if (lent) setTimeout(function () { if (lent && !visit.isOpen()) { lent = false; fun.turn(false); } }, 4500); },
+      tapMoon: function (x, y, finger) { return !document.body.classList.contains('ambient') && visit.tap(x, y, finger); },
       buildUi: buildUi,
       settle: function () { LIST.forEach(function (l) { if (l.settle) l.settle(); }); },
       frame: function (dt, ms) { for (var i = 0; i < running.length; i++) running[i].frame(dt, ms); },
