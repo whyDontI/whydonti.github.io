@@ -45,6 +45,7 @@
   var spot = BO.buildSpot('#ffe2ae'); scene.add(spot);
   var pin = BO.buildPin(); globe.add(pin);
   var jeep = BO.jeep = new BO.Jeep(globe, globe.userData.ground, reduceMotion);
+  var maker = BO.maker = new BO.Maker(globe, jeep, reduceMotion), visiting = false, talking = false, alone = 0;
   rig.view = state.view; rig.away = !reduceMotion;
 
   function resize() {
@@ -72,6 +73,7 @@
   function now() { return state.live ? Date.now() : picked + (performance.now() - pickedAt); }
   function track() { return BO.TRACKS.filter(function (t) { return t.id === state.follow; })[0]; }
   function jumped() {
+    visiting = false; rig.guest = null;
     BO.TRACKS.forEach(function (t) { t.lineAt = NaN; });
     var t = track();
     rig.wide = t.source.locate(t, now()).state === 'before-launch';
@@ -84,7 +86,7 @@
     setDate: function (ms) { if (!isFinite(ms) || ms === null) return; state.live = false; picked = ms; pickedAt = performance.now(); jumped(); },
     goLive: function () { if (state.live) return; state.live = true; jumped(); },
     follow: function (id) {
-      if (state.follow === id) { rig.reset(); return; }
+      if (state.follow === id) { if (visiting) leaveMaker(); else rig.reset(); return; }
       state.follow = id; state.shown[id] = true; save(); jumped();
     },
     show: function (id, on) {
@@ -95,7 +97,7 @@
       }
       save(); dirty = true;
     },
-    setView: function (id) { state.view = rig.view = id; state.viewPicked = true; save(); rig.glide(); dirty = true; },
+    setView: function (id) { visiting = false; rig.guest = null; state.view = rig.view = id; state.viewPicked = true; save(); rig.glide(); dirty = true; },
     /* why: 'on' or 'off' by hand, 'slow' when the page measured itself */
     setLite: function (why) {
       if (why === 'slow') state.slow = true; else state.lite = why;
@@ -105,10 +107,15 @@
     },
     setSpot: function (s) { state.spot = s; BO.placePin(pin, s); dirty = true; },
     refreshText: function () { refreshText(); },
+    /* The globe turns to Bengaluru, and the camera stays there until the visitor is done */
+    visitMaker: function () { visiting = true; alone = 0; rig.guest = { yaw: maker.act.yaw }; rig.glide(); dirty = true; },
+    talkToMaker: function (on) { if (on !== talking) { talking = on; alone = 0; maker.meet(on); dirty = true; } },
+    makerWords: maker.words,
     holdJeep: function (on) { jeep.paused = on; dirty = true; },
     makeRoom: function (x, y) { room.toX = x; room.toY = y; dirty = true; },
     start: function () { if (rig.away) { rig.away = false; rig.glide(); } rig.touched(); setTimeout(watchSpeed, 5000); }
   };
+  function leaveMaker() { visiting = false; rig.guest = null; rig.glide(); dirty = true; }
   /* What the weather and flight layers may use. They are separate files, loaded only when someone turns them on */
   var layers = app.layers = BO.buildLayers({
     globe: globe, camera: camera, rig: rig, still: reduceMotion, now: now, state: state,
@@ -144,6 +151,8 @@
     });
     if (best) return ui.showName(best);
     if (layers.tap(x, y, finger)) return;
+    var m = makerOnScreen();
+    if (m && Math.hypot(m.x - x, m.y - y) < Math.max(finger ? 26 : 16, m.r)) return ui.askMaker();
     var j = jeepOnScreen();
     if (j && Math.hypot(j.x - x, j.y - y) < Math.max(finger ? 32 : 22, j.r)) return ui.askJeep();
     /* Where does the tap meet the ground? */
@@ -161,6 +170,7 @@
     var p = projectAt(globe.localToWorld(jeepAt.copy(jeep.car.position)), 0.75);
     return p && p.r > 4 ? p : null;
   }
+  function makerOnScreen() { return projectAt(globe.localToWorld(jeepAt.copy(maker.middle)), 1.05); }
   function inView(p) { return !!projectAt(globe.localToWorld(jeepAt.copy(p)), 1); }
   function pathBelow(minutes) {
     var t = track(), ms = now() + minutes * 60000, ll = BO.latLon(t.source.locate(t, ms).pos, ms);
@@ -176,7 +186,7 @@
   }
 
   /* ---- Drawing ---- */
-  var basis = new THREE.Matrix4(), X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3(), ORIGIN = new THREE.Vector3();
+  var basis = new THREE.Matrix4(), X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3(), ORIGIN = new THREE.Vector3(), home = new THREE.Vector3(), north = new THREE.Vector3();
   function draw(dt) {
     var ms = now(), f = track();
     BO.sunDirection(ms, BO.sunDir);
@@ -195,12 +205,21 @@
       if (!(Math.abs(ms - t.lineAt) < 8000)) { t.line.set(t.source.path(t, ms, t.line.steps)); t.lineAt = ms; }
     });
 
-    rig.update(dt, f.at.pos, f.at.vel);
+    if (visiting) {
+      /* Back to the satellite after a quiet while with the popup closed */
+      alone = talking || rig.moving() ? 0 : alone + dt;
+      if (alone > 25) leaveMaker();
+    }
+    if (visiting) { globe.updateMatrixWorld(); rig.update(dt, globe.localToWorld(home.copy(maker.middle)), north.set(0, 1, 0)); }
+    else rig.update(dt, f.at.pos, f.at.vel);
     sky.position.copy(camera.position);
     BO.TRACKS.forEach(function (t) { t.model.scale.setScalar(Math.max(1, Math.min(6, camera.position.distanceTo(t.model.position) / 62))); });
     if (pin.visible) pin.scale.setScalar(Math.max(1.5, Math.min(7, camera.position.distanceTo(pin.getWorldPosition(X)) / 26)));
     camera.updateMatrixWorld();
     jeep.update(dt, inView, pathBelow);
+    var m = makerOnScreen();
+    maker.update(dt, !!m || visiting);
+    ui.placeMaker(m && m.r > 6 ? m : null);
     layers.frame(dt, ms);
     ui.placeName(project);
     ui.placeJeep(jeepOnScreen());

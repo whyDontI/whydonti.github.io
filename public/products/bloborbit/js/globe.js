@@ -29,14 +29,15 @@ window.BO = window.BO || {};
   var sunDir = BO.sunDir = new THREE.Vector3(1, 0, 0);
 
   /* Flat, cozy shading. On the ground, day and night follow the real sun height at each spot.
-     Orbiting models pass their own `lit` value instead, because sunlight reaches them past the ground's sunset. */
+     Orbiting models pass their own `lit` value instead, because sunlight reaches them past the ground's sunset.
+     `lamp` is a uniform with a warm light's place in the scene, which shines at night. */
   BO.cozyMaterial = function (opts) {
     opts = opts || {};
     return new THREE.ShaderMaterial({
-      uniforms: { sunDir: { value: sunDir }, lit: { value: 1 }, alpha: { value: opts.alpha || 1 } },
+      uniforms: { sunDir: { value: sunDir }, lit: { value: 1 }, alpha: { value: opts.alpha || 1 }, lamp: opts.lamp || { value: null }, reach: { value: 1 } },
       transparent: !!opts.alpha,
       depthWrite: !opts.alpha,
-      defines: opts.model ? { MODEL: '' } : opts.cloud ? { CLOUD: '' } : {},
+      defines: opts.model ? { MODEL: '' } : opts.cloud ? { CLOUD: '' } : opts.lamp ? { LAMP: '' } : {},
       vertexShader: [
         'attribute vec3 color; attribute float glow;',
         'varying vec3 vCol, vNor, vPos; varying float vGlow;',
@@ -53,7 +54,7 @@ window.BO = window.BO || {};
         '}'
       ].join('\n'),
       fragmentShader: [
-        'uniform vec3 sunDir; uniform float lit, alpha;',
+        'uniform vec3 sunDir, lamp; uniform float lit, alpha, reach;',
         'varying vec3 vCol, vNor, vPos; varying float vGlow;',
         'void main(){',
         '  vec3 n = normalize(vNor), up = normalize(vPos), eye = normalize(cameraPosition - vPos);',
@@ -65,6 +66,10 @@ window.BO = window.BO || {};
         '    float day = smoothstep(-0.13, 0.13, h), dusk = exp(-pow((h - 0.02) / 0.15, 2.0));',
         '    float moon = 0.8 + 0.5 * max(dot(n, normalize(up + vec3(0.3, 0.5, 0.2))), 0.0);',
         '    vec3 night = mix(vCol * vec3(0.34, 0.24, 0.48), vec3(0.17, 0.105, 0.30), 0.56) * moon;',
+        '  #endif',
+        '  #ifdef LAMP',
+        '    vec3 toLamp = lamp - vPos; float far = length(toLamp) / reach;',
+        '    night = mix(night, vCol * vec3(1.06, 0.80, 0.62), (0.5 + 0.5 * max(dot(n, normalize(toLamp)), 0.0)) / (1.0 + 0.45 * far * far));',
         '  #endif',
         '  vec3 sunny = vCol * (vec3(0.60, 0.54, 0.62) + vec3(0.58, 0.48, 0.34) * l);',
         '  sunny = mix(sunny, vCol * vec3(1.12, 0.68, 0.58) + vec3(0.07, 0.02, 0.04), dusk * 0.7);',
@@ -189,12 +194,12 @@ window.BO = window.BO || {};
   /* Evenly spread spots over the globe */
   /* The spots come in a well mixed order, so drawing only the first part thins them out evenly */
   var MIX = 7919, THIN = 0.45;
-  function eachSpot(n, fn) {
+  function eachSpot(n, fn, clear) {
     for (var j = 0, end = BO.lite ? n * THIN : n; j < end; j++) {
       var i = j * MIX % n;
       var lat = Math.asin(1 - 2 * (i + 0.5) / n) / BO.RAD + (hash(i, 1) - 0.5) * 2;
       var lon = (i * 137.50776 + (hash(i, 2) - 0.5) * 2) % 360 - 180;
-      if (Math.abs(lat) < 88) fn(lat, lon, i);
+      if (Math.abs(lat) < 88 && !(clear && BO.nearHome(lat, lon))) fn(lat, lon, i);
     }
   }
 
@@ -214,7 +219,7 @@ window.BO = window.BO || {};
       var size = 0.6 + hash(i, 6) * 0.45, tints = type === 1 ? lush : type === 4 ? cool : warm;
       var spot = [lat, lon, landHeight(lat, lon) - 0.06, size, size * (0.85 + hash(i, 8) * 0.4), tints[Math.floor(hash(i, 9) * tints.length)], r * 40];
       (type === 4 || (type === 0 && hash(i, 10) < 0.35) ? pines : rounds).push(spot);
-    });
+    }, true);
     return [scatter(pine, mat, pines), scatter(round, mat, rounds)];
   }
 
@@ -232,7 +237,7 @@ window.BO = window.BO || {};
         var tint = PAL[GROUND[type]][i % 3];
         hills.push([lat, lon, landHeight(lat, lon) - 0.2, 0.8 + hash(i, 24) * 0.9, 0.7 + hash(i, 25) * 0.6, new THREE.Color(tint[0], tint[1], tint[2]), r * 90]);
       }
-    });
+    }, true);
     return [scatter(geo, mat, peaks), scatter(hillGeo, mat, hills)];
   }
 
@@ -258,6 +263,7 @@ window.BO = window.BO || {};
   function buildCities(sizeUniform) {
     var pos = [], size = [], v = new THREE.Vector3();
     BO.map.cities.forEach(function (c, i) {
+      if (BO.nearHome(c[1], c[0], 0.6)) return;   // their glow would drown Nikhil's stage
       var extra = c[2] > 3 ? c[2] : 1;       // big cities get a small cluster
       for (var k = 0; k < extra; k++) {
         var spread = k ? 0.7 : 0, lat = c[1] + (hash(i, k + 40) - 0.5) * 2 * spread, lon = c[0] + (hash(i, k + 60) - 0.5) * 2 * spread;
