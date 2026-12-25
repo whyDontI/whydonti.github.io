@@ -45,8 +45,20 @@
   function resize() {
     var w = holder.clientWidth || window.innerWidth, h = holder.clientHeight || window.innerHeight;
     renderer.setSize(w, h);
-    camera.aspect = w / h; camera.updateProjectionMatrix();
+    camera.aspect = w / h;
+    if (room.x || room.y) camera.setViewOffset(w, h, -room.x, room.y, w, h); else camera.updateProjectionMatrix();
     pointScale.value = h * renderer.getPixelRatio() / (2 * Math.tan(camera.fov * BO.RAD / 2));
+    dirty = true;
+  }
+  /* When a card covers part of the screen, slide the picture into the part that is left (pixels right and up) */
+  var room = { x: 0, y: 0, toX: 0, toY: 0 };
+  function slide(dt) {
+    if (room.x === room.toX && room.y === room.toY) return;
+    var k = reduceMotion ? 1 : 1 - Math.exp(-dt * 5);
+    room.x += (room.toX - room.x) * k; room.y += (room.toY - room.y) * k;
+    if (Math.abs(room.x - room.toX) + Math.abs(room.y - room.toY) < 0.5) { room.x = room.toX; room.y = room.toY; }
+    var w = holder.clientWidth, h = holder.clientHeight;
+    if (room.x || room.y) camera.setViewOffset(w, h, -room.x, room.y, w, h); else camera.clearViewOffset();
     dirty = true;
   }
 
@@ -80,6 +92,7 @@
     setView: function (id) { state.view = rig.view = id; save(); rig.glide(); dirty = true; },
     setSpot: function (s) { state.spot = s; BO.placePin(pin, s); dirty = true; },
     refreshText: function () { refreshText(); },
+    makeRoom: function (x, y) { room.toX = x; room.toY = y; dirty = true; },
     start: function () { rig.touched(); }
   };
   var ui = BO.buildUi(app);
@@ -172,12 +185,12 @@
     raf = requestAnimationFrame(frame);
     if (!dirty && !rig.moving() && t - last < 31) return;
     var dt = Math.min(0.1, (t - last) / 1000); last = t; dirty = false;
-    draw(dt);
+    slide(dt); draw(dt);
     if (t - textAt > 1000) { textAt = t; refreshText(); }
   }
 
   window.addEventListener('keydown', function (e) {
-    if (e.target.closest && e.target.closest('input, button, a')) return;
+    if (e.target.closest && e.target.closest('input, button, a, #storyCard')) return;
     var turn = { ArrowLeft: [40, 0], ArrowRight: [-40, 0], ArrowUp: [0, 40], ArrowDown: [0, -40] }[e.key];
     if (turn) { rig.turn(turn[0], turn[1]); e.preventDefault(); }
     else if (e.key === '+' || e.key === '=') rig.zoom(0.88);

@@ -37,8 +37,10 @@ window.BO = window.BO || {};
     ['pointermove', 'pointerdown', 'keydown', 'wheel', 'focusin'].forEach(function (n) { window.addEventListener(n, wake, { passive: true }); });
 
     /* ---- Panels above the bar ---- */
+    var story = BO.buildStory(app, { opened: function () { openPanel(null); if (S.info) { S.info = false; drawToggles(); app.save(); } } });
     function openPanel(name) {
       open = name;
+      if (name) story.close();
       Object.keys(panels).forEach(function (k) {
         panels[k].hidden = k !== name;
         buttons[k].setAttribute('aria-expanded', k === name ? 'true' : 'false');
@@ -113,6 +115,11 @@ window.BO = window.BO || {};
       $('nameFollow').setAttribute('aria-label', (on ? 'Following ' : 'Follow ') + named.name);
     }
     $('nameFollow').addEventListener('click', function () { app.follow(named.id); drawTracks(); drawName(); lookAhead(); $('nameFollow').blur(); hideNameSoon(); });
+
+    $('nameStory').addEventListener('click', function () {
+      if (S.follow !== named.id) { app.follow(named.id); drawTracks(); drawName(); }
+      $('nameStory').blur(); hideNameSoon(); story.open();
+    });
 
     /* ---- Places and flyovers ---- */
     var found = [], lastTop = 0, spotJob = 0;
@@ -231,7 +238,7 @@ window.BO = window.BO || {};
       $('pinBtn').setAttribute('aria-pressed', S.pinned ? 'true' : 'false');
       $('pinBtn').title = S.pinned ? 'Let the bar fade' : 'Keep the bar visible';
     }
-    $('infoBtn').addEventListener('click', function () { S.info = !S.info; drawToggles(); app.save(); app.refreshText(); });
+    $('infoBtn').addEventListener('click', function () { S.info = !S.info; if (S.info) story.close(); drawToggles(); app.save(); app.refreshText(); });
     $('pinBtn').addEventListener('click', function () { S.pinned = !S.pinned; drawToggles(); app.save(); wake(); });
 
     /* ---- Start panel ---- */
@@ -241,7 +248,7 @@ window.BO = window.BO || {};
       started = true;
       $('intro').classList.add('gone'); $('intro').inert = true;
       setTimeout(function () { $('intro').hidden = true; }, 1200);
-      body.classList.add('started'); $('bar').inert = false; $('infoCard').inert = false;
+      body.classList.add('started'); $('storyCard').inert = false; $('bar').inert = false; $('infoCard').inert = false;
       drawMusic(); wake(); app.start();
     }
     $('go').addEventListener('click', function () { begin(true); });
@@ -272,6 +279,7 @@ window.BO = window.BO || {};
       },
       /* at: what locate() returned for the followed object */
       update: function (track, at, info, ms) {
+        story.check();
         var live = S.live, place = BO.map.placeName(info.lat, info.lon), before = at.state === 'before-launch';
         var saved = live && (info.origin === 'bundled' || ms - info.epoch > 2 * BO.DAY);
         var main, tag = '', note = '';

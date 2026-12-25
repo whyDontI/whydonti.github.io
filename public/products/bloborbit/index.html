@@ -57,7 +57,18 @@
     <p>Models are drawn far larger than life.</p>
   </section>
 
-  <div class="name-tag" id="nameTag" inert><b id="nameText"></b><button class="pill small" type="button" id="nameFollow">Follow</button></div>
+  <section class="card" id="storyCard" aria-label="Story" hidden inert>
+    <div class="story-head"><h2 id="storyName">ISS</h2><button class="icon-btn" type="button" id="storyX" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6.500 6.500l11 11M17.500 6.500l-11 11"/></svg></button></div>
+    <div class="tabs" role="tablist" aria-label="Story">
+      <button type="button" role="tab" id="tab-about" aria-controls="storyBody">About</button>
+      <button type="button" role="tab" id="tab-crew" aria-controls="storyBody">On board</button>
+      <button type="button" role="tab" id="tab-photos" aria-controls="storyBody">Photos</button>
+      <button type="button" role="tab" id="tab-next" aria-controls="storyBody">What's next</button>
+    </div>
+    <div id="storyBody" role="tabpanel" tabindex="0"></div>
+  </section>
+
+  <div class="name-tag" id="nameTag" inert><b id="nameText"></b><button class="pill small" type="button" id="nameFollow">Follow</button><button class="pill small" type="button" id="nameStory">Story</button></div>
   <div class="say" id="say" role="status"></div>
 
   <div class="bar" id="bar" inert>
@@ -106,6 +117,7 @@
       <button class="icon-btn" type="button" id="spotBtn" aria-label="Flyovers of a place" title="Flyovers of a place" aria-expanded="false" aria-controls="spotPanel"><svg viewBox="0 0 24 24"><path d="M12 20.500c4-4.300 6-7.500 6-10.200A6 6 0 0 0 6 10.300c0 2.700 2 5.900 6 10.200z"/><circle cx="12" cy="10.200" r="2.200"/></svg></button>
       <button class="icon-btn" type="button" id="viewBtn"><svg viewBox="0 0 24 24"><path d="M4 8.500A2.500 2.500 0 0 1 6.500 6H8l1.300-2h5.400L16 6h1.500A2.500 2.500 0 0 1 20 8.500v8a2.500 2.500 0 0 1-2.500 2.500h-11A2.500 2.500 0 0 1 4 16.500z"/><circle cx="12" cy="12.300" r="3.300"/></svg></button>
       <button class="icon-btn wide" type="button" id="trackBtn" title="Choose what to track" aria-expanded="false" aria-controls="trackPanel"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.6"/><path d="M4.2 16.5c-1.6 2-2 3.4-1.2 4 1.6 1.200 7.200-1.700 12.200-6.400s7.600-9.300 6-10.500c-.8-.6-2.500-.1-4.700 1.200"/></svg><span id="trackName">ISS</span></button>
+      <button class="icon-btn" type="button" id="storyBtn" aria-label="Story" title="Story" aria-expanded="false" aria-controls="storyCard"><svg viewBox="0 0 24 24"><path d="M12 7c-2-1.500-4.500-2-8-2v13c3.500 0 6 .5 8 2 2-1.500 4.500-2 8-2V5c-3.500 0-6 .5-8 2zM12 7v13"/></svg></button>
       <button class="icon-btn muted" type="button" id="musicBtn" aria-label="Music" title="Music" aria-expanded="false" aria-controls="musicPanel"><svg viewBox="0 0 24 24"><path d="M9 17.500V6l10-2v11.500"/><circle cx="6.500" cy="17.500" r="2.500"/><circle cx="16.500" cy="15.500" r="2.500"/><path class="slash" d="M4 4l16 16"/></svg></button>
       <button class="icon-btn" type="button" id="infoBtn" aria-label="Orbit details" title="Orbit details" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 11v5.500M12 7.700v.1"/></svg></button>
       <button class="icon-btn" type="button" id="pinBtn" aria-label="Keep the bar visible" title="Keep the bar visible" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 4h6l-1 6 3 3.500H7L10 10zM12 13.500V20"/></svg></button>
@@ -136,6 +148,8 @@
 <script src="js/camera.js"></script>
 <script src="js/flyovers.js"></script>
 <script src="js/music.js"></script>
+<script src="js/story-data.js"></script>
+<script src="js/story.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/main.js"></script>
 </body>
