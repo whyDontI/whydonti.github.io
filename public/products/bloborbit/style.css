@@ -158,6 +158,7 @@ a { color: inherit; }
 .ambient-btn { position: absolute; z-index: 3; top: calc(14px + env(safe-area-inset-top, 0px)); right: var(--side); min-height: 44px; background: var(--glass); opacity: 0; visibility: hidden; transition: opacity 1.4s ease, visibility 1.4s; }
 .started .ambient-btn { opacity: 1; visibility: visible; transition-duration: 0.35s; }
 .started.quiet .ambient-btn { opacity: 0; visibility: hidden; transition-duration: 1.8s; }
+.back-btn { right: auto; left: var(--side); }
 .ambient.quiet, .ambient.quiet * { cursor: none !important; }
 .ambient.quiet #infoCard, .ambient.quiet .name-tag { opacity: 0; pointer-events: none; }
 .say { position: absolute; left: 50%; bottom: calc(100px + env(safe-area-inset-bottom, 0px)); z-index: 2; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 2 * var(--side)); text-align: center; padding: 7px 18px; border-radius: 20px; background: var(--glass-solid); border: 1px solid var(--glass-edge); font-weight: 700; opacity: 0; pointer-events: none; transition: opacity 0.5s ease; }

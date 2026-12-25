@@ -53,6 +53,7 @@ window.BO = window.BO || {};
       wake();
     }, say);
     $('ambientBtn').addEventListener('click', ambient.toggle);
+    $('backBtn').addEventListener('click', function () { openPanel(null); app.goBack(); $('backBtn').blur(); });
 
     /* ---- Panels above the bar ---- */
     var story = BO.buildStory(app, { opened: function () { openPanel(null); if (S.info) { S.info = false; drawToggles(); app.save(); } } });
@@ -293,7 +294,7 @@ window.BO = window.BO || {};
       started = true;
       $('intro').classList.add('gone'); $('intro').inert = true;
       setTimeout(function () { $('intro').hidden = true; }, 1200);
-      body.classList.add('started'); $('storyCard').inert = $('jeepBtn').inert = $('makerBtn').inert = false; $('bar').inert = $('ambientBtn').inert = false; $('infoCard').inert = false;
+      body.classList.add('started'); $('storyCard').inert = $('jeepBtn').inert = $('makerBtn').inert = false; $('bar').inert = $('ambientBtn').inert = $('backBtn').inert = false; $('infoCard').inert = false;
       drawMusic(); wake(); app.start();
     }
     $('go').addEventListener('click', function () { begin(true); });
@@ -321,6 +322,8 @@ window.BO = window.BO || {};
         BO.loadCities().then(pick, pick);
       },
       wentLite: function () { $('liteBox').checked = true; say('Light mode is on, to keep things smooth', 4000); },
+      /* Only there while the camera is away from the satellite */
+      offerBack: function (on) { $('backBtn').hidden = !on; $('backBtn').textContent = 'Back to ' + app.track().name; },
       askJeep: function () { if (started) openPanel('jeep'); },
       askMaker: function () { if (started && !(ambient.isOn() && ignoreTap)) openPanel('maker'); },
       placeJeep: function (p) { place($('jeepBtn'), p); },
