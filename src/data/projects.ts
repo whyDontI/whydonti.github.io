@@ -30,6 +30,6 @@ export const projects = [
     description:
       'A calm low-poly Earth to leave open. Follow the ISS, Hubble and Tiangong as they move in <strong class="kw">real time</strong>, with real day and night and generated music. <em class="emph">Pick any date to look back or ahead.</em>',
     stack: "Three.js · SGP4 · Web Audio",
-    links: [{ text: "open", url: "/products/bloborbit/" }],
+    links: [{ text: "open", url: "/products/bloborbit/" }, { text: "space guide", url: "/products/bloborbit/learn/" }],
   },
 ];
