@@ -135,6 +135,15 @@ a { color: inherit; }
 #storyBody li { padding: 8px 0; line-height: 1.35; }
 #storyBody li b { display: block; }
 #storyBody li span, #storyBody figcaption span { display: block; color: var(--ink-dim); font-size: 14px; }
+#storyBody .people li { position: relative; min-height: 72px; padding-left: 70px; }
+#storyBody .people .face { position: absolute; left: 0; top: 8px; width: 56px; height: 56px; border-radius: 50%; overflow: hidden; background: rgba(255, 243, 228, 0.1); }
+.face svg, .face a, #storyBody .face img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; }
+.face svg { padding: 5px 5px 0; }
+#storyBody .face img { aspect-ratio: auto; background: none; }
+.face a:focus-visible { outline-offset: -3px; }
+#storyBody button { min-height: 44px; margin: 2px 0 6px; padding: 0 18px; border: 0; border-radius: 22px; background: rgba(255, 243, 228, 0.12); font-weight: 700; font-size: 14px; }
+#storyBody button:disabled { color: var(--ink-dim); cursor: default; }
+#storyBody p.aside:empty { display: none; }
 #storyBody figure { margin: 0 0 18px; }
 #storyBody img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 14px; background: rgba(255, 243, 228, 0.08); }
 #storyBody figcaption { margin-top: 7px; line-height: 1.35; }
