@@ -430,7 +430,7 @@
   <div class="ctl-modal" id="landModal" hidden>
     <div class="ctl-card" role="dialog" aria-label="Change terrain">
       <div class="ctl-head"><h2>Change terrain</h2><button class="ctl-x" id="landClose" type="button" aria-label="Close">&times;</button></div>
-      <p class="fs-note">You will leave this room and join the public room of the terrain you pick.</p>
+      <p class="fs-note" id="landNote">You will leave this room and join the public room of the terrain you pick.</p>
       <div class="land-slot"></div>
     </div>
   </div>
@@ -512,7 +512,7 @@
       </dl>
       <div class="engine-pick">
         <div class="ep-title">Play together</div>
-        <p class="ep-text">Drive with friends. Create a room, then send them the link. No accounts needed.</p>
+        <p class="ep-text" id="mpIntro">Drive with friends. Create a room, then send them the link. No accounts needed.</p>
         <div class="mp-slot"></div>
       </div>
       <!-- Volume, music and engine-sound pickers live in the in-game HUD; kept in the DOM (hidden) because their handlers bind to these ids. -->
@@ -4098,7 +4098,7 @@
     setAuto(true, true);
     track('start'); track(isTouch ? 'start-phone' : 'start-desktop');
     /* Nobody drives alone by default: land in the public room (the first one there hosts it) */
-    if (mpOk && mp.status === 'solo') { mp.auto = true; track('public-auto-join'); mpQuick(); }
+    if (mpOk && !solo && mp.status === 'solo') { mp.auto = true; track('public-auto-join'); mpQuick(); }
     var activeSec = 0;
     setInterval(function () {
       if (document.hidden) return;
@@ -4143,6 +4143,8 @@
   if (!mp.colorManual) mp.color = MP_AUTO[Math.floor(Math.random() * MP_AUTO.length)];
   if (!mp.name) mp.name = 'Driver ' + (100 + Math.floor(Math.random() * 900));
   var mpOk = typeof Peer !== 'undefined';
+  /* ?solo=1 (the way in from BlobOrbit): drive alone, with no connection of any kind, until the player presses "Join others". An invite link wins over it. */
+  var soloStart = /[?&]solo=1(?:&|$)/.test(location.search) && !/[?&]room=/.test(location.search), solo = soloStart;
   var mpBodyHex = new THREE.Color(BODY).getHex();
   /* Our own car wears the chosen colour too, so everyone sees the same paint */
   var ownBodyMat = new THREE.MeshLambertMaterial({ color: new THREE.Color(mp.color) });
@@ -4418,7 +4420,7 @@
   }
   /* Nobody drives alone: whenever the game has started and we are in no room, go (back) to the public room */
   setInterval(function () {
-    if (started && mpOk && mp.status === 'solo') { mp.auto = true; mpQuick(); }
+    if (started && mpOk && !solo && mp.status === 'solo') { mp.auto = true; mpQuick(); }
   }, 4000);
   /* Heartbeat: a crashed browser or a phone that lost signal sends no goodbye, so every driver pings the others and drops anyone who has gone silent. */
   setInterval(function () {
@@ -4497,7 +4499,7 @@
     mpRender();
   }
   function mpCreate(fixed, slot) {
-    if (!mpOk || (!fixed && mp.status !== 'solo')) return;
+    if (!mpOk || solo || (!fixed && mp.status !== 'solo')) return;
     if (landBusy) { setTimeout(function () { mpCreate(fixed, slot); }, 300); return; }
     mp.status = 'connecting'; mp.err = ''; mpRender();
     var tries = 0, ep = ++mp.ep;   // ep: a slow answer meant for a room we already gave up on is ignored
@@ -4527,7 +4529,7 @@
     })();
   }
   function mpJoin(raw, quickSlot) {
-    if (!mpOk || (mp.status !== 'solo' && !quickSlot)) return;
+    if (!mpOk || solo || (mp.status !== 'solo' && !quickSlot)) return;
     var code = String(raw || '').toLowerCase().trim().replace(/^.*room=/, '').replace(MP_PREFIX, '');
     if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(code) || code.length < 3 || code.length > 40) { toast('That room code does not look right.'); return; }
     var want = landOfCode(code);
@@ -4659,6 +4661,16 @@
     clearTimeout(mp.helloTimer);
     mp.helloTimer = setTimeout(mpHello, 500);
   }
+  /* Solo visitors choose: join the public room, or go back to driving alone */
+  function soloJoin() {
+    if (landBusy) { toast('The terrain is still loading. Try again in a moment.'); return; }
+    solo = false; mp.auto = true; mpQuick();
+  }
+  function soloLink(row) {
+    var b = mel('button', 'ep-link', 'Drive alone again'); b.type = 'button';
+    b.addEventListener('click', function (e) { e.stopPropagation(); solo = true; mpLeave(); });
+    row.appendChild(b);
+  }
   function mpInviteLink() { return location.origin + location.pathname + '?room=' + mp.code; }
   function mpBuild(slot) {
     if (!mpOk) { slot.appendChild(mel('div', 'ep-status', 'Multiplayer could not load its connection library. Check your internet and reload.')); return; }
@@ -4691,7 +4703,12 @@
     });
     sw.appendChild(cp);
     slot.appendChild(sw);
-    if (mp.status === 'solo') {
+    if (solo) {
+      slot.appendChild(mel('p', 'ep-text', 'You are driving alone. Want company? You\u2019ll join a public room. Other players can see the name you type.'));
+      var sr = mel('div', 'mp-row'), others = mel('button', 'ep-btn', 'Join others'); others.type = 'button';
+      others.addEventListener('click', function (e) { e.stopPropagation(); soloJoin(); });
+      sr.appendChild(others); slot.appendChild(sr);
+    } else if (mp.status === 'solo') {
       var r2row = mel('div', 'mp-row');
       var create = mel('button', 'ep-btn', 'Create a room'); create.type = 'button';
       create.addEventListener('click', function (e) { e.stopPropagation(); track('create-room-click'); mpCreate(); });
@@ -4705,6 +4722,7 @@
       join.addEventListener('click', function (e) { e.stopPropagation(); go(); });
       codeIn.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
       jr.appendChild(codeIn); jr.appendChild(join); slot.appendChild(jr);
+      if (soloStart) { var ar = mel('div', 'mp-row'); soloLink(ar); slot.appendChild(ar); }
     } else if (mp.status === 'connecting') {
       var cr = mel('div', 'mp-row');
       cr.appendChild(mel('span', 'ep-status', 'Connecting...'));
@@ -4714,6 +4732,7 @@
         cancel.addEventListener('click', function (e) { e.stopPropagation(); mpLeave(); });
         cr.appendChild(cancel);
       }
+      if (soloStart) soloLink(cr);
       slot.appendChild(cr);
     } else {
       slot.appendChild(mel('div', 'ep-status', (isPublic(mp.code) ? 'Public room' + (PUBLIC_RE.exec(mp.code)[1] ? ' ' + PUBLIC_RE.exec(mp.code)[1] : '') : 'Room ' + mp.code) + (mp.host && !isPublic(mp.code) ? ' (you opened it)' : '') + ', ' + land.name));
@@ -4751,9 +4770,11 @@
         leave.addEventListener('click', function (e) { e.stopPropagation(); track('room-left'); mpLeave(); });
         lr.appendChild(leave);
       }
+      if (soloStart) soloLink(lr);
       slot.appendChild(lr);
     }
   }
+  var LAND_NOTE = $('landNote').textContent;
   function mpRender() {
     var slots = document.querySelectorAll('.mp-slot');
     for (var i = 0; i < slots.length; i++) {
@@ -4762,7 +4783,11 @@
       mpBuild(s);
     }
     mpBtn.classList.toggle('active', mp.status === 'room');
-    mpBtn.title = mp.status === 'room' ? 'Room ' + mp.code + ' (' + (Object.keys(mp.players).length + 1) + ' drivers)' : 'Play with friends';
+    mpBtn.title = mp.status === 'room' ? 'Room ' + mp.code + ' (' + (Object.keys(mp.players).length + 1) + ' drivers)' : solo ? 'Driving alone. Join others from here' : 'Play with friends';
+    if (soloStart) {
+      $('mpIntro').hidden = solo;
+      $('landNote').textContent = solo ? 'You are driving alone, and you still will be on the terrain you pick.' : LAND_NOTE;
+    }
   }
   document.querySelectorAll('.mp-slot').forEach(function (sl) { sl.addEventListener('keydown', function (e) { e.stopPropagation(); }); });
   mpPop.addEventListener('keydown', function (e) { e.stopPropagation(); });
@@ -4776,6 +4801,7 @@
   document.addEventListener('click', function () { mpPop.classList.remove('open'); mpBtn.setAttribute('aria-expanded', 'false'); });
   window.addEventListener('beforeunload', function () { try { if (mp.peer) mp.peer.destroy(); } catch (err) {} });
   function mpInit() {
+    if (soloStart) document.querySelector('.about-link a').href = 'about/?solo=1';
     mpRender();
     var m = /[?&]room=([A-Za-z0-9-]{3,40})/.exec(location.search);
     if (!mpOk) track('multiplayer-unavailable', true);
@@ -4860,7 +4886,7 @@
         applyLand(to);
         requestAnimationFrame(function () { requestAnimationFrame(function () { if (tok === landTok) fadeEl.classList.remove('on'); }); });
         if (done) done(ok);
-        else if (started && mpOk) { mp.auto = true; mpQuick(); }
+        else if (started && mpOk && !solo) { mp.auto = true; mpQuick(); }
       }, first ? 0 : 420);
     });
   }

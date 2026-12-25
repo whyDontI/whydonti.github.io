@@ -107,5 +107,9 @@
     <p>Made by <a href="https://www.nikhilbuilds.xyz/">Nikhil Bhandarkar</a>. <a href="/products/blobdrive/">Play BlobDrive</a> &middot; <a href="/projects">More projects</a></p>
   </footer>
 </main>
+<script>
+/* Came here from a solo drive: go back to a solo drive */
+if (/[?&]solo=1(?:&|$)/.test(location.search)) document.querySelectorAll('a[href="/products/blobdrive/"]').forEach(function (a) { a.href += '?solo=1'; });
+</script>
 </body>
 </html>
